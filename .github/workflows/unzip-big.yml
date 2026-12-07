@@ -1,0 +1,90 @@
+name: Unzip big archive
+
+# Способ 1: создаёте Release и прикладываете к нему .zip (до 2 ГБ).
+# Способ 2: Actions -> Unzip big archive -> Run workflow -> вставляете прямую ссылку на .zip.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Прямая ссылка на .zip (необязательно)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unzip-big
+  cancel-in-progress: false
+
+env:
+  # Куда распаковывать ("." = корень репозитория)
+  TARGET_DIR: "."
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Download archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_URL: ${{ github.event.inputs.url }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dl"
+          if [ "${{ github.event_name }}" = "release" ]; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern '*.zip' --dir "$RUNNER_TEMP/dl"
+          elif [ -n "${INPUT_URL:-}" ]; then
+            curl -fL --retry 3 -o "$RUNNER_TEMP/dl/archive.zip" "$INPUT_URL"
+          else
+            echo "Нужен релиз с zip или ссылка в поле url" >&2
+            exit 1
+          fi
+          ls -lh "$RUNNER_TEMP/dl"
+
+      - name: Unpack
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob dotglob
+          mkdir -p "$TARGET_DIR"
+          for z in "$RUNNER_TEMP"/dl/*.zip; do
+            echo "::group::Распаковка $z"
+            tmp="$(mktemp -d)"
+            unzip -q -o "$z" -x '__MACOSX/*' '*.DS_Store' -d "$tmp"
+            find "$tmp" -type l -delete
+            rm -rf "$tmp/.git" "$tmp/.github"
+            entries=("$tmp"/*)
+            if [ ${#entries[@]} -eq 1 ] && [ -d "${entries[0]}" ]; then
+              src="${entries[0]}"
+              rm -rf "$src/.git" "$src/.github"
+            else
+              src="$tmp"
+            fi
+            cp -a "$src"/. "$TARGET_DIR"/
+            rm -rf "$tmp" "$z"
+            echo "::endgroup::"
+          done
+
+      - name: Commit and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Изменений нет."
+            exit 0
+          fi
+          git commit -m "chore: unpack big archive"
+          git push || (git pull --rebase && git push)
