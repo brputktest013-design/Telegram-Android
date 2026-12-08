@@ -1,0 +1,48 @@
+name: Deploy Firebase
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'functions/**'
+      - 'firebase.json'
+      - 'firestore.rules'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install functions deps
+        working-directory: functions
+        run: npm install --no-audit --no-fund
+
+      - name: Write functions/.env
+        env:
+          BOT_USERNAME: ${{ secrets.TG_BOT_USERNAME }}
+          BOT_SECRET: ${{ secrets.TG_BOT_SECRET }}
+        run: |
+          {
+            echo "BOT_USERNAME=$BOT_USERNAME"
+            echo "BOT_SECRET=$BOT_SECRET"
+          } > functions/.env
+
+      - name: Deploy
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          echo "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@latest deploy \
+            --only functions,firestore:rules \
+            --project "$PROJECT_ID" --non-interactive --force
