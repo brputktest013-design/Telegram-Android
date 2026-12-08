@@ -1,0 +1,80 @@
+name: Unzip uploads
+
+# Кладёте *.zip в корень репозитория или в папку upload/ — бот распакует,
+# закоммитит файлы и удалит сам архив.
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - '*.zip'
+      - 'upload/*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unzip-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Куда распаковывать ("." = корень репозитория, можно "src" и т.п.)
+  TARGET_DIR: "."
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack zip files
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob dotglob
+
+          zips=(./*.zip upload/*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "Нет zip-файлов, выходим."
+            exit 0
+          fi
+
+          mkdir -p "$TARGET_DIR"
+
+          for z in "${zips[@]}"; do
+            echo "::group::Распаковка $z"
+            tmp="$(mktemp -d)"
+            unzip -q -o "$z" -x '__MACOSX/*' '*.DS_Store' -d "$tmp"
+
+            # защита: убираем симлинки и служебные папки git/workflows
+            find "$tmp" -type l -delete
+            rm -rf "$tmp/.git" "$tmp/.github"
+
+            # если внутри одна папка верхнего уровня — снимаем её
+            entries=("$tmp"/*)
+            if [ ${#entries[@]} -eq 1 ] && [ -d "${entries[0]}" ]; then
+              src="${entries[0]}"
+              rm -rf "$src/.git" "$src/.github"
+            else
+              src="$tmp"
+            fi
+
+            cp -a "$src"/. "$TARGET_DIR"/
+            git rm -q -f "$z"
+            rm -rf "$tmp"
+            echo "::endgroup::"
+          done
+
+      - name: Commit and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Изменений нет."
+            exit 0
+          fi
+          git commit -m "chore: unpack uploaded zip"
+          git push || (git pull --rebase && git push)
