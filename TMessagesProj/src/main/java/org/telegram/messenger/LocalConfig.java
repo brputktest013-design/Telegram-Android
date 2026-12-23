@@ -29,7 +29,7 @@ public final class LocalConfig {
     public static final String DEFAULT_HOST = "127.0.0.1";
     public static final int DEFAULT_PORT = 443;
     public static final String DEFAULT_OTA_URL =
-            "https://github.com/brputktest013-design/Telegram-Android/releases/download/ota-latest/ota.json";
+            "https://github.com/brputktest013-design/Telegram-Android-build/releases/download/ota-latest/ota.json";
 
     private static final String KEY_FILE = "local_server_keys.pem";
 
