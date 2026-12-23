@@ -102,6 +102,7 @@ public:
 private:
     static void *ThreadProc(void *data);
 
+    void applyLocalDatacenterAddress(Datacenter *datacenter, const std::string &ipAddress, uint32_t port);
     void initDatacenters();
     void loadConfig();
     void saveConfig();

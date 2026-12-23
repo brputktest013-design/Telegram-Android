@@ -211,6 +211,11 @@ public class ConnectionsManager extends BaseController {
         return localInstance;
     }
 
+    /** Returns an already created instance without creating a new one (used by runtime local config). */
+    public static ConnectionsManager getExistingInstance(int num) {
+        return Instance[num];
+    }
+
     public ConnectionsManager(int instance) {
         super(instance);
         connectionState = native_getConnectionState(currentAccount);
@@ -715,8 +720,10 @@ public class ConnectionsManager extends BaseController {
 
         // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
         // Read at each account's first init, so a change takes effect after a restart.
+        org.telegram.messenger.LocalConfig.ensureKeyFiles(ApplicationLoader.applicationContext);
         native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));
         native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
+        org.telegram.messenger.LocalConfig.applyToConnections(currentAccount, this);
         checkConnection();
     }
 
@@ -907,36 +914,8 @@ public class ConnectionsManager extends BaseController {
     }
 
     public static void onRequestNewServerIpAndPort(final int second, final int currentAccount) {
-        Utilities.globalQueue.postRunnable(() -> {
-            boolean networkOnline = ApplicationLoader.isNetworkOnline();
-            Utilities.stageQueue.postRunnable(() -> {
-                FileLog.d("13. currentTask == " + currentTask);
-                if (currentTask != null || second == 0 && Math.abs(lastDnsRequestTime - System.currentTimeMillis()) < 10000 || !networkOnline) {
-                    if (BuildVars.LOGS_ENABLED) {
-                        FileLog.d("don't start task, current task = " + currentTask + " next task = " + second + " time diff = " + Math.abs(lastDnsRequestTime - System.currentTimeMillis()) + " network = " + ApplicationLoader.isNetworkOnline());
-                    }
-                    return;
-                }
-                lastDnsRequestTime = System.currentTimeMillis();
-                if (second == 2) {
-                    if (BuildVars.LOGS_ENABLED) {
-                        FileLog.d("start mozilla txt task");
-                    }
-                    MozillaDnsLoadTask task = new MozillaDnsLoadTask(currentAccount);
-                    task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, null, null, null);
-                    FileLog.d("9. currentTask = mozilla");
-                    currentTask = task;
-                } else {
-                    if (BuildVars.LOGS_ENABLED) {
-                        FileLog.d("start google txt task");
-                    }
-                    GoogleDnsLoadTask task = new GoogleDnsLoadTask(currentAccount);
-                    task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, null, null, null);
-                    FileLog.d("11. currentTask = dnstxt");
-                    currentTask = task;
-                }
-            });
-        });
+        // Local-server build: never resolve Telegram DC addresses (apv3.stel.com / tapv3.stel.com via DoH TXT).
+        // Server addresses are provided by LocalConfig / LocalConfigReceiver instead.
     }
 
     public static void onProxyError() {

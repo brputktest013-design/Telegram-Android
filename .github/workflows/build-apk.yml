@@ -7,7 +7,7 @@ on:
     types: [completed]
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   NDK_VERSION: "27.2.12479018"
@@ -18,7 +18,7 @@ jobs:
   build:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - name: Free disk space
         run: |
@@ -97,3 +97,53 @@ jobs:
           path: |
             **/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Publish OTA release (ota-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=$(find TMessagesProj_App/build/outputs/apk -name '*.apk' -type f -print -quit)
+          if [ -z "$apk" ]; then
+            echo "APK not found" >&2
+            exit 1
+          fi
+          echo "APK: $apk"
+          base_code=$(grep -E '^APP_VERSION_CODE=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          version_code=$((base_code * 10 + 9))
+          version_name=$(grep -E '^APP_VERSION_NAME=' gradle.properties | cut -d= -f2- | tr -d '\r')
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          aapt=""
+          if [ -n "$sdk" ] && [ -d "$sdk/build-tools" ]; then
+            aapt=$(find "$sdk/build-tools" -name aapt2 2>/dev/null | sort -V | tail -1 || true)
+          fi
+          if [ -n "$aapt" ]; then
+            badging=$("$aapt" dump badging "$apk" 2>/dev/null | head -1 || true)
+            vc=$(echo "$badging" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+            vn=$(echo "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+            [ -n "$vc" ] && version_code="$vc"
+            [ -n "$vn" ] && version_name="$vn"
+          fi
+          mkdir -p ota-dist
+          cp "$apk" ota-dist/app.apk
+          sha256=$(sha256sum ota-dist/app.apk | awk '{print $1}')
+          size=$(stat -c%s ota-dist/app.apk)
+          apk_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/ota-latest/app.apk"
+          cat > ota.json <<EOF
+          {
+            "versionCode": ${version_code},
+            "versionName": "${version_name}",
+            "apk": "${apk_url}",
+            "sha256": "${sha256}",
+            "size": ${size},
+            "notes": "Локальная сборка Telegram для test-сервера"
+          }
+          EOF
+          cat ota.json
+          echo "versionCode=${version_code} versionName=${version_name}"
+          if ! gh release view ota-latest >/dev/null 2>&1; then
+            gh release create ota-latest --target "$GITHUB_SHA" --title "OTA latest" --notes "Автоматически обновляемая сборка для локального сервера"
+          fi
+          gh release upload ota-latest ota-dist/app.apk ota.json --clobber
+          echo "OTA: https://github.com/${GITHUB_REPOSITORY}/releases/download/ota-latest/ota.json"

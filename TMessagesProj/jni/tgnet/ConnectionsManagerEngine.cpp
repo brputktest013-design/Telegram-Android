@@ -29,6 +29,7 @@
 #include "FileLog.h"
 #include "DownloadRequestBudget.h"
 #include "Config.h"
+#include "Handshake.h"
 
 
 // The connection type of a datacenter's permanent-key maker in EngineState::sessions (no real type is all ones).
@@ -357,7 +358,17 @@ EngineSession *ConnectionsManager::getEngineSession(Datacenter *datacenter, uint
     if (!youngKey) {
         setup.auth_key = MTBytes{authKey->bytes, authKey->length};
     }
-    storage.publicKeys.push_back(storage.keep(testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY));
+    {
+        // Local-server build: custom server public keys (if configured) replace the Telegram ones.
+        std::vector<std::string> customKeys = Handshake::loadCustomServerKeys(currentConfigPath);
+        if (!customKeys.empty()) {
+            for (auto &key : customKeys) {
+                storage.publicKeys.push_back(storage.keep(key));
+            }
+        } else {
+            storage.publicKeys.push_back(storage.keep(testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY));
+        }
+    }
     setup.public_keys_pem = storage.publicKeys.data();
     setup.public_key_count = storage.publicKeys.size();
     MTTemporaryKey temporaryKey{};
@@ -439,6 +450,7 @@ void ConnectionsManager::engineMakeAuthKey(Datacenter *datacenter) {
         return;
     }
     std::string publicKey = testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY;
+    std::vector<std::string> customKeys;
     if (datacenter->isCdnDatacenter) {
         // A CDN's key is exchanged with its own RSA key, from help.getCdnConfig (as tgnet's Handshake does).
         auto cdnKey = engine->cdnKeys.find((int32_t) datacenterId);
@@ -464,6 +476,8 @@ void ConnectionsManager::engineMakeAuthKey(Datacenter *datacenter) {
             return;
         }
         publicKey = cdnKey->second;
+    } else {
+        customKeys = Handshake::loadCustomServerKeys(currentConfigPath);
     }
     EngineSetupStorage storage;
     engineCollectAddresses(datacenter, false, ConnectionTypeGeneric, storage);
@@ -479,7 +493,13 @@ void ConnectionsManager::engineMakeAuthKey(Datacenter *datacenter) {
     setup.address_count = storage.addresses.size();
     engineFillProxy(setup.proxy, proxyAddress, proxyPort, proxyUser, proxyPassword, proxySecret, storage);
     setup.generate_key = 1;
-    storage.publicKeys.push_back(storage.keep(publicKey));
+    if (!customKeys.empty()) {
+        for (auto &key : customKeys) {
+            storage.publicKeys.push_back(storage.keep(key));
+        }
+    } else {
+        storage.publicKeys.push_back(storage.keep(publicKey));
+    }
     setup.public_keys_pem = storage.publicKeys.data();
     setup.public_key_count = storage.publicKeys.size();
     setup.time_difference = timeDifference;
@@ -922,7 +942,16 @@ void ConnectionsManager::engineCheckProxy(ProxyCheckInfo *proxyCheckInfo) {
     engineFillProxy(setup.proxy, info->address, info->port, info->username, info->password, info->secret, storage);
     ByteArray *authKey = datacenter->authKeyPerm;
     setup.auth_key = MTBytes{authKey->bytes, authKey->length};
-    storage.publicKeys.push_back(storage.keep(testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY));
+    {
+        std::vector<std::string> customKeys = Handshake::loadCustomServerKeys(currentConfigPath);
+        if (!customKeys.empty()) {
+            for (auto &key : customKeys) {
+                storage.publicKeys.push_back(storage.keep(key));
+            }
+        } else {
+            storage.publicKeys.push_back(storage.keep(testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY));
+        }
+    }
     setup.public_keys_pem = storage.publicKeys.data();
     setup.public_key_count = storage.publicKeys.size();
     setup.pfs_lifetime = ENGINE_TEMP_KEY_LIFETIME;

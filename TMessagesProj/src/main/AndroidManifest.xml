@@ -650,6 +650,14 @@
                 android:resource="@xml/provider_paths"/>
         </provider>
 
+        <receiver
+            android:name=".LocalConfigReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.telegram.local.CONFIG" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:authorities="${applicationId}.notification_image_provider"
             android:name=".NotificationImageProvider"

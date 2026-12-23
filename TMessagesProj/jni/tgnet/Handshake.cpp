@@ -8,6 +8,8 @@
 
 #include <stdlib.h>
 #include <algorithm>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <openssl/rand.h>
 #include <openssl/sha.h>
@@ -324,6 +326,116 @@ void Handshake::cleanupServerKeys() {
     serverPublicKeysFingerprints.clear();
 }
 
+// Local-server build: server public keys are read from <configPath>/local_server_keys.pem
+// instead of relying only on the hardcoded Telegram keys.
+std::vector<std::string> Handshake::loadCustomServerKeys(const std::string &configPath) {
+    std::vector<std::string> keys;
+    if (configPath.empty()) {
+        return keys;
+    }
+    std::string path = configPath;
+    if (path[path.size() - 1] != '/') {
+        path += '/';
+    }
+    path += "local_server_keys.pem";
+    std::ifstream file(path.c_str(), std::ios::in | std::ios::binary);
+    if (!file.is_open()) {
+        return keys;
+    }
+    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    file.close();
+    size_t pos = 0;
+    while (pos < content.size()) {
+        size_t begin = content.find("-----BEGIN", pos);
+        if (begin == std::string::npos) {
+            break;
+        }
+        size_t end = content.find("-----END", begin);
+        if (end == std::string::npos) {
+            break;
+        }
+        end = content.find("-----", end + 8);
+        if (end == std::string::npos) {
+            break;
+        }
+        size_t lineEnd = content.find('\n', end);
+        size_t keyEnd = lineEnd == std::string::npos ? content.size() : lineEnd + 1;
+        std::string pem = content.substr(begin, keyEnd - begin);
+        pem.erase(std::remove(pem.begin(), pem.end(), '\r'), pem.end());
+        if (!pem.empty() && pem[pem.size() - 1] != '\n') {
+            pem += '\n';
+        }
+        if (!pem.empty()) {
+            keys.push_back(pem);
+        }
+        pos = keyEnd;
+    }
+    return keys;
+}
+
+static uint64_t computeServerKeyFingerprint(const std::string &pem) {
+    BIO *keyBio = BIO_new(BIO_s_mem());
+    if (keyBio == nullptr) {
+        return 0;
+    }
+    BIO_write(keyBio, pem.c_str(), (int) pem.length());
+    RSA *rsaKey = PEM_read_bio_RSAPublicKey(keyBio, nullptr, nullptr, nullptr);
+    BIO_free(keyBio);
+    if (rsaKey == nullptr) {
+        return 0;
+    }
+    const BIGNUM *n = nullptr;
+    const BIGNUM *e = nullptr;
+    RSA_get0_key(rsaKey, &n, &e, nullptr);
+    if (n == nullptr || e == nullptr) {
+        RSA_free(rsaKey);
+        return 0;
+    }
+    int nBytes = BN_num_bytes(n);
+    int eBytes = BN_num_bytes(e);
+    if (nBytes <= 0 || eBytes <= 0) {
+        RSA_free(rsaKey);
+        return 0;
+    }
+    std::string nStr((size_t) nBytes, 0);
+    std::string eStr((size_t) eBytes, 0);
+    BN_bn2bin(n, (uint8_t *) &nStr[0]);
+    BN_bn2bin(e, (uint8_t *) &eStr[0]);
+    NativeByteBuffer *buffer = BuffersStorage::getInstance().getFreeBuffer(1024);
+    buffer->position(0);
+    buffer->writeString(nStr);
+    buffer->writeString(eStr);
+    uint8_t sha1Buffer[SHA_DIGEST_LENGTH];
+    SHA1(buffer->bytes(), buffer->position(), sha1Buffer);
+    buffer->reuse();
+    RSA_free(rsaKey);
+    return ((uint64_t) sha1Buffer[19]) << 56 |
+           ((uint64_t) sha1Buffer[18]) << 48 |
+           ((uint64_t) sha1Buffer[17]) << 40 |
+           ((uint64_t) sha1Buffer[16]) << 32 |
+           ((uint64_t) sha1Buffer[15]) << 24 |
+           ((uint64_t) sha1Buffer[14]) << 16 |
+           ((uint64_t) sha1Buffer[13]) << 8 |
+           ((uint64_t) sha1Buffer[12]);
+}
+
+void Handshake::loadServerKeys(const std::string &configPath) {
+    if (!serverPublicKeys.empty()) {
+        return;
+    }
+    std::vector<std::string> keys = loadCustomServerKeys(configPath);
+    for (auto &pem : keys) {
+        uint64_t fingerprint = computeServerKeyFingerprint(pem);
+        if (fingerprint != 0) {
+            serverPublicKeys.push_back(pem);
+            serverPublicKeysFingerprints.push_back(fingerprint);
+            if (LOGS_ENABLED) DEBUG_D("account dc handshake: loaded custom server public key");
+        } else if (LOGS_ENABLED) {
+            DEBUG_E("account dc handshake: invalid custom server public key");
+        }
+    }
+}
+
 void Handshake::processHandshakeResponse(TLObject *message, int64_t messageId) {
     if (handshakeState == 0) {
         return;
@@ -362,6 +474,9 @@ void Handshake::processHandshakeResponse_resPQ(TLObject *message, int64_t messag
                 }
             }
         } else {
+            if (serverPublicKeys.empty()) {
+                loadServerKeys(ConnectionsManager::getInstance(currentDatacenter->instanceNum).currentConfigPath);
+            }
             if (serverPublicKeys.empty()) {
                 if (ConnectionsManager::getInstance(currentDatacenter->instanceNum).testBackend) {
                     serverPublicKeys.emplace_back("-----BEGIN RSA PUBLIC KEY-----\n"

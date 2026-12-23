@@ -10,6 +10,8 @@
 #define HANDSHAKE_H
 
 #include <stdint.h>
+#include <string>
+#include <vector>
 #include "Defines.h"
 #include <openssl/bn.h>
 
@@ -34,6 +36,8 @@ public:
     void onHandshakeConnectionConnected();
     void onHandshakeConnectionClosed();
     static void cleanupServerKeys();
+    static void loadServerKeys(const std::string &configPath);
+    static std::vector<std::string> loadCustomServerKeys(const std::string &configPath);
     HandshakeType getType();
     ByteArray *getPendingAuthKey();
     int64_t getPendingAuthKeyId();

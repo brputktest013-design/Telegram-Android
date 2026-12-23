@@ -307,6 +307,9 @@ public class ApplicationLoader extends Application {
         // AndroidUtilities must be initialized before FileLog
         final String helloWorld = AndroidUtilities.getHelloWorld();
 
+        LocalConfig.ensureKeyFiles(applicationContext);
+        LocalConfig.bootstrapFetch(applicationContext);
+
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d(helloWorld);
             FileLog.d("app start time = " + (startTime = SystemClock.elapsedRealtime()));
