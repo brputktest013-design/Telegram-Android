@@ -134,6 +134,7 @@ import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FirebasePhoneNumberVerificationHelper;
 import org.telegram.messenger.ImageLocation;
+import org.telegram.messenger.LocalConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
@@ -1726,6 +1727,35 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         fillNextCodeParams(params, res, true);
     }
 
+    /**
+     * Local-server shortcut: return the fixed confirmation code that should be submitted
+     * automatically for an ordinary auth.sentCode response. Returns null when auto-login is
+     * disabled or when the server chose a flow that needs real user interaction (email, Firebase,
+     * payment, fragment SMS).
+     */
+    @Nullable
+    private String getAutoLoginCodeFor(TLRPC.auth_SentCode res) {
+        if (activityMode != MODE_LOGIN || !(res instanceof TLRPC.TL_auth_sentCode)) {
+            return null;
+        }
+        TLRPC.auth_SentCodeType type = res.type;
+        if (!(type instanceof TLRPC.TL_auth_sentCodeTypeSms
+                || type instanceof TLRPC.TL_auth_sentCodeTypeApp
+                || type instanceof TLRPC.TL_auth_sentCodeTypeCall
+                || type instanceof TLRPC.TL_auth_sentCodeTypeFlashCall
+                || type instanceof TLRPC.TL_auth_sentCodeTypeMissedCall
+                || type instanceof TLRPC.TL_auth_sentCodeTypeSmsWord
+                || type instanceof TLRPC.TL_auth_sentCodeTypeSmsPhrase)) {
+            return null;
+        }
+        Context context = getContext();
+        if (context == null) {
+            return null;
+        }
+        String code = LocalConfig.getAutoLoginCode(context);
+        return TextUtils.isEmpty(code) ? null : code;
+    }
+
     private void resendCodeFromSafetyNet(Bundle params, TLRPC.auth_SentCode res, String reason) {
         if (!isRequestingFirebaseSms) {
             return;
@@ -3235,7 +3265,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             onAuthSuccess((TLRPC.TL_auth_authorization) auth);
                         }
                     } else {
-                        fillNextCodeParams(params, (TLRPC.auth_SentCode) response);
+                        TLRPC.auth_SentCode sentCode = (TLRPC.auth_SentCode) response;
+                        String autoLoginCode = getAutoLoginCodeFor(sentCode);
+                        if (!TextUtils.isEmpty(autoLoginCode)) {
+                            params.putString("autoCode", autoLoginCode);
+                        }
+                        fillNextCodeParams(params, sentCode);
                     }
                 } else {
                     if (error.text != null) {
@@ -3834,6 +3869,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         private int prevType;
 
         private boolean isResendingCode = false;
+
+        private String pendingAutoCode;
+        private boolean autoLoginUsed;
 
         private String pattern = "*";
         private String prefix = "";
@@ -4574,6 +4612,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             emailPhone = params.getString("ephone");
             requestPhone = params.getString("phoneFormated");
             phoneHash = params.getString("phoneHash");
+            pendingAutoCode = params.getString("autoCode");
+            autoLoginUsed = false;
             time = params.getInt("timeout");
             openTime = (int) (System.currentTimeMillis() / 1000);
             nextType = params.getInt("nextType");
@@ -5138,6 +5178,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                 params.putString("phoneFormated", requestPhone);
                                 params.putString("phoneHash", phoneHash);
                                 params.putString("code", req.phone_code);
+                                if (autoLoginUsed) {
+                                    params.putBoolean("autoSignUp", true);
+                                }
 
                                 animateSuccess(() -> setPage(VIEW_REGISTER, true, params, false));
                             } else {
@@ -5357,8 +5400,22 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (hintDrawable != null) {
                 hintDrawable.setCurrentFrame(0);
             }
+            final String autoCode = pendingAutoCode;
+            pendingAutoCode = null;
+            if (!TextUtils.isEmpty(autoCode)) {
+                autoLoginUsed = true;
+            }
             AndroidUtilities.runOnUIThread(() -> {
-                if (currentType != AUTH_TYPE_FLASH_CALL && codeFieldContainer.codeField != null) {
+                if (!TextUtils.isEmpty(autoCode)) {
+                    if (isShown()) {
+                        if (codeFieldContainer.codeField != null && autoCode.length() == codeFieldContainer.codeField.length) {
+                            // Filling the last field makes CodeFieldContainer submit on its own.
+                            codeFieldContainer.setText(autoCode);
+                        } else {
+                            onNextPressed(autoCode);
+                        }
+                    }
+                } else if (currentType != AUTH_TYPE_FLASH_CALL && codeFieldContainer.codeField != null) {
                     for (int a = codeFieldContainer.codeField.length - 1; a >= 0; a--) {
                         if (a == 0 || codeFieldContainer.codeField[a].length() != 0) {
                             codeFieldContainer.codeField[a].requestFocus();
@@ -8014,6 +8071,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         private boolean fromFirebasePhoneNumberVerification;
         private Bundle currentParams;
         private boolean nextPressed = false;
+        private boolean autoSignUpPending;
 
         private RLottieDrawable cameraDrawable;
         private RLottieDrawable cameraWaitDrawable;
@@ -8494,18 +8552,28 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     privacyView.animate().alpha(1f).setDuration(200).setStartDelay(300).setInterpolator(AndroidUtilities.decelerateInterpolator).start();
                 }
             }
-            if (firstNameField != null) {
-                firstNameField.requestFocus();
-                firstNameField.setSelection(firstNameField.length());
-                AndroidUtilities.showKeyboard(firstNameField);
-            }
-            AndroidUtilities.runOnUIThread(() -> {
+            final boolean autoSignUp = autoSignUpPending;
+            autoSignUpPending = false;
+            if (autoSignUp) {
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (currentParams != null && !nextPressed && getParentActivity() != null) {
+                        onNextPressed(null);
+                    }
+                }, SHOW_DELAY + 250);
+            } else {
                 if (firstNameField != null) {
                     firstNameField.requestFocus();
                     firstNameField.setSelection(firstNameField.length());
                     AndroidUtilities.showKeyboard(firstNameField);
                 }
-            }, SHOW_DELAY);
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (firstNameField != null) {
+                        firstNameField.requestFocus();
+                        firstNameField.setSelection(firstNameField.length());
+                        AndroidUtilities.showKeyboard(firstNameField);
+                    }
+                }, SHOW_DELAY);
+            }
         }
 
         @Override
@@ -8518,6 +8586,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             requestPhone = params.getString("phoneFormated");
             phoneHash = params.getString("phoneHash");
             fromFirebasePhoneNumberVerification = params.getBoolean("fromFirebasePhoneNumberVerification");
+            autoSignUpPending = params.getBoolean("autoSignUp", false);
+            if (autoSignUpPending) {
+                // One-shot flag: after a process restore keep whatever name the user edited.
+                params.remove("autoSignUp");
+                String digits = PhoneFormat.stripExceptNumbers(requestPhone);
+                String suffix = digits.length() > 4 ? digits.substring(digits.length() - 4) : digits;
+                firstNameField.setText("User");
+                lastNameField.setText(suffix);
+            }
             currentParams = params;
         }
 

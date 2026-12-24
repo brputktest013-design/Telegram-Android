@@ -17,7 +17,15 @@ import java.nio.charset.StandardCharsets;
  *       --es host 10.0.2.2 --ei port 10443
  *
  * Supported extras: host, port, dc (1..5), config_url, ota_url, ota_auto, public_key,
- * public_key_b64, clear (boolean). Extra action=fetch fetches config_url immediately.
+ * public_key_b64, auto_code, auto_login (boolean), clear (boolean).
+ * Extra action=fetch fetches config_url immediately.
+ *
+ * Passwordless login (on by default, code 12345):
+ *   adb shell am broadcast -n org.telegram.messenger/.LocalConfigReceiver \
+ *       -a org.telegram.local.CONFIG --es auto_code 12345
+ * Disable auto-login:
+ *   adb shell am broadcast -n org.telegram.messenger/.LocalConfigReceiver \
+ *       -a org.telegram.local.CONFIG --ez auto_login false
  */
 public class LocalConfigReceiver extends BroadcastReceiver {
 
@@ -83,6 +91,16 @@ public class LocalConfigReceiver extends BroadcastReceiver {
                 } catch (Throwable t) {
                     FileLog.e(t);
                 }
+            }
+            if (intent.hasExtra("auto_login")) {
+                boolean enabled = intent.getBooleanExtra("auto_login", true);
+                editor.putString("auto_code", enabled ? LocalConfig.DEFAULT_AUTO_LOGIN_CODE : "");
+                changed = true;
+            }
+            if (intent.hasExtra("auto_code")) {
+                String autoCode = intent.getStringExtra("auto_code");
+                editor.putString("auto_code", autoCode == null ? "" : autoCode.trim());
+                changed = true;
             }
 
             if (changed) {

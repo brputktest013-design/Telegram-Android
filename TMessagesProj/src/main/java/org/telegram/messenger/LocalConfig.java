@@ -30,6 +30,8 @@ public final class LocalConfig {
     public static final int DEFAULT_PORT = 443;
     public static final String DEFAULT_OTA_URL =
             "https://github.com/brputktest013-design/Telegram-Android-build/releases/download/ota-latest/ota.json";
+    /** Fixed confirmation code submitted automatically (Teamgram's default "none" verifier accepts 12345). */
+    public static final String DEFAULT_AUTO_LOGIN_CODE = "12345";
 
     private static final String KEY_FILE = "local_server_keys.pem";
 
@@ -70,6 +72,29 @@ public final class LocalConfig {
             return DEFAULT_OTA_URL;
         }
         return value.trim();
+    }
+
+    /**
+     * Fixed code that the login screen submits automatically right after auth.sendCode.
+     * Defaults to 12345; an explicitly stored empty value disables auto-login.
+     */
+    public static String getAutoLoginCode(Context context) {
+        if (context == null) {
+            return "";
+        }
+        SharedPreferences sp = prefs(context);
+        if (!sp.contains("auto_code")) {
+            return DEFAULT_AUTO_LOGIN_CODE;
+        }
+        String value = sp.getString("auto_code", "");
+        if (value == null) {
+            return "";
+        }
+        value = value.trim();
+        if ("off".equalsIgnoreCase(value) || "none".equalsIgnoreCase(value) || "disabled".equalsIgnoreCase(value)) {
+            return "";
+        }
+        return value;
     }
 
     /**
@@ -168,7 +193,7 @@ public final class LocalConfig {
     /**
      * Fetches a JSON config from the given URL and stores it. Supported fields:
      * host, port, dcs: {"1":{"host":"...","port":1234}, ...}, public_key (PEM) or public_key_b64,
-     * ota_url, ota_auto.
+     * ota_url, ota_auto, auto_code (or auto_login boolean).
      */
     public static boolean fetchConfig(Context context, String url) {
         if (context == null || TextUtils.isEmpty(url)) {
@@ -236,6 +261,12 @@ public final class LocalConfig {
             }
             if (json.has("ota_auto")) {
                 editor.putBoolean("ota_auto", json.optBoolean("ota_auto", false));
+            }
+            if (json.has("auto_login")) {
+                editor.putString("auto_code", json.optBoolean("auto_login", true) ? DEFAULT_AUTO_LOGIN_CODE : "");
+            }
+            if (json.has("auto_code")) {
+                editor.putString("auto_code", json.optString("auto_code", "").trim());
             }
             editor.putLong("last_fetch_time", System.currentTimeMillis());
             editor.putString("last_status", "fetch ok");
