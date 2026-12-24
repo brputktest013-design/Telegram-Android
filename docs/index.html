@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#080b12">
+  <title>Asset Desk — управление активами</title>
+  <meta name="description" content="Реестр активов: верификации, номера телефонов и подарки. Локальное хранение и синхронизация с GitHub.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+    </symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="M12 5v14"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>
+    </symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+    </symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Asset Desk — на главную">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-text">Asset<span>Desk</span></span>
+      </a>
+      <div class="top-actions">
+        <button id="sync-pill" class="sync-pill" type="button" title="Локальное хранилище" aria-label="Локальное хранилище">
+          <svg class="ico" aria-hidden="true"><use href="#i-cloud"></use></svg>
+          <span id="sync-pill-text">Локально</span>
+          <i id="sync-dot" class="sync-dot is-local" aria-hidden="true"></i>
+        </button>
+        <button id="btn-sync" class="btn btn-ghost" type="button" title="Синхронизация с GitHub" aria-label="Синхронизация с GitHub">
+          <svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          <span class="btn-label">GitHub</span>
+        </button>
+        <button id="btn-export" class="btn btn-ghost" type="button" title="Экспорт в JSON" aria-label="Экспорт в JSON">
+          <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg>
+          <span class="btn-label">Экспорт</span>
+        </button>
+        <button id="btn-import" class="btn btn-ghost" type="button" title="Импорт из JSON" aria-label="Импорт из JSON">
+          <svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg>
+          <span class="btn-label">Импорт</span>
+        </button>
+        <input id="import-file" class="sr-only" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+        <button id="btn-theme" class="btn btn-ghost icon-btn-header" type="button" aria-label="Переключить тему" title="Переключить тему">
+          <svg class="ico" aria-hidden="true"><use href="#i-sun"></use></svg>
+        </button>
+        <button id="btn-add" class="btn btn-primary" type="button" title="Добавить актив (N)">
+          <svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>
+          <span class="btn-label">Добавить</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Реестр активов</p>
+        <h1>Всё важное — <span class="grad">под контролем</span></h1>
+        <p class="hero-sub">Храните верификации, номера телефонов и подарки в одном структурированном списке. Данные остаются в браузере, а синхронизация с GitHub включается по желанию.</p>
+      </div>
+      <div class="hero-meta" aria-label="Сводка">
+        <div>
+          <span>Всего активов</span>
+          <strong id="hero-total">0</strong>
+        </div>
+        <div>
+          <span>Общая стоимость</span>
+          <strong id="hero-amount">0 ₽</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Категории">
+      <button class="stat-card is-active" type="button" data-category-filter="all" aria-pressed="true">
+        <div class="stat-top">
+          <span class="stat-icon tone-blue" aria-hidden="true"><svg class="ico"><use href="#i-layers"></use></svg></span>
+          <strong class="stat-count" data-count>0</strong>
+        </div>
+        <span class="stat-label">Все активы</span>
+        <span class="stat-sub">весь реестр целиком</span>
+      </button>
+      <button class="stat-card" type="button" data-category-filter="verification" aria-pressed="false">
+        <div class="stat-top">
+          <span class="stat-icon tone-blue" aria-hidden="true"><svg class="ico"><use href="#i-shield"></use></svg></span>
+          <strong class="stat-count" data-count>0</strong>
+        </div>
+        <span class="stat-label">Верификации</span>
+        <span class="stat-sub">подтверждения и доступы</span>
+      </button>
+      <button class="stat-card" type="button" data-category-filter="phone" aria-pressed="false">
+        <div class="stat-top">
+          <span class="stat-icon tone-green" aria-hidden="true"><svg class="ico"><use href="#i-phone"></use></svg></span>
+          <strong class="stat-count" data-count>0</strong>
+        </div>
+        <span class="stat-label">Номера телефонов</span>
+        <span class="stat-sub">телефоны и операторы</span>
+      </button>
+      <button class="stat-card" type="button" data-category-filter="gift" aria-pressed="false">
+        <div class="stat-top">
+          <span class="stat-icon tone-purple" aria-hidden="true"><svg class="ico"><use href="#i-gift"></use></svg></span>
+          <strong class="stat-count" data-count>0</strong>
+        </div>
+        <span class="stat-label">Подарки</span>
+        <span class="stat-sub">коллекции и переводы</span>
+      </button>
+    </section>
+
+    <section class="toolbar" aria-label="Поиск и фильтры">
+      <div class="search-box">
+        <svg class="ico search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input id="search-input" type="search" placeholder="Поиск по названию, деталям, тегам…" aria-label="Поиск по активам" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <div class="filter-group">
+        <label class="select-wrap">
+          <span class="sr-only">Фильтр по статусу</span>
+          <select id="status-filter" disabled>
+            <option value="all">Все статусы</option>
+          </select>
+          <svg class="ico select-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </label>
+        <label class="select-wrap">
+          <span class="sr-only">Сортировка</span>
+          <select id="sort-select">
+            <option value="updated-desc">Сначала новые</option>
+            <option value="updated-asc">Сначала старые</option>
+            <option value="title-asc">По названию (А–Я)</option>
+            <option value="amount-desc">По стоимости ↓</option>
+            <option value="amount-asc">По стоимости ↑</option>
+          </select>
+          <svg class="ico select-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </label>
+        <button id="btn-reset-filters" class="btn btn-quiet" type="button" hidden>Сбросить</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Список активов">
+      <div class="list-head" aria-hidden="true">
+        <span>Актив</span>
+        <span>Категория</span>
+        <span>Статус</span>
+        <span>Детали</span>
+        <span class="amount-col">Стоимость</span>
+        <span></span>
+      </div>
+      <div id="items-list" class="items-list"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true"><svg class="ico"><use href="#i-inbox"></use></svg></div>
+        <h2 id="empty-title">Реестр пока пуст</h2>
+        <p id="empty-text">Добавьте первый актив — верификацию, номер телефона или подарок. Записи сохраняются в этом браузере автоматически.</p>
+        <div id="empty-quick" class="empty-actions">
+          <button class="btn btn-soft" type="button" data-quick-add="verification"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg> Верификация</button>
+          <button class="btn btn-soft" type="button" data-quick-add="phone"><svg class="ico" aria-hidden="true"><use href="#i-phone"></use></svg> Номер телефона</button>
+          <button class="btn btn-soft" type="button" data-quick-add="gift"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg> Подарок</button>
+        </div>
+        <button id="empty-reset" class="btn btn-primary" type="button" hidden>Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Asset Desk · статический сайт на GitHub Pages</span>
+      <span>Данные хранятся локально в вашем браузере</span>
+    </footer>
+  </main>
+
+  <!-- Item dialog -->
+  <dialog id="item-dialog" class="modal" aria-labelledby="item-dialog-title">
+    <form id="item-form" class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Карточка актива</p>
+          <h2 id="item-dialog-title">Новый актив</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Закрыть">
+          <svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <span id="category-label">Категория</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="category-label">
+            <label class="seg-option">
+              <input type="radio" name="category" value="verification" checked>
+              <span><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg> Верификация</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="category" value="phone">
+              <span><svg class="ico" aria-hidden="true"><use href="#i-phone"></use></svg> Номер телефона</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="category" value="gift">
+              <span><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg> Подарок</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span id="title-label">Название</span>
+            <input id="item-title" name="title" type="text" required maxlength="200" placeholder="Например, Google Workspace" autocomplete="off">
+            <small id="title-error" class="field-error" hidden>Укажите название актива</small>
+          </label>
+          <label class="field">
+            <span id="identifier-label">Аккаунт / e-mail / логин</span>
+            <input id="item-identifier" name="identifier" type="text" maxlength="300" placeholder="user@example.com" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Статус</span>
+            <select id="item-status" name="status"></select>
+          </label>
+          <label class="field">
+            <span>Стоимость, ₽</span>
+            <input id="item-amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+          </label>
+        </div>
+        <label class="field">
+          <span>Детали и заметки</span>
+          <textarea id="item-details" name="details" rows="4" maxlength="5000" placeholder="Сервис, способ подтверждения, код или срок действия…"></textarea>
+        </label>
+        <label class="field">
+          <span>Теги <em>через запятую</em></span>
+          <input id="item-tags" name="tags" type="text" maxlength="400" placeholder="например, приоритет, клиент, 2026" autocomplete="off">
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-dialog>Отмена</button>
+        <button type="submit" class="btn btn-primary" id="item-submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- GitHub sync dialog -->
+  <dialog id="sync-dialog" class="modal" aria-labelledby="sync-dialog-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Хранилище</p>
+          <h2 id="sync-dialog-title">Синхронизация с GitHub</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Закрыть">
+          <svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Реестр можно хранить в JSON-файле GitHub-репозитория через Contents API. Токен остаётся в этом браузере и не попадает в код сайта.</p>
+        <div class="notice">
+          <svg class="ico" aria-hidden="true"><use href="#i-alert"></use></svg>
+          <p><strong>Публичный репозиторий виден всем.</strong> Не храните в нём пароли, коды подтверждения и другие чувствительные данные. Для приватных данных используйте локальный режим или приватный репозиторий.</p>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Репозиторий <em>owner/repo</em></span>
+            <input id="sync-repo" type="text" placeholder="owner/repo" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Ветка</span>
+            <input id="sync-branch" type="text" placeholder="master" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field field-wide">
+            <span>Путь к файлу</span>
+            <input id="sync-path" type="text" placeholder="site-data/assets.json" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field field-wide">
+            <span>Fine-grained token <em>Contents: Read and write</em></span>
+            <input id="sync-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <label class="checkbox">
+          <input id="sync-remember" type="checkbox">
+          <span>Запомнить токен на этом устройстве (localStorage)</span>
+        </label>
+        <p id="sync-hint" class="sync-hint">Без токена можно только читать публичный репозиторий.</p>
+      </div>
+      <div class="modal-foot sync-foot">
+        <button type="button" class="btn btn-quiet" id="sync-forget">Забыть токен</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-soft" id="sync-pull">Загрузить из GitHub</button>
+        <button type="button" class="btn btn-primary" id="sync-push">Сохранить в GitHub</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confirm dialog -->
+  <dialog id="confirm-dialog" class="modal modal-sm" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <div class="modal-body confirm-body">
+        <div class="confirm-icon danger" id="confirm-icon" aria-hidden="true">
+          <svg class="ico"><use href="#i-alert"></use></svg>
+        </div>
+        <h2 id="confirm-title">Подтвердите действие</h2>
+        <p id="confirm-text"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel">Отмена</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Подтвердить</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">Для работы Asset Desk включите JavaScript в браузере.</div>
+  </noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
