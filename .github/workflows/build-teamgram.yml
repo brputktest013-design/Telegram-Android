@@ -1,0 +1,64 @@
+name: Build Teamgram binaries (Termux)
+
+on:
+  workflow_dispatch:
+    inputs:
+      teamgram_ref:
+        description: "teamgram-server ref"
+        required: false
+        default: "master"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Teamgram server
+        uses: actions/checkout@v4
+        with:
+          repository: teamgram/teamgram-server
+          ref: ${{ inputs.teamgram_ref || 'master' }}
+          path: teamgram
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+          cache-dependency-path: teamgram/go.sum
+
+      - name: Build linux/arm64 binaries
+        working-directory: teamgram
+        env:
+          CGO_ENABLED: "0"
+          GOOS: linux
+          GOARCH: arm64
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          build() {
+            local name="$1" pkg="$2"
+            echo "==> $name ($pkg)"
+            go build -tags=jsoniter -trimpath -ldflags="-s -w" -o "$GITHUB_WORKSPACE/dist/$name" "$pkg"
+          }
+          build idgen       ./app/service/idgen/cmd/idgen
+          build status      ./app/service/status/cmd/status
+          build dfs         ./app/service/dfs/cmd/dfs
+          build media       ./app/service/media/cmd/media
+          build authsession ./app/service/authsession/cmd/authsession
+          build biz         ./app/service/biz/biz/cmd/biz
+          build msg         ./app/messenger/msg/cmd/msg
+          build sync        ./app/messenger/sync/cmd/sync
+          build bff         ./app/bff/bff/cmd/bff
+          build session     ./app/interface/session/cmd/session
+          build gnetway     ./app/interface/gnetway/cmd/gnetway
+          ls -lh "$GITHUB_WORKSPACE/dist"
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: teamgram-linux-arm64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
