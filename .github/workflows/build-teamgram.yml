@@ -44,8 +44,6 @@ jobs:
           }
           build idgen       ./app/service/idgen/cmd/idgen
           build status      ./app/service/status/cmd/status
-          build dfs         ./app/service/dfs/cmd/dfs
-          build media       ./app/service/media/cmd/media
           build authsession ./app/service/authsession/cmd/authsession
           build biz         ./app/service/biz/biz/cmd/biz
           build msg         ./app/messenger/msg/cmd/msg
@@ -53,6 +51,8 @@ jobs:
           build bff         ./app/bff/bff/cmd/bff
           build session     ./app/interface/session/cmd/session
           build gnetway     ./app/interface/gnetway/cmd/gnetway
+          # dfs/media require cgo (chai2010/webp) and are optional for core messaging;
+          # build them separately with an aarch64 cross compiler when needed.
           ls -lh "$GITHUB_WORKSPACE/dist"
 
       - name: Upload binaries
