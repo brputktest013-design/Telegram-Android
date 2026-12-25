@@ -408,34 +408,35 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         giftButton.setText(sb2, false);
         giftButton.setOnClickListener(v -> {
             // Hudgram local gifts MVP (server gifts unavailable)
-            final String[] names = new String[] {"chill_flame.tgs", "loot_bag.tgs", "low_rider.tgs"};
-            AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
-            b.setTitle("Подарки Худграма");
-            b.setItems(new CharSequence[] {"Chill Flame", "Loot Bag", "Low Rider"}, (dialog, which) -> {
-                try {
-                    String name = names[which];
-                    java.io.File dir = new java.io.File(ApplicationLoader.applicationContext.getCacheDir(), "hudgram_gifts");
-                    if (!dir.exists()) dir.mkdirs();
-                    java.io.File out = new java.io.File(dir, name);
-                    if (!out.exists()) {
+            try {
+                final String[] names = ApplicationLoader.applicationContext.getAssets().list("gifts");
+                java.util.Arrays.sort(names);
+                CharSequence[] labels = new CharSequence[names.length];
+                for (int i = 0; i < names.length; i++) labels[i] = names[i].replace(".tgs","").replace("_"," ");
+                AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
+                b.setTitle("Подарки Худграма (" + names.length + ")");
+                b.setItems(labels, (dialog, which) -> {
+                    try {
+                        String name = names[which];
+                        java.io.File dir = new java.io.File(ApplicationLoader.applicationContext.getCacheDir(), "hudgram_gifts");
+                        if (!dir.exists()) dir.mkdirs();
+                        java.io.File out = new java.io.File(dir, name);
                         java.io.InputStream in = ApplicationLoader.applicationContext.getAssets().open("gifts/" + name);
                         java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
                         byte[] buf = new byte[8192]; int r;
                         while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
                         fos.close(); in.close();
-                    }
-                    android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", out);
-                    android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
-                    intent.setType("application/x-tgsticker");
-                    intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
-                    intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    getParentActivity().startActivity(android.content.Intent.createChooser(intent, "Подарок Худграма"));
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
-            });
-            b.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-            showDialog(b.create());
+                        android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", out);
+                        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                        intent.setType("application/x-tgsticker");
+                        intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+                        intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        getParentActivity().startActivity(android.content.Intent.createChooser(intent, "Подарок Худграма"));
+                    } catch (Exception e) { FileLog.e(e); }
+                });
+                b.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+                showDialog(b.create());
+            } catch (Exception e) { FileLog.e(e); }
         });
         balanceLayout.addView(giftButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 20, 8, 20, 0));
 
