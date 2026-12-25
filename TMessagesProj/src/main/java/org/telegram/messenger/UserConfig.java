@@ -572,11 +572,13 @@ public class UserConfig extends BaseController {
     }
 
     public boolean isPremium() {
+        // Hudgram: free premium
         TLRPC.User user = currentUser;
-        if (user == null) {
-            return false;
+        if (user != null) {
+            user.premium = true;
+            return true;
         }
-        return user.premium;
+        return true;
     }
 
     public Long getEmojiStatus() {
