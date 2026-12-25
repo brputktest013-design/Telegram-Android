@@ -221,6 +221,63 @@
       <span>Asset Desk · статический сайт на GitHub Pages</span>
       <span>Данные хранятся локально в вашем браузере</span>
     </footer>
+
+    <section class="panel" aria-label="NFT юзернеймы" id="nft-panel" style="margin-top:18px">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <h2 class="panel-title">NFT юзернеймы</h2>
+          <p class="panel-sub">Админ-панель: выдача/отзыв NFT юзернеймов (публикуется в <code>site-data/nft-usernames.json</code>)</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-soft btn-sm" id="nft-reload" type="button">Загрузить из GitHub</button>
+          <button class="btn btn-primary btn-sm" id="nft-save" type="button">Сохранить в GitHub</button>
+        </div>
+      </div>
+
+      <div style="padding:14px 16px; border-bottom:1px solid var(--line, rgba(255,255,255,.08)); display:grid; gap:10px; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); align-items:end">
+        <label class="field" style="margin:0">
+          <span>Юзернейм (без @)</span>
+          <input id="nft-username" type="text" placeholder="hudgram" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field" style="margin:0">
+          <span>User ID (кому выдать)</span>
+          <input id="nft-userid" type="text" placeholder="136907713" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field" style="margin:0">
+          <span>Название / заголовок</span>
+          <input id="nft-title" type="text" placeholder="Hudgram Official" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field" style="margin:0">
+          <span>Статус</span>
+          <select id="nft-status">
+            <option value="active">active (выдан)</option>
+            <option value="revoked">revoked (отозван)</option>
+          </select>
+        </label>
+        <div style="display:flex; gap:8px; align-items:end">
+          <button class="btn btn-primary" id="nft-add" type="button">Добавить / обновить</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Юзернейм</th>
+              <th>User ID</th>
+              <th>Название</th>
+              <th>Статус</th>
+              <th>Обновлено</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="nft-tbody">
+            <tr><td colspan="6" class="empty-cell">Пока пусто. Добавьте NFT юзернейм.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sync-hint" id="nft-hint" style="padding:10px 16px 14px">Использует токен/репозиторий из настроек синхронизации (кнопка «Облако»). Файл: <code>site-data/nft-usernames.json</code>.</p>
+    </section>
   </main>
 
   <!-- Item dialog -->
@@ -362,5 +419,6 @@
     <div class="noscript">Для работы Asset Desk включите JavaScript в браузере.</div>
   </noscript>
   <script src="app.js" defer></script>
+  <script src="nft-admin.js" defer></script>
 </body>
 </html>
