@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "total_tgs": 1457,
+  "groups": [
+    {
+      "group": "latest_gifts",
+      "sub": "bday_candle",
+      "count": 101
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "homemade_cake",
+      "count": 101
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "lol_pop",
+      "count": 101
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "sakura_flower",
+      "count": 101
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "mini_oscar",
+      "count": 100
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "tama_gadget",
+      "count": 91
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "eternal_candle",
+      "count": 81
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "spy_agaric",
+      "count": 81
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "easter_egg",
+      "count": 63
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "neko_helmet",
+      "count": 61
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "chill_flame",
+      "count": 53
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "clover_pin",
+      "count": 51
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "instant_ramen",
+      "count": 51
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "low_rider",
+      "count": 51
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "mood_pack",
+      "count": 51
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "snoop_dogg",
+      "count": 51
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "victory_medal",
+      "count": 51
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "durovs_glasses",
+      "count": 47
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "mirage_lamp",
+      "count": 36
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "liberty_figure",
+      "count": 29
+    },
+    {
+      "group": "featured",
+      "sub": "resistance_dog",
+      "count": 25
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "digital_rain",
+      "count": 25
+    },
+    {
+      "group": "featured",
+      "sub": "masks",
+      "count": 17
+    },
+    {
+      "group": "featured",
+      "sub": "horses",
+      "count": 13
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "myth_mask",
+      "count": 9
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "fine_pen",
+      "count": 7
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "lucky_locket",
+      "count": 7
+    },
+    {
+      "group": "featured",
+      "sub": "redo",
+      "count": 1
+    },
+    {
+      "group": "latest_gifts",
+      "sub": "trojan_horse",
+      "count": 1
+    }
+  ],
+  "note": "Source: ~/storage/downloads/tg_gifts_latest (local). Full import to Hudgram requires media/dfs+gift RPC MVP."
+}

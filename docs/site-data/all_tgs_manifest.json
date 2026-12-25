@@ -1,0 +1,7290 @@
+{
+  "count": 1457,
+  "items": [
+    {
+      "path": "featured/horses/bonus_horse_models/chill_flame__sea_horse.tgs",
+      "name": "chill_flame__sea_horse.tgs",
+      "size": 36952
+    },
+    {
+      "path": "featured/horses/bonus_horse_models/loot_bag__white_pony.tgs",
+      "name": "loot_bag__white_pony.tgs",
+      "size": 34514
+    },
+    {
+      "path": "featured/horses/bonus_horse_models/low_rider__gigahorse.tgs",
+      "name": "low_rider__gigahorse.tgs",
+      "size": 48196
+    },
+    {
+      "path": "featured/horses/bonus_horse_models/mousse_cake__pony_princess.tgs",
+      "name": "mousse_cake__pony_princess.tgs",
+      "size": 32512
+    },
+    {
+      "path": "featured/horses/bonus_horse_models/snoop_dogg__horseman.tgs",
+      "name": "snoop_dogg__horseman.tgs",
+      "size": 49578
+    },
+    {
+      "path": "featured/horses/bonus_horse_models/spring_basket__trojan_horse.tgs",
+      "name": "spring_basket__trojan_horse.tgs",
+      "size": 43894
+    },
+    {
+      "path": "featured/horses/parent_gifts/chill_flame/base.tgs",
+      "name": "base.tgs",
+      "size": 64301
+    },
+    {
+      "path": "featured/horses/parent_gifts/loot_bag/base.tgs",
+      "name": "base.tgs",
+      "size": 27075
+    },
+    {
+      "path": "featured/horses/parent_gifts/low_rider/base.tgs",
+      "name": "base.tgs",
+      "size": 34790
+    },
+    {
+      "path": "featured/horses/parent_gifts/mousse_cake/base.tgs",
+      "name": "base.tgs",
+      "size": 21315
+    },
+    {
+      "path": "featured/horses/parent_gifts/snoop_dogg/base.tgs",
+      "name": "base.tgs",
+      "size": 65364
+    },
+    {
+      "path": "featured/horses/parent_gifts/spring_basket/base.tgs",
+      "name": "base.tgs",
+      "size": 64438
+    },
+    {
+      "path": "featured/horses/trojan_horse.tgs",
+      "name": "trojan_horse.tgs",
+      "size": 37945
+    },
+    {
+      "path": "featured/masks/models/anonymous.tgs",
+      "name": "anonymous.tgs",
+      "size": 43874
+    },
+    {
+      "path": "featured/masks/models/arthur_fool.tgs",
+      "name": "arthur_fool.tgs",
+      "size": 37307
+    },
+    {
+      "path": "featured/masks/models/bella_ciao.tgs",
+      "name": "bella_ciao.tgs",
+      "size": 22181
+    },
+    {
+      "path": "featured/masks/models/doomsday.tgs",
+      "name": "doomsday.tgs",
+      "size": 53140
+    },
+    {
+      "path": "featured/masks/models/dragon_dance.tgs",
+      "name": "dragon_dance.tgs",
+      "size": 59697
+    },
+    {
+      "path": "featured/masks/models/gas_mask.tgs",
+      "name": "gas_mask.tgs",
+      "size": 29288
+    },
+    {
+      "path": "featured/masks/models/la_muerte.tgs",
+      "name": "la_muerte.tgs",
+      "size": 50148
+    },
+    {
+      "path": "featured/masks/models/monkey_heist.tgs",
+      "name": "monkey_heist.tgs",
+      "size": 48828
+    },
+    {
+      "path": "featured/masks/models/mystery_mask.tgs",
+      "name": "mystery_mask.tgs",
+      "size": 33741
+    },
+    {
+      "path": "featured/masks/models/the_mask.tgs",
+      "name": "the_mask.tgs",
+      "size": 21765
+    },
+    {
+      "path": "featured/masks/models/tiger_mask.tgs",
+      "name": "tiger_mask.tgs",
+      "size": 29318
+    },
+    {
+      "path": "featured/masks/models/tiki_mana.tgs",
+      "name": "tiki_mana.tgs",
+      "size": 43589
+    },
+    {
+      "path": "featured/masks/myth_mask.tgs",
+      "name": "myth_mask.tgs",
+      "size": 62714
+    },
+    {
+      "path": "featured/masks/parent_gifts/jester_hat/base.tgs",
+      "name": "base.tgs",
+      "size": 28679
+    },
+    {
+      "path": "featured/masks/parent_gifts/mad_pumpkin/base.tgs",
+      "name": "base.tgs",
+      "size": 18644
+    },
+    {
+      "path": "featured/masks/parent_gifts/mini_oscar/base.tgs",
+      "name": "base.tgs",
+      "size": 28193
+    },
+    {
+      "path": "featured/masks/parent_gifts/surge_board/base.tgs",
+      "name": "base.tgs",
+      "size": 26675
+    },
+    {
+      "path": "featured/redo/redo.tgs",
+      "name": "redo.tgs",
+      "size": 12041
+    },
+    {
+      "path": "featured/resistance_dog/models/amethyst.tgs",
+      "name": "amethyst.tgs",
+      "size": 43672
+    },
+    {
+      "path": "featured/resistance_dog/models/anubis.tgs",
+      "name": "anubis.tgs",
+      "size": 32495
+    },
+    {
+      "path": "featured/resistance_dog/models/aviator.tgs",
+      "name": "aviator.tgs",
+      "size": 37309
+    },
+    {
+      "path": "featured/resistance_dog/models/black_diamond.tgs",
+      "name": "black_diamond.tgs",
+      "size": 31559
+    },
+    {
+      "path": "featured/resistance_dog/models/druid.tgs",
+      "name": "druid.tgs",
+      "size": 48510
+    },
+    {
+      "path": "featured/resistance_dog/models/emerald.tgs",
+      "name": "emerald.tgs",
+      "size": 51209
+    },
+    {
+      "path": "featured/resistance_dog/models/french_rebel.tgs",
+      "name": "french_rebel.tgs",
+      "size": 28352
+    },
+    {
+      "path": "featured/resistance_dog/models/kamina.tgs",
+      "name": "kamina.tgs",
+      "size": 41557
+    },
+    {
+      "path": "featured/resistance_dog/models/legionnaire.tgs",
+      "name": "legionnaire.tgs",
+      "size": 38651
+    },
+    {
+      "path": "featured/resistance_dog/models/monument.tgs",
+      "name": "monument.tgs",
+      "size": 40194
+    },
+    {
+      "path": "featured/resistance_dog/models/outline.tgs",
+      "name": "outline.tgs",
+      "size": 8939
+    },
+    {
+      "path": "featured/resistance_dog/models/pink_cloud.tgs",
+      "name": "pink_cloud.tgs",
+      "size": 22418
+    },
+    {
+      "path": "featured/resistance_dog/models/prophet.tgs",
+      "name": "prophet.tgs",
+      "size": 26522
+    },
+    {
+      "path": "featured/resistance_dog/models/renegade.tgs",
+      "name": "renegade.tgs",
+      "size": 24529
+    },
+    {
+      "path": "featured/resistance_dog/models/road_devil.tgs",
+      "name": "road_devil.tgs",
+      "size": 44227
+    },
+    {
+      "path": "featured/resistance_dog/models/ruby.tgs",
+      "name": "ruby.tgs",
+      "size": 46099
+    },
+    {
+      "path": "featured/resistance_dog/models/shadow_step.tgs",
+      "name": "shadow_step.tgs",
+      "size": 15285
+    },
+    {
+      "path": "featured/resistance_dog/models/short_circuit.tgs",
+      "name": "short_circuit.tgs",
+      "size": 37110
+    },
+    {
+      "path": "featured/resistance_dog/models/squid_guard.tgs",
+      "name": "squid_guard.tgs",
+      "size": 20145
+    },
+    {
+      "path": "featured/resistance_dog/models/tiger.tgs",
+      "name": "tiger.tgs",
+      "size": 19786
+    },
+    {
+      "path": "featured/resistance_dog/models/titan_slayer.tgs",
+      "name": "titan_slayer.tgs",
+      "size": 25321
+    },
+    {
+      "path": "featured/resistance_dog/models/vandal.tgs",
+      "name": "vandal.tgs",
+      "size": 60624
+    },
+    {
+      "path": "featured/resistance_dog/models/velour.tgs",
+      "name": "velour.tgs",
+      "size": 48621
+    },
+    {
+      "path": "featured/resistance_dog/models/wolf_shaman.tgs",
+      "name": "wolf_shaman.tgs",
+      "size": 42405
+    },
+    {
+      "path": "featured/resistance_dog/resistance_dog.tgs",
+      "name": "resistance_dog.tgs",
+      "size": 12041
+    },
+    {
+      "path": "latest_gifts/bday_candle/base.tgs",
+      "name": "base.tgs",
+      "size": 25081
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/anniversary.tgs",
+      "name": "anniversary.tgs",
+      "size": 23815
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/backyard.tgs",
+      "name": "backyard.tgs",
+      "size": 21871
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/be_awesome!.tgs",
+      "name": "be_awesome!.tgs",
+      "size": 25039
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/best_wishes.tgs",
+      "name": "best_wishes.tgs",
+      "size": 25100
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/black_ink.tgs",
+      "name": "black_ink.tgs",
+      "size": 20768
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/blue_caramel.tgs",
+      "name": "blue_caramel.tgs",
+      "size": 24942
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/bright_side.tgs",
+      "name": "bright_side.tgs",
+      "size": 25064
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/broadway.tgs",
+      "name": "broadway.tgs",
+      "size": 28622
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/bronze_age.tgs",
+      "name": "bronze_age.tgs",
+      "size": 28388
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/bubbly.tgs",
+      "name": "bubbly.tgs",
+      "size": 20783
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/candy_message.tgs",
+      "name": "candy_message.tgs",
+      "size": 25052
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/cheers.tgs",
+      "name": "cheers.tgs",
+      "size": 25083
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/cherrific.tgs",
+      "name": "cherrific.tgs",
+      "size": 20372
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/choco_wax.tgs",
+      "name": "choco_wax.tgs",
+      "size": 36358
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/citrus_candy.tgs",
+      "name": "citrus_candy.tgs",
+      "size": 24961
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/confetti.tgs",
+      "name": "confetti.tgs",
+      "size": 25101
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/cotton_candy.tgs",
+      "name": "cotton_candy.tgs",
+      "size": 25051
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/crazy_frog.tgs",
+      "name": "crazy_frog.tgs",
+      "size": 37372
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/crunchy.tgs",
+      "name": "crunchy.tgs",
+      "size": 13568
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/donut_cream.tgs",
+      "name": "donut_cream.tgs",
+      "size": 33549
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/dream_big.tgs",
+      "name": "dream_big.tgs",
+      "size": 25095
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/duck_attack.tgs",
+      "name": "duck_attack.tgs",
+      "size": 20621
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/eggcellent.tgs",
+      "name": "eggcellent.tgs",
+      "size": 13487
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/eternal_glow.tgs",
+      "name": "eternal_glow.tgs",
+      "size": 25069
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/festive.tgs",
+      "name": "festive.tgs",
+      "size": 25083
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/festive_day.tgs",
+      "name": "festive_day.tgs",
+      "size": 18635
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/final_boss.tgs",
+      "name": "final_boss.tgs",
+      "size": 16112
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/firecracker.tgs",
+      "name": "firecracker.tgs",
+      "size": 32475
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/forecast.tgs",
+      "name": "forecast.tgs",
+      "size": 14436
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/forever_young.tgs",
+      "name": "forever_young.tgs",
+      "size": 25078
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/fresh_mint.tgs",
+      "name": "fresh_mint.tgs",
+      "size": 24959
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/glitch.tgs",
+      "name": "glitch.tgs",
+      "size": 23918
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/glittery_day.tgs",
+      "name": "glittery_day.tgs",
+      "size": 25074
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/golden_age.tgs",
+      "name": "golden_age.tgs",
+      "size": 28236
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/golden_hour.tgs",
+      "name": "golden_hour.tgs",
+      "size": 25077
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/happy_flame.tgs",
+      "name": "happy_flame.tgs",
+      "size": 25063
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/happy_meows.tgs",
+      "name": "happy_meows.tgs",
+      "size": 27722
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/ice_crackle.tgs",
+      "name": "ice_crackle.tgs",
+      "size": 25055
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/icicle.tgs",
+      "name": "icicle.tgs",
+      "size": 25096
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/icy_pink.tgs",
+      "name": "icy_pink.tgs",
+      "size": 24969
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/jage_crystal.tgs",
+      "name": "jage_crystal.tgs",
+      "size": 25115
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/jelly_bubble.tgs",
+      "name": "jelly_bubble.tgs",
+      "size": 27143
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/jelly_desert.tgs",
+      "name": "jelly_desert.tgs",
+      "size": 27123
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/juicy_ginger.tgs",
+      "name": "juicy_ginger.tgs",
+      "size": 25137
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/kaboom!.tgs",
+      "name": "kaboom!.tgs",
+      "size": 37328
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/lolipop.tgs",
+      "name": "lolipop.tgs",
+      "size": 24938
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/magic_powers.tgs",
+      "name": "magic_powers.tgs",
+      "size": 25038
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/melted_butter.tgs",
+      "name": "melted_butter.tgs",
+      "size": 31909
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/midnight.tgs",
+      "name": "midnight.tgs",
+      "size": 25044
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/moon_wish.tgs",
+      "name": "moon_wish.tgs",
+      "size": 25081
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/mouse_brunch.tgs",
+      "name": "mouse_brunch.tgs",
+      "size": 56096
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/multicolor.tgs",
+      "name": "multicolor.tgs",
+      "size": 25079
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/neon_lights.tgs",
+      "name": "neon_lights.tgs",
+      "size": 18515
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/neon_sign.tgs",
+      "name": "neon_sign.tgs",
+      "size": 18557
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/old_cartoon.tgs",
+      "name": "old_cartoon.tgs",
+      "size": 14240
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/on_fire.tgs",
+      "name": "on_fire.tgs",
+      "size": 46136
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/orange_mood.tgs",
+      "name": "orange_mood.tgs",
+      "size": 25102
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/party_hard.tgs",
+      "name": "party_hard.tgs",
+      "size": 18542
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/pastel_spark.tgs",
+      "name": "pastel_spark.tgs",
+      "size": 24935
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/payday.tgs",
+      "name": "payday.tgs",
+      "size": 31268
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/peachy.tgs",
+      "name": "peachy.tgs",
+      "size": 24916
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/pear_cocktail.tgs",
+      "name": "pear_cocktail.tgs",
+      "size": 24955
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/pinky_dream.tgs",
+      "name": "pinky_dream.tgs",
+      "size": 25078
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/pixel_wish.tgs",
+      "name": "pixel_wish.tgs",
+      "size": 17926
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/poltergeist.tgs",
+      "name": "poltergeist.tgs",
+      "size": 47356
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/pop_art.tgs",
+      "name": "pop_art.tgs",
+      "size": 17770
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/pop_tart.tgs",
+      "name": "pop_tart.tgs",
+      "size": 17691
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/princess.tgs",
+      "name": "princess.tgs",
+      "size": 25051
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/purr_magic.tgs",
+      "name": "purr_magic.tgs",
+      "size": 29330
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/rainbow.tgs",
+      "name": "rainbow.tgs",
+      "size": 24418
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/red_ribbon.tgs",
+      "name": "red_ribbon.tgs",
+      "size": 35436
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/rose_mint.tgs",
+      "name": "rose_mint.tgs",
+      "size": 24952
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/shine_bright.tgs",
+      "name": "shine_bright.tgs",
+      "size": 25064
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/shine_on.tgs",
+      "name": "shine_on.tgs",
+      "size": 20906
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/shocker.tgs",
+      "name": "shocker.tgs",
+      "size": 41852
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/silver_year.tgs",
+      "name": "silver_year.tgs",
+      "size": 28305
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/small_gifts.tgs",
+      "name": "small_gifts.tgs",
+      "size": 20851
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/sparkler.tgs",
+      "name": "sparkler.tgs",
+      "size": 19922
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/spring_meadow.tgs",
+      "name": "spring_meadow.tgs",
+      "size": 25077
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/stardust.tgs",
+      "name": "stardust.tgs",
+      "size": 25075
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/starry_night.tgs",
+      "name": "starry_night.tgs",
+      "size": 25070
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/stay_cool.tgs",
+      "name": "stay_cool.tgs",
+      "size": 19687
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/steel_strong.tgs",
+      "name": "steel_strong.tgs",
+      "size": 29133
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/sugar_party.tgs",
+      "name": "sugar_party.tgs",
+      "size": 25079
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/summer_walk.tgs",
+      "name": "summer_walk.tgs",
+      "size": 25060
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/superstar.tgs",
+      "name": "superstar.tgs",
+      "size": 26173
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/sweet_glaze.tgs",
+      "name": "sweet_glaze.tgs",
+      "size": 25045
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/tender_flame.tgs",
+      "name": "tender_flame.tgs",
+      "size": 25053
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/tropic_dream.tgs",
+      "name": "tropic_dream.tgs",
+      "size": 25083
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/tropicana.tgs",
+      "name": "tropicana.tgs",
+      "size": 25047
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/twilight_beam.tgs",
+      "name": "twilight_beam.tgs",
+      "size": 25052
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/valentine.tgs",
+      "name": "valentine.tgs",
+      "size": 26711
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/wait_a_minute.tgs",
+      "name": "wait_a_minute.tgs",
+      "size": 21446
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/warm_wick.tgs",
+      "name": "warm_wick.tgs",
+      "size": 24957
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/wax_glow.tgs",
+      "name": "wax_glow.tgs",
+      "size": 25060
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/wee_hours.tgs",
+      "name": "wee_hours.tgs",
+      "size": 25074
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/wicked.tgs",
+      "name": "wicked.tgs",
+      "size": 24955
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/winter_fun.tgs",
+      "name": "winter_fun.tgs",
+      "size": 38587
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/winter_noon.tgs",
+      "name": "winter_noon.tgs",
+      "size": 25110
+    },
+    {
+      "path": "latest_gifts/bday_candle/models/you_rock!.tgs",
+      "name": "you_rock!.tgs",
+      "size": 16970
+    },
+    {
+      "path": "latest_gifts/chill_flame/base.tgs",
+      "name": "base.tgs",
+      "size": 64301
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/baba_yaga.tgs",
+      "name": "baba_yaga.tgs",
+      "size": 35143
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/balinese.tgs",
+      "name": "balinese.tgs",
+      "size": 49321
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/bear_market.tgs",
+      "name": "bear_market.tgs",
+      "size": 43676
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/birthday_cake.tgs",
+      "name": "birthday_cake.tgs",
+      "size": 35907
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/bowl_of_hygeia.tgs",
+      "name": "bowl_of_hygeia.tgs",
+      "size": 57042
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/bubble_prism.tgs",
+      "name": "bubble_prism.tgs",
+      "size": 46010
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/bull_run.tgs",
+      "name": "bull_run.tgs",
+      "size": 43381
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/camelot.tgs",
+      "name": "camelot.tgs",
+      "size": 60477
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/candelabra.tgs",
+      "name": "candelabra.tgs",
+      "size": 41238
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/carousel.tgs",
+      "name": "carousel.tgs",
+      "size": 51537
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/dark_relic.tgs",
+      "name": "dark_relic.tgs",
+      "size": 38695
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/dark_souls.tgs",
+      "name": "dark_souls.tgs",
+      "size": 47672
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/desk_lamp.tgs",
+      "name": "desk_lamp.tgs",
+      "size": 13366
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/druid_flame.tgs",
+      "name": "druid_flame.tgs",
+      "size": 43117
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/dungeon.tgs",
+      "name": "dungeon.tgs",
+      "size": 48785
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/elder_wand.tgs",
+      "name": "elder_wand.tgs",
+      "size": 28222
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/eternal_flame.tgs",
+      "name": "eternal_flame.tgs",
+      "size": 35261
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/eye_of_sauron.tgs",
+      "name": "eye_of_sauron.tgs",
+      "size": 31476
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/firebrand.tgs",
+      "name": "firebrand.tgs",
+      "size": 30043
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/flamethrower.tgs",
+      "name": "flamethrower.tgs",
+      "size": 28068
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/flashlight.tgs",
+      "name": "flashlight.tgs",
+      "size": 14348
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/ghost_light.tgs",
+      "name": "ghost_light.tgs",
+      "size": 33946
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/ghost_rider.tgs",
+      "name": "ghost_rider.tgs",
+      "size": 44442
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/ionic_column.tgs",
+      "name": "ionic_column.tgs",
+      "size": 44535
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/iron_rose.tgs",
+      "name": "iron_rose.tgs",
+      "size": 61195
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/lava_lamp.tgs",
+      "name": "lava_lamp.tgs",
+      "size": 12237
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/lego.tgs",
+      "name": "lego.tgs",
+      "size": 26966
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/los_angeles.tgs",
+      "name": "los_angeles.tgs",
+      "size": 49013
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/medieval.tgs",
+      "name": "medieval.tgs",
+      "size": 50380
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/molotov.tgs",
+      "name": "molotov.tgs",
+      "size": 43095
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/oil_lamp.tgs",
+      "name": "oil_lamp.tgs",
+      "size": 23179
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/olympia.tgs",
+      "name": "olympia.tgs",
+      "size": 13761
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/oracle.tgs",
+      "name": "oracle.tgs",
+      "size": 43004
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/paper_lantern.tgs",
+      "name": "paper_lantern.tgs",
+      "size": 30412
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/pixel_art.tgs",
+      "name": "pixel_art.tgs",
+      "size": 60733
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/prometheus.tgs",
+      "name": "prometheus.tgs",
+      "size": 43563
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/revolt.tgs",
+      "name": "revolt.tgs",
+      "size": 34119
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/royal_goblet.tgs",
+      "name": "royal_goblet.tgs",
+      "size": 40927
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/satis-fire.tgs",
+      "name": "satis-fire.tgs",
+      "size": 21908
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/sea_horse.tgs",
+      "name": "sea_horse.tgs",
+      "size": 36952
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/signal_flare.tgs",
+      "name": "signal_flare.tgs",
+      "size": 33348
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/skyrim.tgs",
+      "name": "skyrim.tgs",
+      "size": 22375
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/sochi.tgs",
+      "name": "sochi.tgs",
+      "size": 43648
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/spaceship.tgs",
+      "name": "spaceship.tgs",
+      "size": 29022
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/spark_plug.tgs",
+      "name": "spark_plug.tgs",
+      "size": 23170
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/spring_grove.tgs",
+      "name": "spring_grove.tgs",
+      "size": 40229
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/terraria.tgs",
+      "name": "terraria.tgs",
+      "size": 12369
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/the_match.tgs",
+      "name": "the_match.tgs",
+      "size": 20051
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/tiki_torch.tgs",
+      "name": "tiki_torch.tgs",
+      "size": 39100
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/tribal_totem.tgs",
+      "name": "tribal_totem.tgs",
+      "size": 63091
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/triumph.tgs",
+      "name": "triumph.tgs",
+      "size": 40611
+    },
+    {
+      "path": "latest_gifts/chill_flame/models/victory.tgs",
+      "name": "victory.tgs",
+      "size": 53195
+    },
+    {
+      "path": "latest_gifts/clover_pin/base.tgs",
+      "name": "base.tgs",
+      "size": 65276
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/balloon.tgs",
+      "name": "balloon.tgs",
+      "size": 16065
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/berry_waffle.tgs",
+      "name": "berry_waffle.tgs",
+      "size": 43173
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/butterfly.tgs",
+      "name": "butterfly.tgs",
+      "size": 51629
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/buy_low.tgs",
+      "name": "buy_low.tgs",
+      "size": 40483
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/celtic_knot.tgs",
+      "name": "celtic_knot.tgs",
+      "size": 29096
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/cheese.tgs",
+      "name": "cheese.tgs",
+      "size": 26960
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/corrupted.tgs",
+      "name": "corrupted.tgs",
+      "size": 37530
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/crystal_hearts.tgs",
+      "name": "crystal_hearts.tgs",
+      "size": 51824
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/emo_pin.tgs",
+      "name": "emo_pin.tgs",
+      "size": 50147
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/fabulous.tgs",
+      "name": "fabulous.tgs",
+      "size": 58749
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/fortune_cookie.tgs",
+      "name": "fortune_cookie.tgs",
+      "size": 27386
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/fortune_meter.tgs",
+      "name": "fortune_meter.tgs",
+      "size": 29603
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/four_wishes.tgs",
+      "name": "four_wishes.tgs",
+      "size": 27588
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/frutiger_aero.tgs",
+      "name": "frutiger_aero.tgs",
+      "size": 63403
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/glass_rainbow.tgs",
+      "name": "glass_rainbow.tgs",
+      "size": 13050
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/golden_ale.tgs",
+      "name": "golden_ale.tgs",
+      "size": 31045
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/golden_ticket.tgs",
+      "name": "golden_ticket.tgs",
+      "size": 53864
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/good_boy.tgs",
+      "name": "good_boy.tgs",
+      "size": 39799
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/hot_brand.tgs",
+      "name": "hot_brand.tgs",
+      "size": 8411
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/ice_cream.tgs",
+      "name": "ice_cream.tgs",
+      "size": 37305
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/joystick.tgs",
+      "name": "joystick.tgs",
+      "size": 16742
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/kaleidoscope.tgs",
+      "name": "kaleidoscope.tgs",
+      "size": 52287
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/kelly_green.tgs",
+      "name": "kelly_green.tgs",
+      "size": 53952
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/lava_lamp.tgs",
+      "name": "lava_lamp.tgs",
+      "size": 33494
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/lollipop.tgs",
+      "name": "lollipop.tgs",
+      "size": 56085
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/maple_leaf.tgs",
+      "name": "maple_leaf.tgs",
+      "size": 61801
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/matrix.tgs",
+      "name": "matrix.tgs",
+      "size": 59698
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/merrow.tgs",
+      "name": "merrow.tgs",
+      "size": 32165
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/moon_power.tgs",
+      "name": "moon_power.tgs",
+      "size": 54098
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/nebula.tgs",
+      "name": "nebula.tgs",
+      "size": 59382
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/needlework.tgs",
+      "name": "needlework.tgs",
+      "size": 34750
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/orange_juice.tgs",
+      "name": "orange_juice.tgs",
+      "size": 61502
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/peacock.tgs",
+      "name": "peacock.tgs",
+      "size": 54894
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/pepperoni.tgs",
+      "name": "pepperoni.tgs",
+      "size": 50226
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/pinwheel.tgs",
+      "name": "pinwheel.tgs",
+      "size": 41432
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/purrfect_paw.tgs",
+      "name": "purrfect_paw.tgs",
+      "size": 33443
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/red_tartan.tgs",
+      "name": "red_tartan.tgs",
+      "size": 54514
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/rose_quartz.tgs",
+      "name": "rose_quartz.tgs",
+      "size": 30118
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/ruby_clover.tgs",
+      "name": "ruby_clover.tgs",
+      "size": 64828
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/sakura.tgs",
+      "name": "sakura.tgs",
+      "size": 61471
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/sangria.tgs",
+      "name": "sangria.tgs",
+      "size": 20200
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/sell_high.tgs",
+      "name": "sell_high.tgs",
+      "size": 39841
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/soap_bubbles.tgs",
+      "name": "soap_bubbles.tgs",
+      "size": 42507
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/stained_glass.tgs",
+      "name": "stained_glass.tgs",
+      "size": 52381
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/star_princess.tgs",
+      "name": "star_princess.tgs",
+      "size": 60708
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/tama_gadget.tgs",
+      "name": "tama_gadget.tgs",
+      "size": 52445
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/top_student.tgs",
+      "name": "top_student.tgs",
+      "size": 27762
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/verdant_plaid.tgs",
+      "name": "verdant_plaid.tgs",
+      "size": 54508
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/vinyl_record.tgs",
+      "name": "vinyl_record.tgs",
+      "size": 13558
+    },
+    {
+      "path": "latest_gifts/clover_pin/models/watermelon.tgs",
+      "name": "watermelon.tgs",
+      "size": 54214
+    },
+    {
+      "path": "latest_gifts/digital_rain/base.tgs",
+      "name": "base.tgs",
+      "size": 12041
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/amethyst.tgs",
+      "name": "amethyst.tgs",
+      "size": 43672
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/anubis.tgs",
+      "name": "anubis.tgs",
+      "size": 32495
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/aviator.tgs",
+      "name": "aviator.tgs",
+      "size": 37309
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/black_diamond.tgs",
+      "name": "black_diamond.tgs",
+      "size": 31559
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/druid.tgs",
+      "name": "druid.tgs",
+      "size": 48510
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/emerald.tgs",
+      "name": "emerald.tgs",
+      "size": 51209
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/french_rebel.tgs",
+      "name": "french_rebel.tgs",
+      "size": 28352
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/kamina.tgs",
+      "name": "kamina.tgs",
+      "size": 41557
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/legionnaire.tgs",
+      "name": "legionnaire.tgs",
+      "size": 38651
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/monument.tgs",
+      "name": "monument.tgs",
+      "size": 40194
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/outline.tgs",
+      "name": "outline.tgs",
+      "size": 8939
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/pink_cloud.tgs",
+      "name": "pink_cloud.tgs",
+      "size": 22418
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/prophet.tgs",
+      "name": "prophet.tgs",
+      "size": 26522
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/renegade.tgs",
+      "name": "renegade.tgs",
+      "size": 24529
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/road_devil.tgs",
+      "name": "road_devil.tgs",
+      "size": 44227
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/ruby.tgs",
+      "name": "ruby.tgs",
+      "size": 46099
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/shadow_step.tgs",
+      "name": "shadow_step.tgs",
+      "size": 15285
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/short_circuit.tgs",
+      "name": "short_circuit.tgs",
+      "size": 37110
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/squid_guard.tgs",
+      "name": "squid_guard.tgs",
+      "size": 20145
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/tiger.tgs",
+      "name": "tiger.tgs",
+      "size": 19786
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/titan_slayer.tgs",
+      "name": "titan_slayer.tgs",
+      "size": 25321
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/vandal.tgs",
+      "name": "vandal.tgs",
+      "size": 60624
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/velour.tgs",
+      "name": "velour.tgs",
+      "size": 48621
+    },
+    {
+      "path": "latest_gifts/digital_rain/models/wolf_shaman.tgs",
+      "name": "wolf_shaman.tgs",
+      "size": 42405
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/base.tgs",
+      "name": "base.tgs",
+      "size": 38652
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/aliens.tgs",
+      "name": "aliens.tgs",
+      "size": 19197
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/angel_eyes.tgs",
+      "name": "angel_eyes.tgs",
+      "size": 32902
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/beer_goggles.tgs",
+      "name": "beer_goggles.tgs",
+      "size": 42862
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/blast_visor.tgs",
+      "name": "blast_visor.tgs",
+      "size": 50112
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/butterfly.tgs",
+      "name": "butterfly.tgs",
+      "size": 45422
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/candy_baron.tgs",
+      "name": "candy_baron.tgs",
+      "size": 62673
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/cat_core.tgs",
+      "name": "cat_core.tgs",
+      "size": 48632
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/chrome_punk.tgs",
+      "name": "chrome_punk.tgs",
+      "size": 49188
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/crystal_sight.tgs",
+      "name": "crystal_sight.tgs",
+      "size": 50382
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/curious.tgs",
+      "name": "curious.tgs",
+      "size": 30120
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/cyberpunk.tgs",
+      "name": "cyberpunk.tgs",
+      "size": 28824
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/cyclops.tgs",
+      "name": "cyclops.tgs",
+      "size": 28073
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/disguise.tgs",
+      "name": "disguise.tgs",
+      "size": 61641
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/finish_line.tgs",
+      "name": "finish_line.tgs",
+      "size": 35699
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/glam_hero.tgs",
+      "name": "glam_hero.tgs",
+      "size": 20208
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/googly_eyes.tgs",
+      "name": "googly_eyes.tgs",
+      "size": 24652
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/inuit.tgs",
+      "name": "inuit.tgs",
+      "size": 29997
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/kaleidoscope.tgs",
+      "name": "kaleidoscope.tgs",
+      "size": 27092
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/kamina.tgs",
+      "name": "kamina.tgs",
+      "size": 52229
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/leopard_glam.tgs",
+      "name": "leopard_glam.tgs",
+      "size": 37555
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/lovestruck.tgs",
+      "name": "lovestruck.tgs",
+      "size": 29931
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/mecha_pilot.tgs",
+      "name": "mecha_pilot.tgs",
+      "size": 15917
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/miami_sunset.tgs",
+      "name": "miami_sunset.tgs",
+      "size": 36110
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/neo.tgs",
+      "name": "neo.tgs",
+      "size": 22100
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/new_dimension.tgs",
+      "name": "new_dimension.tgs",
+      "size": 22424
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/paintball.tgs",
+      "name": "paintball.tgs",
+      "size": 18902
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/pepe_dream.tgs",
+      "name": "pepe_dream.tgs",
+      "size": 29987
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/pinhole.tgs",
+      "name": "pinhole.tgs",
+      "size": 58759
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/project_mayhem.tgs",
+      "name": "project_mayhem.tgs",
+      "size": 26791
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/retro_disco.tgs",
+      "name": "retro_disco.tgs",
+      "size": 41796
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/ruby_dynasty.tgs",
+      "name": "ruby_dynasty.tgs",
+      "size": 25920
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/scuba.tgs",
+      "name": "scuba.tgs",
+      "size": 37018
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/six_seven.tgs",
+      "name": "six_seven.tgs",
+      "size": 34554
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/speedster.tgs",
+      "name": "speedster.tgs",
+      "size": 34584
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/splinter_cell.tgs",
+      "name": "splinter_cell.tgs",
+      "size": 60226
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/spy_flex.tgs",
+      "name": "spy_flex.tgs",
+      "size": 35736
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/stardust.tgs",
+      "name": "stardust.tgs",
+      "size": 37307
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/steampunk.tgs",
+      "name": "steampunk.tgs",
+      "size": 32429
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/synthwave.tgs",
+      "name": "synthwave.tgs",
+      "size": 24639
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/the_seeker.tgs",
+      "name": "the_seeker.tgs",
+      "size": 32914
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/ton_vision.tgs",
+      "name": "ton_vision.tgs",
+      "size": 31776
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/underwater.tgs",
+      "name": "underwater.tgs",
+      "size": 30323
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/vampire_gaze.tgs",
+      "name": "vampire_gaze.tgs",
+      "size": 39936
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/vegas_trip.tgs",
+      "name": "vegas_trip.tgs",
+      "size": 45725
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/virtual_reality.tgs",
+      "name": "virtual_reality.tgs",
+      "size": 38749
+    },
+    {
+      "path": "latest_gifts/durovs_glasses/models/wipers.tgs",
+      "name": "wipers.tgs",
+      "size": 35467
+    },
+    {
+      "path": "latest_gifts/easter_egg/base.tgs",
+      "name": "base.tgs",
+      "size": 60018
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/3d_render.tgs",
+      "name": "3d_render.tgs",
+      "size": 43963
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/baby_chick.tgs",
+      "name": "baby_chick.tgs",
+      "size": 41048
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/baby_turtle.tgs",
+      "name": "baby_turtle.tgs",
+      "size": 38818
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/ball_of_steel.tgs",
+      "name": "ball_of_steel.tgs",
+      "size": 42036
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/boiled_pepe.tgs",
+      "name": "boiled_pepe.tgs",
+      "size": 52071
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/brick_wall.tgs",
+      "name": "brick_wall.tgs",
+      "size": 56823
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/bronze.tgs",
+      "name": "bronze.tgs",
+      "size": 16025
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/cactus.tgs",
+      "name": "cactus.tgs",
+      "size": 44928
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/chicken.tgs",
+      "name": "chicken.tgs",
+      "size": 34574
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/choco_bunny.tgs",
+      "name": "choco_bunny.tgs",
+      "size": 33268
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/chocolate.tgs",
+      "name": "chocolate.tgs",
+      "size": 48035
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/creeper.tgs",
+      "name": "creeper.tgs",
+      "size": 28699
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/crown_prince.tgs",
+      "name": "crown_prince.tgs",
+      "size": 54484
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/cryptid.tgs",
+      "name": "cryptid.tgs",
+      "size": 15706
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/deep_freeze.tgs",
+      "name": "deep_freeze.tgs",
+      "size": 39252
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/dogel_mogel.tgs",
+      "name": "dogel_mogel.tgs",
+      "size": 25004
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/dragon.tgs",
+      "name": "dragon.tgs",
+      "size": 56387
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/early_bird.tgs",
+      "name": "early_bird.tgs",
+      "size": 53615
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/easter_bunny.tgs",
+      "name": "easter_bunny.tgs",
+      "size": 49698
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/eggburger.tgs",
+      "name": "eggburger.tgs",
+      "size": 20411
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/egghead.tgs",
+      "name": "egghead.tgs",
+      "size": 51125
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/eggmoji.tgs",
+      "name": "eggmoji.tgs",
+      "size": 29965
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/eggsecutive.tgs",
+      "name": "eggsecutive.tgs",
+      "size": 35733
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/faberge.tgs",
+      "name": "faberge.tgs",
+      "size": 55720
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/fine_silver.tgs",
+      "name": "fine_silver.tgs",
+      "size": 51380
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/fish_pod.tgs",
+      "name": "fish_pod.tgs",
+      "size": 38263
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/flower_bed.tgs",
+      "name": "flower_bed.tgs",
+      "size": 62781
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/flowers.tgs",
+      "name": "flowers.tgs",
+      "size": 45533
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/foliage.tgs",
+      "name": "foliage.tgs",
+      "size": 52522
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/free_flight.tgs",
+      "name": "free_flight.tgs",
+      "size": 42062
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/frosted.tgs",
+      "name": "frosted.tgs",
+      "size": 50346
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/gzhel.tgs",
+      "name": "gzhel.tgs",
+      "size": 61879
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/ice_cream.tgs",
+      "name": "ice_cream.tgs",
+      "size": 30723
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/jupiter.tgs",
+      "name": "jupiter.tgs",
+      "size": 30874
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/jurassic.tgs",
+      "name": "jurassic.tgs",
+      "size": 59685
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/khokhloma.tgs",
+      "name": "khokhloma.tgs",
+      "size": 64403
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/koshchei.tgs",
+      "name": "koshchei.tgs",
+      "size": 32315
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/ladybird.tgs",
+      "name": "ladybird.tgs",
+      "size": 47053
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/little_dino.tgs",
+      "name": "little_dino.tgs",
+      "size": 34853
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/little_doge.tgs",
+      "name": "little_doge.tgs",
+      "size": 60787
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/magic_key.tgs",
+      "name": "magic_key.tgs",
+      "size": 65483
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/matryoshka.tgs",
+      "name": "matryoshka.tgs",
+      "size": 50837
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/meadow.tgs",
+      "name": "meadow.tgs",
+      "size": 59663
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/meowling.tgs",
+      "name": "meowling.tgs",
+      "size": 49200
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/moon_watch.tgs",
+      "name": "moon_watch.tgs",
+      "size": 54230
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/mr._benedict.tgs",
+      "name": "mr._benedict.tgs",
+      "size": 59497
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/omeletron.tgs",
+      "name": "omeletron.tgs",
+      "size": 58397
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/os_shell.tgs",
+      "name": "os_shell.tgs",
+      "size": 50746
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/pastel_candy.tgs",
+      "name": "pastel_candy.tgs",
+      "size": 47028
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/pearl.tgs",
+      "name": "pearl.tgs",
+      "size": 42801
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/porcelain.tgs",
+      "name": "porcelain.tgs",
+      "size": 57178
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/protein_lamp.tgs",
+      "name": "protein_lamp.tgs",
+      "size": 17190
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/pure_gold.tgs",
+      "name": "pure_gold.tgs",
+      "size": 53356
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/purple_bird.tgs",
+      "name": "purple_bird.tgs",
+      "size": 49989
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/red_whelp.tgs",
+      "name": "red_whelp.tgs",
+      "size": 48126
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/scrambull.tgs",
+      "name": "scrambull.tgs",
+      "size": 26825
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/sea_turtle.tgs",
+      "name": "sea_turtle.tgs",
+      "size": 43946
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/stained_glass.tgs",
+      "name": "stained_glass.tgs",
+      "size": 57826
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/stamper.tgs",
+      "name": "stamper.tgs",
+      "size": 20465
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/starry_gift.tgs",
+      "name": "starry_gift.tgs",
+      "size": 41154
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/treasure_map.tgs",
+      "name": "treasure_map.tgs",
+      "size": 51374
+    },
+    {
+      "path": "latest_gifts/easter_egg/models/unicorn.tgs",
+      "name": "unicorn.tgs",
+      "size": 48858
+    },
+    {
+      "path": "latest_gifts/eternal_candle/base.tgs",
+      "name": "base.tgs",
+      "size": 24509
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/baphomet.tgs",
+      "name": "baphomet.tgs",
+      "size": 41388
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/blue_beam.tgs",
+      "name": "blue_beam.tgs",
+      "size": 25571
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/blue_steel.tgs",
+      "name": "blue_steel.tgs",
+      "size": 25406
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/bronze_rose.tgs",
+      "name": "bronze_rose.tgs",
+      "size": 24825
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/bubble_bath.tgs",
+      "name": "bubble_bath.tgs",
+      "size": 36184
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/burnt_amber.tgs",
+      "name": "burnt_amber.tgs",
+      "size": 25292
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/candyman.tgs",
+      "name": "candyman.tgs",
+      "size": 25454
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/carnation.tgs",
+      "name": "carnation.tgs",
+      "size": 24735
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/cherry_burn.tgs",
+      "name": "cherry_burn.tgs",
+      "size": 26797
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/citrus_burst.tgs",
+      "name": "citrus_burst.tgs",
+      "size": 25294
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/coastal_cove.tgs",
+      "name": "coastal_cove.tgs",
+      "size": 25303
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/cool_metal.tgs",
+      "name": "cool_metal.tgs",
+      "size": 25154
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/cranberry.tgs",
+      "name": "cranberry.tgs",
+      "size": 24841
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/cult_candle.tgs",
+      "name": "cult_candle.tgs",
+      "size": 28569
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/dark_desire.tgs",
+      "name": "dark_desire.tgs",
+      "size": 25582
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/deep_sea.tgs",
+      "name": "deep_sea.tgs",
+      "size": 24873
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/dreamscape.tgs",
+      "name": "dreamscape.tgs",
+      "size": 20243
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/ephemeral.tgs",
+      "name": "ephemeral.tgs",
+      "size": 18114
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/evening_star.tgs",
+      "name": "evening_star.tgs",
+      "size": 25358
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/first_dawn.tgs",
+      "name": "first_dawn.tgs",
+      "size": 24862
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/floral_scent.tgs",
+      "name": "floral_scent.tgs",
+      "size": 29581
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/frosted_glass.tgs",
+      "name": "frosted_glass.tgs",
+      "size": 25424
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/gold_stars.tgs",
+      "name": "gold_stars.tgs",
+      "size": 30947
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/gradient_wax.tgs",
+      "name": "gradient_wax.tgs",
+      "size": 23382
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/gruyere.tgs",
+      "name": "gruyere.tgs",
+      "size": 30029
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/half_moon.tgs",
+      "name": "half_moon.tgs",
+      "size": 24698
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/healing_mist.tgs",
+      "name": "healing_mist.tgs",
+      "size": 27074
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/honeycomb.tgs",
+      "name": "honeycomb.tgs",
+      "size": 38222
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/horoscope.tgs",
+      "name": "horoscope.tgs",
+      "size": 33499
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/hot_cocoa.tgs",
+      "name": "hot_cocoa.tgs",
+      "size": 28834
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/hot_emerald.tgs",
+      "name": "hot_emerald.tgs",
+      "size": 25279
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/hot_kiss.tgs",
+      "name": "hot_kiss.tgs",
+      "size": 27705
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/hydrangea.tgs",
+      "name": "hydrangea.tgs",
+      "size": 24680
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/iceberg.tgs",
+      "name": "iceberg.tgs",
+      "size": 30955
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/indiglow.tgs",
+      "name": "indiglow.tgs",
+      "size": 24778
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/jasmine.tgs",
+      "name": "jasmine.tgs",
+      "size": 24722
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/krakatoa.tgs",
+      "name": "krakatoa.tgs",
+      "size": 30631
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/late_dusk.tgs",
+      "name": "late_dusk.tgs",
+      "size": 25145
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/little_star.tgs",
+      "name": "little_star.tgs",
+      "size": 26098
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/love_dreams.tgs",
+      "name": "love_dreams.tgs",
+      "size": 26463
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/mermaid.tgs",
+      "name": "mermaid.tgs",
+      "size": 24973
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/mirkwood.tgs",
+      "name": "mirkwood.tgs",
+      "size": 34497
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/my_precious.tgs",
+      "name": "my_precious.tgs",
+      "size": 25237
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/neroli_noir.tgs",
+      "name": "neroli_noir.tgs",
+      "size": 20056
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/pearl_clam.tgs",
+      "name": "pearl_clam.tgs",
+      "size": 26876
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/pinstripe.tgs",
+      "name": "pinstripe.tgs",
+      "size": 25144
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/poison_ivy.tgs",
+      "name": "poison_ivy.tgs",
+      "size": 36270
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/pop_art.tgs",
+      "name": "pop_art.tgs",
+      "size": 22563
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/proposal.tgs",
+      "name": "proposal.tgs",
+      "size": 37121
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/purple_wave.tgs",
+      "name": "purple_wave.tgs",
+      "size": 22347
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/rainbow.tgs",
+      "name": "rainbow.tgs",
+      "size": 25765
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/rare_jewels.tgs",
+      "name": "rare_jewels.tgs",
+      "size": 27699
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/red_melter.tgs",
+      "name": "red_melter.tgs",
+      "size": 24929
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/rose_tea.tgs",
+      "name": "rose_tea.tgs",
+      "size": 32548
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/sacred_lotus.tgs",
+      "name": "sacred_lotus.tgs",
+      "size": 35455
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/satin_bow.tgs",
+      "name": "satin_bow.tgs",
+      "size": 34900
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/saturated.tgs",
+      "name": "saturated.tgs",
+      "size": 25032
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/sequin.tgs",
+      "name": "sequin.tgs",
+      "size": 32593
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/serenity.tgs",
+      "name": "serenity.tgs",
+      "size": 25277
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/silver_spark.tgs",
+      "name": "silver_spark.tgs",
+      "size": 25194
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/snake_skin.tgs",
+      "name": "snake_skin.tgs",
+      "size": 33066
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/spiced_apple.tgs",
+      "name": "spiced_apple.tgs",
+      "size": 22491
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/spring_bloom.tgs",
+      "name": "spring_bloom.tgs",
+      "size": 29615
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/sugar_skull.tgs",
+      "name": "sugar_skull.tgs",
+      "size": 29564
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/sunrise.tgs",
+      "name": "sunrise.tgs",
+      "size": 24968
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/supernova.tgs",
+      "name": "supernova.tgs",
+      "size": 21624
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/thick_honey.tgs",
+      "name": "thick_honey.tgs",
+      "size": 25378
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/tortuga.tgs",
+      "name": "tortuga.tgs",
+      "size": 22362
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/toxic_smoke.tgs",
+      "name": "toxic_smoke.tgs",
+      "size": 24063
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/twilight.tgs",
+      "name": "twilight.tgs",
+      "size": 24077
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/two-tone.tgs",
+      "name": "two-tone.tgs",
+      "size": 25145
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/unicorn.tgs",
+      "name": "unicorn.tgs",
+      "size": 25596
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/vanilla_oasis.tgs",
+      "name": "vanilla_oasis.tgs",
+      "size": 25659
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/warm_embrace.tgs",
+      "name": "warm_embrace.tgs",
+      "size": 23993
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/white_ash.tgs",
+      "name": "white_ash.tgs",
+      "size": 20126
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/wildflowers.tgs",
+      "name": "wildflowers.tgs",
+      "size": 26587
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/winter_mist.tgs",
+      "name": "winter_mist.tgs",
+      "size": 24820
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/witch’s_candle.tgs",
+      "name": "witch’s_candle.tgs",
+      "size": 25008
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/wolfsbane.tgs",
+      "name": "wolfsbane.tgs",
+      "size": 24951
+    },
+    {
+      "path": "latest_gifts/eternal_candle/models/yellow_gold.tgs",
+      "name": "yellow_gold.tgs",
+      "size": 25209
+    },
+    {
+      "path": "latest_gifts/fine_pen/base.tgs",
+      "name": "base.tgs",
+      "size": 39768
+    },
+    {
+      "path": "latest_gifts/fine_pen/models/coin_mint.tgs",
+      "name": "coin_mint.tgs",
+      "size": 49962
+    },
+    {
+      "path": "latest_gifts/fine_pen/models/hopscotch.tgs",
+      "name": "hopscotch.tgs",
+      "size": 23658
+    },
+    {
+      "path": "latest_gifts/fine_pen/models/laser_pointer.tgs",
+      "name": "laser_pointer.tgs",
+      "size": 17614
+    },
+    {
+      "path": "latest_gifts/fine_pen/models/red_lipstick.tgs",
+      "name": "red_lipstick.tgs",
+      "size": 12088
+    },
+    {
+      "path": "latest_gifts/fine_pen/models/redacted.tgs",
+      "name": "redacted.tgs",
+      "size": 39981
+    },
+    {
+      "path": "latest_gifts/fine_pen/models/tip_and_strip.tgs",
+      "name": "tip_and_strip.tgs",
+      "size": 24446
+    },
+    {
+      "path": "latest_gifts/homemade_cake/base.tgs",
+      "name": "base.tgs",
+      "size": 16899
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/angel_cake.tgs",
+      "name": "angel_cake.tgs",
+      "size": 16848
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/berry_сrown.tgs",
+      "name": "berry_сrown.tgs",
+      "size": 20109
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/best_wishes.tgs",
+      "name": "best_wishes.tgs",
+      "size": 22182
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/birthday.tgs",
+      "name": "birthday.tgs",
+      "size": 20716
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/blue_depth.tgs",
+      "name": "blue_depth.tgs",
+      "size": 20165
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/blush.tgs",
+      "name": "blush.tgs",
+      "size": 16874
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/bonecake.tgs",
+      "name": "bonecake.tgs",
+      "size": 17208
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/candy_candle.tgs",
+      "name": "candy_candle.tgs",
+      "size": 17962
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/candy_cane.tgs",
+      "name": "candy_cane.tgs",
+      "size": 19765
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/candy_parade.tgs",
+      "name": "candy_parade.tgs",
+      "size": 16855
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/caramel_joy.tgs",
+      "name": "caramel_joy.tgs",
+      "size": 16862
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/carrot_cake.tgs",
+      "name": "carrot_cake.tgs",
+      "size": 16876
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cheesecake.tgs",
+      "name": "cheesecake.tgs",
+      "size": 17908
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cherry_cake.tgs",
+      "name": "cherry_cake.tgs",
+      "size": 20408
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cherry_kiss.tgs",
+      "name": "cherry_kiss.tgs",
+      "size": 19771
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/choco_dream.tgs",
+      "name": "choco_dream.tgs",
+      "size": 17947
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/choco_twist.tgs",
+      "name": "choco_twist.tgs",
+      "size": 16852
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/chocolate.tgs",
+      "name": "chocolate.tgs",
+      "size": 17918
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cinnamon.tgs",
+      "name": "cinnamon.tgs",
+      "size": 17938
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cocoa_cloud.tgs",
+      "name": "cocoa_cloud.tgs",
+      "size": 18001
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cold_heaven.tgs",
+      "name": "cold_heaven.tgs",
+      "size": 16890
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cotton_candy.tgs",
+      "name": "cotton_candy.tgs",
+      "size": 21313
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cream_dream.tgs",
+      "name": "cream_dream.tgs",
+      "size": 17911
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/cream_pie.tgs",
+      "name": "cream_pie.tgs",
+      "size": 18033
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/diamond.tgs",
+      "name": "diamond.tgs",
+      "size": 22855
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/fantasy.tgs",
+      "name": "fantasy.tgs",
+      "size": 16851
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/festive_mint.tgs",
+      "name": "festive_mint.tgs",
+      "size": 17583
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/fire_blast.tgs",
+      "name": "fire_blast.tgs",
+      "size": 29551
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/fondant_fancy.tgs",
+      "name": "fondant_fancy.tgs",
+      "size": 16836
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/french_yogurt.tgs",
+      "name": "french_yogurt.tgs",
+      "size": 16857
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/frosted_mint.tgs",
+      "name": "frosted_mint.tgs",
+      "size": 16870
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/frosty.tgs",
+      "name": "frosty.tgs",
+      "size": 28229
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/frosty_mocha.tgs",
+      "name": "frosty_mocha.tgs",
+      "size": 16909
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/golden_hour.tgs",
+      "name": "golden_hour.tgs",
+      "size": 16830
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/honey_cake.tgs",
+      "name": "honey_cake.tgs",
+      "size": 19588
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/ice_cream.tgs",
+      "name": "ice_cream.tgs",
+      "size": 17243
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/interstellar.tgs",
+      "name": "interstellar.tgs",
+      "size": 20131
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/it’s_my_party.tgs",
+      "name": "it’s_my_party.tgs",
+      "size": 18228
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/jam_layer.tgs",
+      "name": "jam_layer.tgs",
+      "size": 16840
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/jelly_fantasy.tgs",
+      "name": "jelly_fantasy.tgs",
+      "size": 16549
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/jellycious.tgs",
+      "name": "jellycious.tgs",
+      "size": 16590
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/just_a_slice.tgs",
+      "name": "just_a_slice.tgs",
+      "size": 22193
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/lemon_mint.tgs",
+      "name": "lemon_mint.tgs",
+      "size": 16796
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/lil_princess.tgs",
+      "name": "lil_princess.tgs",
+      "size": 17839
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/lilac_slice.tgs",
+      "name": "lilac_slice.tgs",
+      "size": 16887
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/lilac_splash.tgs",
+      "name": "lilac_splash.tgs",
+      "size": 16872
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/luigi_cake.tgs",
+      "name": "luigi_cake.tgs",
+      "size": 17214
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/mario_cake.tgs",
+      "name": "mario_cake.tgs",
+      "size": 17286
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/meadow.tgs",
+      "name": "meadow.tgs",
+      "size": 20805
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/mellow_gold.tgs",
+      "name": "mellow_gold.tgs",
+      "size": 16835
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/meringue.tgs",
+      "name": "meringue.tgs",
+      "size": 16881
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/mickey_mousse.tgs",
+      "name": "mickey_mousse.tgs",
+      "size": 12765
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/midsummer.tgs",
+      "name": "midsummer.tgs",
+      "size": 17933
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/mint_kiss.tgs",
+      "name": "mint_kiss.tgs",
+      "size": 16856
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/mistletoe.tgs",
+      "name": "mistletoe.tgs",
+      "size": 19120
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/naughty.tgs",
+      "name": "naughty.tgs",
+      "size": 14979
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/noir_night.tgs",
+      "name": "noir_night.tgs",
+      "size": 18426
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/nutty_joy.tgs",
+      "name": "nutty_joy.tgs",
+      "size": 17882
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/ocean_wave.tgs",
+      "name": "ocean_wave.tgs",
+      "size": 17910
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/opera_cake.tgs",
+      "name": "opera_cake.tgs",
+      "size": 16871
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/paradise.tgs",
+      "name": "paradise.tgs",
+      "size": 20417
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/pastel.tgs",
+      "name": "pastel.tgs",
+      "size": 16813
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/peachy_bloom.tgs",
+      "name": "peachy_bloom.tgs",
+      "size": 16833
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/pink_velvet.tgs",
+      "name": "pink_velvet.tgs",
+      "size": 16818
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/pink_whirl.tgs",
+      "name": "pink_whirl.tgs",
+      "size": 17613
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/pinkie_pie.tgs",
+      "name": "pinkie_pie.tgs",
+      "size": 18033
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/pistachio.tgs",
+      "name": "pistachio.tgs",
+      "size": 16856
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/pistachio_sky.tgs",
+      "name": "pistachio_sky.tgs",
+      "size": 16867
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/premium.tgs",
+      "name": "premium.tgs",
+      "size": 15523
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/pumpkin_pie.tgs",
+      "name": "pumpkin_pie.tgs",
+      "size": 16868
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/rainbow_glow.tgs",
+      "name": "rainbow_glow.tgs",
+      "size": 16615
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/red_layer.tgs",
+      "name": "red_layer.tgs",
+      "size": 17892
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/red_pearl.tgs",
+      "name": "red_pearl.tgs",
+      "size": 18940
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/red_velvet.tgs",
+      "name": "red_velvet.tgs",
+      "size": 15117
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/rosy_frost.tgs",
+      "name": "rosy_frost.tgs",
+      "size": 16874
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sand_castle.tgs",
+      "name": "sand_castle.tgs",
+      "size": 14486
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sponge_cake.tgs",
+      "name": "sponge_cake.tgs",
+      "size": 16897
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/spring_bloom.tgs",
+      "name": "spring_bloom.tgs",
+      "size": 16875
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sprinkles.tgs",
+      "name": "sprinkles.tgs",
+      "size": 18585
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/starry_sky.tgs",
+      "name": "starry_sky.tgs",
+      "size": 16769
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/strawberry.tgs",
+      "name": "strawberry.tgs",
+      "size": 18786
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sugar_bows.tgs",
+      "name": "sugar_bows.tgs",
+      "size": 26288
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sugarstorm.tgs",
+      "name": "sugarstorm.tgs",
+      "size": 17904
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sunset.tgs",
+      "name": "sunset.tgs",
+      "size": 17883
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sweet__lilac.tgs",
+      "name": "sweet__lilac.tgs",
+      "size": 17068
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sweet_bite.tgs",
+      "name": "sweet_bite.tgs",
+      "size": 16857
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/sweet_dawn.tgs",
+      "name": "sweet_dawn.tgs",
+      "size": 16826
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/telegram.tgs",
+      "name": "telegram.tgs",
+      "size": 18026
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/tender_peach.tgs",
+      "name": "tender_peach.tgs",
+      "size": 17905
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/toffee.tgs",
+      "name": "toffee.tgs",
+      "size": 17935
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/toxicake.tgs",
+      "name": "toxicake.tgs",
+      "size": 17078
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/tropical_mist.tgs",
+      "name": "tropical_mist.tgs",
+      "size": 17941
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/valentine.tgs",
+      "name": "valentine.tgs",
+      "size": 19058
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/vanilla_sky.tgs",
+      "name": "vanilla_sky.tgs",
+      "size": 17890
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/velvet_cocoa.tgs",
+      "name": "velvet_cocoa.tgs",
+      "size": 16869
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/volcano.tgs",
+      "name": "volcano.tgs",
+      "size": 23310
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/wishlist.tgs",
+      "name": "wishlist.tgs",
+      "size": 19805
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/yours_only.tgs",
+      "name": "yours_only.tgs",
+      "size": 22111
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/сhoco_сhips.tgs",
+      "name": "сhoco_сhips.tgs",
+      "size": 19095
+    },
+    {
+      "path": "latest_gifts/homemade_cake/models/сitrus_matcha.tgs",
+      "name": "сitrus_matcha.tgs",
+      "size": 16869
+    },
+    {
+      "path": "latest_gifts/instant_ramen/base.tgs",
+      "name": "base.tgs",
+      "size": 28643
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/abduction.tgs",
+      "name": "abduction.tgs",
+      "size": 35928
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/anti-gravity.tgs",
+      "name": "anti-gravity.tgs",
+      "size": 55405
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/arcane_bowl.tgs",
+      "name": "arcane_bowl.tgs",
+      "size": 24538
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/bacon.tgs",
+      "name": "bacon.tgs",
+      "size": 29340
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/bento.tgs",
+      "name": "bento.tgs",
+      "size": 38517
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/bitcoins.tgs",
+      "name": "bitcoins.tgs",
+      "size": 48937
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/black_pasta.tgs",
+      "name": "black_pasta.tgs",
+      "size": 28545
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/broccoli.tgs",
+      "name": "broccoli.tgs",
+      "size": 28544
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/broth_pack.tgs",
+      "name": "broth_pack.tgs",
+      "size": 60421
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/cable_mess.tgs",
+      "name": "cable_mess.tgs",
+      "size": 34726
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/cat_food.tgs",
+      "name": "cat_food.tgs",
+      "size": 31293
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/chicken.tgs",
+      "name": "chicken.tgs",
+      "size": 27922
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/classic_ramen.tgs",
+      "name": "classic_ramen.tgs",
+      "size": 42789
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/diamonds.tgs",
+      "name": "diamonds.tgs",
+      "size": 63481
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/dragon_soup.tgs",
+      "name": "dragon_soup.tgs",
+      "size": 47896
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/eyeballs.tgs",
+      "name": "eyeballs.tgs",
+      "size": 24574
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/family_jewels.tgs",
+      "name": "family_jewels.tgs",
+      "size": 17434
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/first_date.tgs",
+      "name": "first_date.tgs",
+      "size": 27355
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/giant_crab.tgs",
+      "name": "giant_crab.tgs",
+      "size": 38273
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/gold_chain.tgs",
+      "name": "gold_chain.tgs",
+      "size": 56751
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/golden_fleece.tgs",
+      "name": "golden_fleece.tgs",
+      "size": 29885
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/golden_vault.tgs",
+      "name": "golden_vault.tgs",
+      "size": 34916
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/gothic_dish.tgs",
+      "name": "gothic_dish.tgs",
+      "size": 30421
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/homemade.tgs",
+      "name": "homemade.tgs",
+      "size": 65074
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/hotpot.tgs",
+      "name": "hotpot.tgs",
+      "size": 64850
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/jade_dragon.tgs",
+      "name": "jade_dragon.tgs",
+      "size": 47980
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/jelly_brain.tgs",
+      "name": "jelly_brain.tgs",
+      "size": 49474
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/khinkali.tgs",
+      "name": "khinkali.tgs",
+      "size": 25541
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/kraken.tgs",
+      "name": "kraken.tgs",
+      "size": 40357
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/mushroom.tgs",
+      "name": "mushroom.tgs",
+      "size": 28334
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/octopus.tgs",
+      "name": "octopus.tgs",
+      "size": 63120
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/pika-pika!.tgs",
+      "name": "pika-pika!.tgs",
+      "size": 24682
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/ramen_snack.tgs",
+      "name": "ramen_snack.tgs",
+      "size": 44206
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/ratatouille.tgs",
+      "name": "ratatouille.tgs",
+      "size": 19238
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/red_lobster.tgs",
+      "name": "red_lobster.tgs",
+      "size": 38650
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/sacred_grove.tgs",
+      "name": "sacred_grove.tgs",
+      "size": 25815
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/samurai.tgs",
+      "name": "samurai.tgs",
+      "size": 34754
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/sandbox.tgs",
+      "name": "sandbox.tgs",
+      "size": 38266
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/sausage_duo.tgs",
+      "name": "sausage_duo.tgs",
+      "size": 42835
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/seafood.tgs",
+      "name": "seafood.tgs",
+      "size": 30374
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/sewing_stew.tgs",
+      "name": "sewing_stew.tgs",
+      "size": 38492
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/shrimp.tgs",
+      "name": "shrimp.tgs",
+      "size": 28121
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/slurp-slurp.tgs",
+      "name": "slurp-slurp.tgs",
+      "size": 22719
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/spicy_beef.tgs",
+      "name": "spicy_beef.tgs",
+      "size": 27293
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/spicy_wiener.tgs",
+      "name": "spicy_wiener.tgs",
+      "size": 65315
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/sponge_box.tgs",
+      "name": "sponge_box.tgs",
+      "size": 38449
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/squid_wok.tgs",
+      "name": "squid_wok.tgs",
+      "size": 64881
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/sunny_loops.tgs",
+      "name": "sunny_loops.tgs",
+      "size": 14343
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/topokki.tgs",
+      "name": "topokki.tgs",
+      "size": 29645
+    },
+    {
+      "path": "latest_gifts/instant_ramen/models/turtle_soup.tgs",
+      "name": "turtle_soup.tgs",
+      "size": 34142
+    },
+    {
+      "path": "latest_gifts/liberty_figure/base.tgs",
+      "name": "base.tgs",
+      "size": 36974
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/amethyst.tgs",
+      "name": "amethyst.tgs",
+      "size": 38079
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/aquamarine.tgs",
+      "name": "aquamarine.tgs",
+      "size": 51320
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/baywatch.tgs",
+      "name": "baywatch.tgs",
+      "size": 26730
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/carrara.tgs",
+      "name": "carrara.tgs",
+      "size": 51200
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/cowboy.tgs",
+      "name": "cowboy.tgs",
+      "size": 32342
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/diamond.tgs",
+      "name": "diamond.tgs",
+      "size": 40767
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/earhart.tgs",
+      "name": "earhart.tgs",
+      "size": 65208
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/edison.tgs",
+      "name": "edison.tgs",
+      "size": 25741
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/excelsior.tgs",
+      "name": "excelsior.tgs",
+      "size": 41871
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/fire_opal.tgs",
+      "name": "fire_opal.tgs",
+      "size": 53860
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/girl_scout.tgs",
+      "name": "girl_scout.tgs",
+      "size": 61940
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/gold_rush.tgs",
+      "name": "gold_rush.tgs",
+      "size": 41827
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/golden_torch.tgs",
+      "name": "golden_torch.tgs",
+      "size": 37547
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/ifather.tgs",
+      "name": "ifather.tgs",
+      "size": 20575
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/jordan.tgs",
+      "name": "jordan.tgs",
+      "size": 45017
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/lincoln.tgs",
+      "name": "lincoln.tgs",
+      "size": 41467
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/marilyn.tgs",
+      "name": "marilyn.tgs",
+      "size": 54762
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/miss_usa.tgs",
+      "name": "miss_usa.tgs",
+      "size": 47200
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/moonwalker.tgs",
+      "name": "moonwalker.tgs",
+      "size": 65405
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/pitcher.tgs",
+      "name": "pitcher.tgs",
+      "size": 53413
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/plushie.tgs",
+      "name": "plushie.tgs",
+      "size": 34942
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/rebel_royal.tgs",
+      "name": "rebel_royal.tgs",
+      "size": 61524
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/rebellion.tgs",
+      "name": "rebellion.tgs",
+      "size": 28598
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/rose_quartz.tgs",
+      "name": "rose_quartz.tgs",
+      "size": 48121
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/ruby_flame.tgs",
+      "name": "ruby_flame.tgs",
+      "size": 62811
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/warhol.tgs",
+      "name": "warhol.tgs",
+      "size": 26468
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/washington.tgs",
+      "name": "washington.tgs",
+      "size": 50663
+    },
+    {
+      "path": "latest_gifts/liberty_figure/models/west_egg.tgs",
+      "name": "west_egg.tgs",
+      "size": 48441
+    },
+    {
+      "path": "latest_gifts/lol_pop/base.tgs",
+      "name": "base.tgs",
+      "size": 58063
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/andromeda.tgs",
+      "name": "andromeda.tgs",
+      "size": 10438
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/angelina.tgs",
+      "name": "angelina.tgs",
+      "size": 59532
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/bitter_lemon.tgs",
+      "name": "bitter_lemon.tgs",
+      "size": 57785
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/blender.tgs",
+      "name": "blender.tgs",
+      "size": 58082
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/blood_ember.tgs",
+      "name": "blood_ember.tgs",
+      "size": 64293
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/blood_sucker.tgs",
+      "name": "blood_sucker.tgs",
+      "size": 63003
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/blue_goo.tgs",
+      "name": "blue_goo.tgs",
+      "size": 13586
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/blueberry_pie.tgs",
+      "name": "blueberry_pie.tgs",
+      "size": 57822
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/bubblegum.tgs",
+      "name": "bubblegum.tgs",
+      "size": 57729
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cappuccino.tgs",
+      "name": "cappuccino.tgs",
+      "size": 57770
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/caramel.tgs",
+      "name": "caramel.tgs",
+      "size": 57740
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/celestia.tgs",
+      "name": "celestia.tgs",
+      "size": 10429
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cherry_berry.tgs",
+      "name": "cherry_berry.tgs",
+      "size": 57761
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cherry_cola.tgs",
+      "name": "cherry_cola.tgs",
+      "size": 58027
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cherry_milk.tgs",
+      "name": "cherry_milk.tgs",
+      "size": 57804
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/choco_mint.tgs",
+      "name": "choco_mint.tgs",
+      "size": 57638
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/choco_pop.tgs",
+      "name": "choco_pop.tgs",
+      "size": 57666
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/citrone.tgs",
+      "name": "citrone.tgs",
+      "size": 58038
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cobweb.tgs",
+      "name": "cobweb.tgs",
+      "size": 61834
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/comic_crunch.tgs",
+      "name": "comic_crunch.tgs",
+      "size": 38428
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cookie_dip.tgs",
+      "name": "cookie_dip.tgs",
+      "size": 9574
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cosmic_green.tgs",
+      "name": "cosmic_green.tgs",
+      "size": 16936
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cotton_candy.tgs",
+      "name": "cotton_candy.tgs",
+      "size": 58029
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/crystal_comet.tgs",
+      "name": "crystal_comet.tgs",
+      "size": 17019
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/crystalline.tgs",
+      "name": "crystalline.tgs",
+      "size": 60453
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/cucumber.tgs",
+      "name": "cucumber.tgs",
+      "size": 57733
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/dark_delight.tgs",
+      "name": "dark_delight.tgs",
+      "size": 57850
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/dark_portal.tgs",
+      "name": "dark_portal.tgs",
+      "size": 62492
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/dark_sky.tgs",
+      "name": "dark_sky.tgs",
+      "size": 10976
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/delusion.tgs",
+      "name": "delusion.tgs",
+      "size": 58070
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/doodle_art.tgs",
+      "name": "doodle_art.tgs",
+      "size": 3600
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/einstein.tgs",
+      "name": "einstein.tgs",
+      "size": 39253
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/fire_vortex.tgs",
+      "name": "fire_vortex.tgs",
+      "size": 62399
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/glowstick.tgs",
+      "name": "glowstick.tgs",
+      "size": 39106
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/gobstopper.tgs",
+      "name": "gobstopper.tgs",
+      "size": 57661
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/gold_star.tgs",
+      "name": "gold_star.tgs",
+      "size": 11958
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/golden_amber.tgs",
+      "name": "golden_amber.tgs",
+      "size": 13611
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/grape_gin.tgs",
+      "name": "grape_gin.tgs",
+      "size": 57614
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/heart_pop.tgs",
+      "name": "heart_pop.tgs",
+      "size": 12521
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/hexed_helix.tgs",
+      "name": "hexed_helix.tgs",
+      "size": 62424
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/holidaze.tgs",
+      "name": "holidaze.tgs",
+      "size": 58032
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/hollywood.tgs",
+      "name": "hollywood.tgs",
+      "size": 11389
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/honey_bee.tgs",
+      "name": "honey_bee.tgs",
+      "size": 57690
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/iced_latte.tgs",
+      "name": "iced_latte.tgs",
+      "size": 57831
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/icicle.tgs",
+      "name": "icicle.tgs",
+      "size": 62735
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/icy_touch.tgs",
+      "name": "icy_touch.tgs",
+      "size": 61878
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/jinxed.tgs",
+      "name": "jinxed.tgs",
+      "size": 43098
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/jolly_roger.tgs",
+      "name": "jolly_roger.tgs",
+      "size": 60119
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/lagoon.tgs",
+      "name": "lagoon.tgs",
+      "size": 13927
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/lavender_ice.tgs",
+      "name": "lavender_ice.tgs",
+      "size": 57728
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/liquid_lime.tgs",
+      "name": "liquid_lime.tgs",
+      "size": 18031
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/love_bubbles.tgs",
+      "name": "love_bubbles.tgs",
+      "size": 14425
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/lychee_mint.tgs",
+      "name": "lychee_mint.tgs",
+      "size": 57766
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/magic_wand.tgs",
+      "name": "magic_wand.tgs",
+      "size": 16401
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/mandarin.tgs",
+      "name": "mandarin.tgs",
+      "size": 57765
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/mandarin_ice.tgs",
+      "name": "mandarin_ice.tgs",
+      "size": 57795
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/melon_spin.tgs",
+      "name": "melon_spin.tgs",
+      "size": 58046
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/milkshake.tgs",
+      "name": "milkshake.tgs",
+      "size": 57798
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/milky_way.tgs",
+      "name": "milky_way.tgs",
+      "size": 10464
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/mint_lemon.tgs",
+      "name": "mint_lemon.tgs",
+      "size": 58045
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/mirage.tgs",
+      "name": "mirage.tgs",
+      "size": 57648
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/mortal_sin.tgs",
+      "name": "mortal_sin.tgs",
+      "size": 64281
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/nostalgia.tgs",
+      "name": "nostalgia.tgs",
+      "size": 12787
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/old_liqueur.tgs",
+      "name": "old_liqueur.tgs",
+      "size": 57744
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/orangery.tgs",
+      "name": "orangery.tgs",
+      "size": 57634
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/pina_colada.tgs",
+      "name": "pina_colada.tgs",
+      "size": 57991
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/pineapple.tgs",
+      "name": "pineapple.tgs",
+      "size": 58048
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/pink_foil.tgs",
+      "name": "pink_foil.tgs",
+      "size": 60435
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/plastic_ice.tgs",
+      "name": "plastic_ice.tgs",
+      "size": 60455
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/plum_candy.tgs",
+      "name": "plum_candy.tgs",
+      "size": 57709
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/portable_pop.tgs",
+      "name": "portable_pop.tgs",
+      "size": 60407
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/prisma.tgs",
+      "name": "prisma.tgs",
+      "size": 58028
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/pumpkin.tgs",
+      "name": "pumpkin.tgs",
+      "size": 63894
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/pumpkin_latte.tgs",
+      "name": "pumpkin_latte.tgs",
+      "size": 58067
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/rainbow_dash.tgs",
+      "name": "rainbow_dash.tgs",
+      "size": 57787
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/red_grape.tgs",
+      "name": "red_grape.tgs",
+      "size": 58008
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/red_shift.tgs",
+      "name": "red_shift.tgs",
+      "size": 17027
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/refresh.tgs",
+      "name": "refresh.tgs",
+      "size": 57667
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/rising_star.tgs",
+      "name": "rising_star.tgs",
+      "size": 11388
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/romance.tgs",
+      "name": "romance.tgs",
+      "size": 12809
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/rose_wine.tgs",
+      "name": "rose_wine.tgs",
+      "size": 58032
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/rosebud.tgs",
+      "name": "rosebud.tgs",
+      "size": 42149
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/sailor_moon.tgs",
+      "name": "sailor_moon.tgs",
+      "size": 63865
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/satellite.tgs",
+      "name": "satellite.tgs",
+      "size": 42967
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/shock_wave.tgs",
+      "name": "shock_wave.tgs",
+      "size": 64256
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/sick_leave.tgs",
+      "name": "sick_leave.tgs",
+      "size": 59471
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/soap_bubbles.tgs",
+      "name": "soap_bubbles.tgs",
+      "size": 61864
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/spearmint.tgs",
+      "name": "spearmint.tgs",
+      "size": 57634
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/spectrum.tgs",
+      "name": "spectrum.tgs",
+      "size": 57771
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/spicy_tequila.tgs",
+      "name": "spicy_tequila.tgs",
+      "size": 57793
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/sugar_free.tgs",
+      "name": "sugar_free.tgs",
+      "size": 57636
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/sunset_blue.tgs",
+      "name": "sunset_blue.tgs",
+      "size": 57708
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/sweet_yogurt.tgs",
+      "name": "sweet_yogurt.tgs",
+      "size": 57753
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/sweetheart.tgs",
+      "name": "sweetheart.tgs",
+      "size": 65369
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/tsunami.tgs",
+      "name": "tsunami.tgs",
+      "size": 57806
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/vanilla_jam.tgs",
+      "name": "vanilla_jam.tgs",
+      "size": 57712
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/vanilla_swirl.tgs",
+      "name": "vanilla_swirl.tgs",
+      "size": 58050
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/watermelon.tgs",
+      "name": "watermelon.tgs",
+      "size": 60864
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/wild_mango.tgs",
+      "name": "wild_mango.tgs",
+      "size": 57692
+    },
+    {
+      "path": "latest_gifts/lol_pop/models/wonka_berry.tgs",
+      "name": "wonka_berry.tgs",
+      "size": 13553
+    },
+    {
+      "path": "latest_gifts/low_rider/base.tgs",
+      "name": "base.tgs",
+      "size": 34790
+    },
+    {
+      "path": "latest_gifts/low_rider/models/alpine_gold.tgs",
+      "name": "alpine_gold.tgs",
+      "size": 64569
+    },
+    {
+      "path": "latest_gifts/low_rider/models/bass_drop.tgs",
+      "name": "bass_drop.tgs",
+      "size": 44780
+    },
+    {
+      "path": "latest_gifts/low_rider/models/blaze.tgs",
+      "name": "blaze.tgs",
+      "size": 47290
+    },
+    {
+      "path": "latest_gifts/low_rider/models/blizzard.tgs",
+      "name": "blizzard.tgs",
+      "size": 52613
+    },
+    {
+      "path": "latest_gifts/low_rider/models/blood_ruby.tgs",
+      "name": "blood_ruby.tgs",
+      "size": 54086
+    },
+    {
+      "path": "latest_gifts/low_rider/models/bombay.tgs",
+      "name": "bombay.tgs",
+      "size": 59563
+    },
+    {
+      "path": "latest_gifts/low_rider/models/brown_sugar.tgs",
+      "name": "brown_sugar.tgs",
+      "size": 38972
+    },
+    {
+      "path": "latest_gifts/low_rider/models/chevy_1964.tgs",
+      "name": "chevy_1964.tgs",
+      "size": 65037
+    },
+    {
+      "path": "latest_gifts/low_rider/models/dark_roast.tgs",
+      "name": "dark_roast.tgs",
+      "size": 56576
+    },
+    {
+      "path": "latest_gifts/low_rider/models/delorean.tgs",
+      "name": "delorean.tgs",
+      "size": 63612
+    },
+    {
+      "path": "latest_gifts/low_rider/models/deville_1968.tgs",
+      "name": "deville_1968.tgs",
+      "size": 26189
+    },
+    {
+      "path": "latest_gifts/low_rider/models/disco_rider.tgs",
+      "name": "disco_rider.tgs",
+      "size": 64979
+    },
+    {
+      "path": "latest_gifts/low_rider/models/doggyland_bus.tgs",
+      "name": "doggyland_bus.tgs",
+      "size": 64775
+    },
+    {
+      "path": "latest_gifts/low_rider/models/dribble.tgs",
+      "name": "dribble.tgs",
+      "size": 40386
+    },
+    {
+      "path": "latest_gifts/low_rider/models/drop_it!.tgs",
+      "name": "drop_it!.tgs",
+      "size": 44358
+    },
+    {
+      "path": "latest_gifts/low_rider/models/dry_eyes.tgs",
+      "name": "dry_eyes.tgs",
+      "size": 35998
+    },
+    {
+      "path": "latest_gifts/low_rider/models/first_class.tgs",
+      "name": "first_class.tgs",
+      "size": 21768
+    },
+    {
+      "path": "latest_gifts/low_rider/models/flamingo.tgs",
+      "name": "flamingo.tgs",
+      "size": 64667
+    },
+    {
+      "path": "latest_gifts/low_rider/models/gigahorse.tgs",
+      "name": "gigahorse.tgs",
+      "size": 48196
+    },
+    {
+      "path": "latest_gifts/low_rider/models/gold_rush.tgs",
+      "name": "gold_rush.tgs",
+      "size": 65525
+    },
+    {
+      "path": "latest_gifts/low_rider/models/golden_bike.tgs",
+      "name": "golden_bike.tgs",
+      "size": 25091
+    },
+    {
+      "path": "latest_gifts/low_rider/models/grasshopper.tgs",
+      "name": "grasshopper.tgs",
+      "size": 47109
+    },
+    {
+      "path": "latest_gifts/low_rider/models/green_deville.tgs",
+      "name": "green_deville.tgs",
+      "size": 36425
+    },
+    {
+      "path": "latest_gifts/low_rider/models/grid_runner.tgs",
+      "name": "grid_runner.tgs",
+      "size": 39102
+    },
+    {
+      "path": "latest_gifts/low_rider/models/helicopter.tgs",
+      "name": "helicopter.tgs",
+      "size": 35908
+    },
+    {
+      "path": "latest_gifts/low_rider/models/high_flyer.tgs",
+      "name": "high_flyer.tgs",
+      "size": 54406
+    },
+    {
+      "path": "latest_gifts/low_rider/models/hippie.tgs",
+      "name": "hippie.tgs",
+      "size": 36919
+    },
+    {
+      "path": "latest_gifts/low_rider/models/jade_emperor.tgs",
+      "name": "jade_emperor.tgs",
+      "size": 64805
+    },
+    {
+      "path": "latest_gifts/low_rider/models/la_noir.tgs",
+      "name": "la_noir.tgs",
+      "size": 23894
+    },
+    {
+      "path": "latest_gifts/low_rider/models/lava-forged.tgs",
+      "name": "lava-forged.tgs",
+      "size": 54716
+    },
+    {
+      "path": "latest_gifts/low_rider/models/let_me_ride.tgs",
+      "name": "let_me_ride.tgs",
+      "size": 54484
+    },
+    {
+      "path": "latest_gifts/low_rider/models/lovemobile.tgs",
+      "name": "lovemobile.tgs",
+      "size": 64499
+    },
+    {
+      "path": "latest_gifts/low_rider/models/malibu.tgs",
+      "name": "malibu.tgs",
+      "size": 45046
+    },
+    {
+      "path": "latest_gifts/low_rider/models/money_rider.tgs",
+      "name": "money_rider.tgs",
+      "size": 65096
+    },
+    {
+      "path": "latest_gifts/low_rider/models/mothership.tgs",
+      "name": "mothership.tgs",
+      "size": 65348
+    },
+    {
+      "path": "latest_gifts/low_rider/models/neon_nitro.tgs",
+      "name": "neon_nitro.tgs",
+      "size": 38634
+    },
+    {
+      "path": "latest_gifts/low_rider/models/neon_phantom.tgs",
+      "name": "neon_phantom.tgs",
+      "size": 38581
+    },
+    {
+      "path": "latest_gifts/low_rider/models/paparazzi.tgs",
+      "name": "paparazzi.tgs",
+      "size": 65124
+    },
+    {
+      "path": "latest_gifts/low_rider/models/road_ape.tgs",
+      "name": "road_ape.tgs",
+      "size": 29633
+    },
+    {
+      "path": "latest_gifts/low_rider/models/silent_hill.tgs",
+      "name": "silent_hill.tgs",
+      "size": 15324
+    },
+    {
+      "path": "latest_gifts/low_rider/models/silver_angel.tgs",
+      "name": "silver_angel.tgs",
+      "size": 59874
+    },
+    {
+      "path": "latest_gifts/low_rider/models/soul_plane.tgs",
+      "name": "soul_plane.tgs",
+      "size": 19978
+    },
+    {
+      "path": "latest_gifts/low_rider/models/speedboat.tgs",
+      "name": "speedboat.tgs",
+      "size": 59090
+    },
+    {
+      "path": "latest_gifts/low_rider/models/sticker_gang.tgs",
+      "name": "sticker_gang.tgs",
+      "size": 65182
+    },
+    {
+      "path": "latest_gifts/low_rider/models/telegram_bus.tgs",
+      "name": "telegram_bus.tgs",
+      "size": 31064
+    },
+    {
+      "path": "latest_gifts/low_rider/models/toy_car.tgs",
+      "name": "toy_car.tgs",
+      "size": 64682
+    },
+    {
+      "path": "latest_gifts/low_rider/models/tricycle.tgs",
+      "name": "tricycle.tgs",
+      "size": 23339
+    },
+    {
+      "path": "latest_gifts/low_rider/models/ultramarine.tgs",
+      "name": "ultramarine.tgs",
+      "size": 65339
+    },
+    {
+      "path": "latest_gifts/low_rider/models/vape_wave.tgs",
+      "name": "vape_wave.tgs",
+      "size": 59461
+    },
+    {
+      "path": "latest_gifts/low_rider/models/war_rig.tgs",
+      "name": "war_rig.tgs",
+      "size": 60986
+    },
+    {
+      "path": "latest_gifts/lucky_locket/base.tgs",
+      "name": "base.tgs",
+      "size": 29166
+    },
+    {
+      "path": "latest_gifts/lucky_locket/models/beauty_beast.tgs",
+      "name": "beauty_beast.tgs",
+      "size": 45630
+    },
+    {
+      "path": "latest_gifts/lucky_locket/models/ouija.tgs",
+      "name": "ouija.tgs",
+      "size": 28757
+    },
+    {
+      "path": "latest_gifts/lucky_locket/models/secret_key.tgs",
+      "name": "secret_key.tgs",
+      "size": 57770
+    },
+    {
+      "path": "latest_gifts/lucky_locket/models/the_legend.tgs",
+      "name": "the_legend.tgs",
+      "size": 65159
+    },
+    {
+      "path": "latest_gifts/lucky_locket/models/to_the_moon.tgs",
+      "name": "to_the_moon.tgs",
+      "size": 48840
+    },
+    {
+      "path": "latest_gifts/lucky_locket/models/ufo.tgs",
+      "name": "ufo.tgs",
+      "size": 48013
+    },
+    {
+      "path": "latest_gifts/mini_oscar/base.tgs",
+      "name": "base.tgs",
+      "size": 28193
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/action_film.tgs",
+      "name": "action_film.tgs",
+      "size": 51685
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/amanita.tgs",
+      "name": "amanita.tgs",
+      "size": 29511
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/android.tgs",
+      "name": "android.tgs",
+      "size": 28306
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/astronaut.tgs",
+      "name": "astronaut.tgs",
+      "size": 29750
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/aztec_god.tgs",
+      "name": "aztec_god.tgs",
+      "size": 28218
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/ballerino.tgs",
+      "name": "ballerino.tgs",
+      "size": 28323
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/banana.tgs",
+      "name": "banana.tgs",
+      "size": 27299
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/best_comedy.tgs",
+      "name": "best_comedy.tgs",
+      "size": 29710
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/blockbuster.tgs",
+      "name": "blockbuster.tgs",
+      "size": 27719
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/blue_lagoon.tgs",
+      "name": "blue_lagoon.tgs",
+      "size": 27242
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/blue_sky.tgs",
+      "name": "blue_sky.tgs",
+      "size": 28618
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/boulevard.tgs",
+      "name": "boulevard.tgs",
+      "size": 28582
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/brain_slug.tgs",
+      "name": "brain_slug.tgs",
+      "size": 28937
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/brainiac.tgs",
+      "name": "brainiac.tgs",
+      "size": 26967
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/catwoman.tgs",
+      "name": "catwoman.tgs",
+      "size": 29472
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/caveman.tgs",
+      "name": "caveman.tgs",
+      "size": 28594
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/chieftain.tgs",
+      "name": "chieftain.tgs",
+      "size": 31183
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/christmas.tgs",
+      "name": "christmas.tgs",
+      "size": 36157
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/cobalt.tgs",
+      "name": "cobalt.tgs",
+      "size": 27228
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/cold_feet.tgs",
+      "name": "cold_feet.tgs",
+      "size": 28041
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/crusader.tgs",
+      "name": "crusader.tgs",
+      "size": 27601
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/cyclopes.tgs",
+      "name": "cyclopes.tgs",
+      "size": 26667
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/dark_knight.tgs",
+      "name": "dark_knight.tgs",
+      "size": 28212
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/dark_side.tgs",
+      "name": "dark_side.tgs",
+      "size": 30101
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/deep_freeze.tgs",
+      "name": "deep_freeze.tgs",
+      "size": 33632
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/dracula.tgs",
+      "name": "dracula.tgs",
+      "size": 27298
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/electric.tgs",
+      "name": "electric.tgs",
+      "size": 41331
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/emerald.tgs",
+      "name": "emerald.tgs",
+      "size": 27018
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/eye_candy.tgs",
+      "name": "eye_candy.tgs",
+      "size": 27558
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/fading_flare.tgs",
+      "name": "fading_flare.tgs",
+      "size": 27313
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/fiery-hot.tgs",
+      "name": "fiery-hot.tgs",
+      "size": 27939
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/finest_fish.tgs",
+      "name": "finest_fish.tgs",
+      "size": 27470
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/flexible.tgs",
+      "name": "flexible.tgs",
+      "size": 28595
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/gas_mask.tgs",
+      "name": "gas_mask.tgs",
+      "size": 29288
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/giraffe.tgs",
+      "name": "giraffe.tgs",
+      "size": 34080
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/golden_sky.tgs",
+      "name": "golden_sky.tgs",
+      "size": 28023
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/golfer.tgs",
+      "name": "golfer.tgs",
+      "size": 27035
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/grape_cola.tgs",
+      "name": "grape_cola.tgs",
+      "size": 27590
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/grenadine.tgs",
+      "name": "grenadine.tgs",
+      "size": 27970
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/hobgoblin.tgs",
+      "name": "hobgoblin.tgs",
+      "size": 27243
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/hot_shots.tgs",
+      "name": "hot_shots.tgs",
+      "size": 27275
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/jokester.tgs",
+      "name": "jokester.tgs",
+      "size": 28041
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/khajiit.tgs",
+      "name": "khajiit.tgs",
+      "size": 25302
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/laser_scan.tgs",
+      "name": "laser_scan.tgs",
+      "size": 30738
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/legionary.tgs",
+      "name": "legionary.tgs",
+      "size": 31133
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/leopard.tgs",
+      "name": "leopard.tgs",
+      "size": 35063
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/main_villain.tgs",
+      "name": "main_villain.tgs",
+      "size": 21236
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/makeup.tgs",
+      "name": "makeup.tgs",
+      "size": 28035
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/mango_tango.tgs",
+      "name": "mango_tango.tgs",
+      "size": 27987
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/mars_attacks.tgs",
+      "name": "mars_attacks.tgs",
+      "size": 26985
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/martian.tgs",
+      "name": "martian.tgs",
+      "size": 27484
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/moai_figure.tgs",
+      "name": "moai_figure.tgs",
+      "size": 28756
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/molten_gold.tgs",
+      "name": "molten_gold.tgs",
+      "size": 27256
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/mummy.tgs",
+      "name": "mummy.tgs",
+      "size": 31192
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/nebula.tgs",
+      "name": "nebula.tgs",
+      "size": 27245
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/neon_police.tgs",
+      "name": "neon_police.tgs",
+      "size": 27222
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/nightmare.tgs",
+      "name": "nightmare.tgs",
+      "size": 27513
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/nominee.tgs",
+      "name": "nominee.tgs",
+      "size": 27199
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/obsidian.tgs",
+      "name": "obsidian.tgs",
+      "size": 26002
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/patina.tgs",
+      "name": "patina.tgs",
+      "size": 28002
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/pharaoh.tgs",
+      "name": "pharaoh.tgs",
+      "size": 28642
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/pigeon.tgs",
+      "name": "pigeon.tgs",
+      "size": 27246
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/pink_guard.tgs",
+      "name": "pink_guard.tgs",
+      "size": 25992
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/pirate.tgs",
+      "name": "pirate.tgs",
+      "size": 32399
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/poseidon.tgs",
+      "name": "poseidon.tgs",
+      "size": 26068
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/premiere.tgs",
+      "name": "premiere.tgs",
+      "size": 27978
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/prestige.tgs",
+      "name": "prestige.tgs",
+      "size": 27225
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/producer.tgs",
+      "name": "producer.tgs",
+      "size": 27308
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/pumpkin.tgs",
+      "name": "pumpkin.tgs",
+      "size": 31096
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/radioactive.tgs",
+      "name": "radioactive.tgs",
+      "size": 27983
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/rear_end.tgs",
+      "name": "rear_end.tgs",
+      "size": 25477
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/red_carpet.tgs",
+      "name": "red_carpet.tgs",
+      "size": 27086
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/red_dream.tgs",
+      "name": "red_dream.tgs",
+      "size": 27231
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/regent.tgs",
+      "name": "regent.tgs",
+      "size": 27219
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/robocop.tgs",
+      "name": "robocop.tgs",
+      "size": 27090
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/santa_claus.tgs",
+      "name": "santa_claus.tgs",
+      "size": 29181
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/scream.tgs",
+      "name": "scream.tgs",
+      "size": 29146
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/seraphim.tgs",
+      "name": "seraphim.tgs",
+      "size": 30607
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/silver_zebra.tgs",
+      "name": "silver_zebra.tgs",
+      "size": 32375
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/skeleton.tgs",
+      "name": "skeleton.tgs",
+      "size": 27549
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/solid_bronze.tgs",
+      "name": "solid_bronze.tgs",
+      "size": 28417
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/sour_gummy.tgs",
+      "name": "sour_gummy.tgs",
+      "size": 27530
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/speaker.tgs",
+      "name": "speaker.tgs",
+      "size": 25691
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/spidey.tgs",
+      "name": "spidey.tgs",
+      "size": 26338
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/spirulina.tgs",
+      "name": "spirulina.tgs",
+      "size": 27280
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/sprunki.tgs",
+      "name": "sprunki.tgs",
+      "size": 26571
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/starlight.tgs",
+      "name": "starlight.tgs",
+      "size": 27630
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/static.tgs",
+      "name": "static.tgs",
+      "size": 30866
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/stuntman.tgs",
+      "name": "stuntman.tgs",
+      "size": 29574
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/sunset_idol.tgs",
+      "name": "sunset_idol.tgs",
+      "size": 30018
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/the_deep.tgs",
+      "name": "the_deep.tgs",
+      "size": 29640
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/trailer.tgs",
+      "name": "trailer.tgs",
+      "size": 27455
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/tribal_idol.tgs",
+      "name": "tribal_idol.tgs",
+      "size": 27831
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/undead.tgs",
+      "name": "undead.tgs",
+      "size": 28443
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/viking.tgs",
+      "name": "viking.tgs",
+      "size": 29672
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/violet.tgs",
+      "name": "violet.tgs",
+      "size": 27334
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/welder.tgs",
+      "name": "welder.tgs",
+      "size": 26384
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/woody_allen.tgs",
+      "name": "woody_allen.tgs",
+      "size": 31377
+    },
+    {
+      "path": "latest_gifts/mini_oscar/models/zesty.tgs",
+      "name": "zesty.tgs",
+      "size": 27273
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/base.tgs",
+      "name": "base.tgs",
+      "size": 36100
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/agrabah.tgs",
+      "name": "agrabah.tgs",
+      "size": 19873
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/amber_alcove.tgs",
+      "name": "amber_alcove.tgs",
+      "size": 28922
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/ancestral_flame.tgs",
+      "name": "ancestral_flame.tgs",
+      "size": 42105
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/captured_night.tgs",
+      "name": "captured_night.tgs",
+      "size": 20395
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/celestia.tgs",
+      "name": "celestia.tgs",
+      "size": 61745
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/crimson_dusk.tgs",
+      "name": "crimson_dusk.tgs",
+      "size": 15872
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/crimson_shrine.tgs",
+      "name": "crimson_shrine.tgs",
+      "size": 42122
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/dream_orb.tgs",
+      "name": "dream_orb.tgs",
+      "size": 21870
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/dream_prism.tgs",
+      "name": "dream_prism.tgs",
+      "size": 42195
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/emerald_star.tgs",
+      "name": "emerald_star.tgs",
+      "size": 37540
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/frost_bloom.tgs",
+      "name": "frost_bloom.tgs",
+      "size": 24574
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/frosted_glass.tgs",
+      "name": "frosted_glass.tgs",
+      "size": 65405
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/generous_glow.tgs",
+      "name": "generous_glow.tgs",
+      "size": 21670
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/golden_filament.tgs",
+      "name": "golden_filament.tgs",
+      "size": 21274
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/green_canopy.tgs",
+      "name": "green_canopy.tgs",
+      "size": 19475
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/kul_sharif.tgs",
+      "name": "kul_sharif.tgs",
+      "size": 17712
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/magma_crown.tgs",
+      "name": "magma_crown.tgs",
+      "size": 58564
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/moonlit_flower.tgs",
+      "name": "moonlit_flower.tgs",
+      "size": 27053
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/mosaic.tgs",
+      "name": "mosaic.tgs",
+      "size": 54687
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/mystic_purple.tgs",
+      "name": "mystic_purple.tgs",
+      "size": 21472
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/oasis.tgs",
+      "name": "oasis.tgs",
+      "size": 45248
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/pearl_dome.tgs",
+      "name": "pearl_dome.tgs",
+      "size": 32206
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/qamara.tgs",
+      "name": "qamara.tgs",
+      "size": 21706
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/rising_sun.tgs",
+      "name": "rising_sun.tgs",
+      "size": 45782
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/ruby_comet.tgs",
+      "name": "ruby_comet.tgs",
+      "size": 43074
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/ruby_moon.tgs",
+      "name": "ruby_moon.tgs",
+      "size": 34755
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/sacred_love.tgs",
+      "name": "sacred_love.tgs",
+      "size": 28508
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/soft_glow.tgs",
+      "name": "soft_glow.tgs",
+      "size": 37509
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/split_aura.tgs",
+      "name": "split_aura.tgs",
+      "size": 32719
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/starlight.tgs",
+      "name": "starlight.tgs",
+      "size": 59660
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/tulip_petals.tgs",
+      "name": "tulip_petals.tgs",
+      "size": 63584
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/viridian_fire.tgs",
+      "name": "viridian_fire.tgs",
+      "size": 28241
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/warm_pixel.tgs",
+      "name": "warm_pixel.tgs",
+      "size": 33723
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/white_gilded.tgs",
+      "name": "white_gilded.tgs",
+      "size": 32323
+    },
+    {
+      "path": "latest_gifts/mirage_lamp/models/zahira.tgs",
+      "name": "zahira.tgs",
+      "size": 29333
+    },
+    {
+      "path": "latest_gifts/mood_pack/base.tgs",
+      "name": "base.tgs",
+      "size": 36577
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/angel_wings.tgs",
+      "name": "angel_wings.tgs",
+      "size": 58143
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/aquarium.tgs",
+      "name": "aquarium.tgs",
+      "size": 48378
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/bank_vault.tgs",
+      "name": "bank_vault.tgs",
+      "size": 40061
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/battle_royale.tgs",
+      "name": "battle_royale.tgs",
+      "size": 60813
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/bloom_pack.tgs",
+      "name": "bloom_pack.tgs",
+      "size": 39754
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/burger_bag.tgs",
+      "name": "burger_bag.tgs",
+      "size": 60759
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/cat_pack.tgs",
+      "name": "cat_pack.tgs",
+      "size": 38414
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/croc_sack.tgs",
+      "name": "croc_sack.tgs",
+      "size": 39375
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/crystal_scarab.tgs",
+      "name": "crystal_scarab.tgs",
+      "size": 31052
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/davy_jones.tgs",
+      "name": "davy_jones.tgs",
+      "size": 43764
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/emo_phase.tgs",
+      "name": "emo_phase.tgs",
+      "size": 53437
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/fallout.tgs",
+      "name": "fallout.tgs",
+      "size": 26636
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/fashionista.tgs",
+      "name": "fashionista.tgs",
+      "size": 57448
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/fast_courier.tgs",
+      "name": "fast_courier.tgs",
+      "size": 40942
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/fire_show.tgs",
+      "name": "fire_show.tgs",
+      "size": 60893
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/fluffy_monster.tgs",
+      "name": "fluffy_monster.tgs",
+      "size": 38697
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/gingerbread.tgs",
+      "name": "gingerbread.tgs",
+      "size": 47095
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/golden_dragon.tgs",
+      "name": "golden_dragon.tgs",
+      "size": 36385
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/goth_gir.tgs",
+      "name": "goth_gir.tgs",
+      "size": 33109
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/grand_slam.tgs",
+      "name": "grand_slam.tgs",
+      "size": 32416
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/infernal_goat.tgs",
+      "name": "infernal_goat.tgs",
+      "size": 47369
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/jetpack.tgs",
+      "name": "jetpack.tgs",
+      "size": 20096
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/jolly_roger.tgs",
+      "name": "jolly_roger.tgs",
+      "size": 54371
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/lady_arcana.tgs",
+      "name": "lady_arcana.tgs",
+      "size": 34061
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/laika_dog.tgs",
+      "name": "laika_dog.tgs",
+      "size": 33489
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/love_letters.tgs",
+      "name": "love_letters.tgs",
+      "size": 40484
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/master_angler.tgs",
+      "name": "master_angler.tgs",
+      "size": 45292
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/moon_power.tgs",
+      "name": "moon_power.tgs",
+      "size": 53772
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/movie_night.tgs",
+      "name": "movie_night.tgs",
+      "size": 50840
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/net_worth.tgs",
+      "name": "net_worth.tgs",
+      "size": 44703
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/nezuko.tgs",
+      "name": "nezuko.tgs",
+      "size": 32001
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/paladin.tgs",
+      "name": "paladin.tgs",
+      "size": 56026
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/pepe_unleashed.tgs",
+      "name": "pepe_unleashed.tgs",
+      "size": 36234
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/plush_shark.tgs",
+      "name": "plush_shark.tgs",
+      "size": 32155
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/proton_pack.tgs",
+      "name": "proton_pack.tgs",
+      "size": 44417
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/rare_drop.tgs",
+      "name": "rare_drop.tgs",
+      "size": 36318
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/retro_wave.tgs",
+      "name": "retro_wave.tgs",
+      "size": 38923
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/road_rebel.tgs",
+      "name": "road_rebel.tgs",
+      "size": 38295
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/rock_and_roll.tgs",
+      "name": "rock_and_roll.tgs",
+      "size": 42665
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/rodeo_king.tgs",
+      "name": "rodeo_king.tgs",
+      "size": 34937
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/ruby_heart.tgs",
+      "name": "ruby_heart.tgs",
+      "size": 55703
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/space_cat.tgs",
+      "name": "space_cat.tgs",
+      "size": 26569
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/star_pupil.tgs",
+      "name": "star_pupil.tgs",
+      "size": 27920
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/street_art.tgs",
+      "name": "street_art.tgs",
+      "size": 38942
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/striker.tgs",
+      "name": "striker.tgs",
+      "size": 39713
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/travel_duck.tgs",
+      "name": "travel_duck.tgs",
+      "size": 23582
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/turtle_shell.tgs",
+      "name": "turtle_shell.tgs",
+      "size": 45894
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/vip_pass.tgs",
+      "name": "vip_pass.tgs",
+      "size": 32059
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/void_beast.tgs",
+      "name": "void_beast.tgs",
+      "size": 61908
+    },
+    {
+      "path": "latest_gifts/mood_pack/models/wanderer.tgs",
+      "name": "wanderer.tgs",
+      "size": 49684
+    },
+    {
+      "path": "latest_gifts/myth_mask/base.tgs",
+      "name": "base.tgs",
+      "size": 62714
+    },
+    {
+      "path": "latest_gifts/myth_mask/models/anonymous.tgs",
+      "name": "anonymous.tgs",
+      "size": 43874
+    },
+    {
+      "path": "latest_gifts/myth_mask/models/arthur_fool.tgs",
+      "name": "arthur_fool.tgs",
+      "size": 37307
+    },
+    {
+      "path": "latest_gifts/myth_mask/models/bella_ciao.tgs",
+      "name": "bella_ciao.tgs",
+      "size": 22181
+    },
+    {
+      "path": "latest_gifts/myth_mask/models/doomsday.tgs",
+      "name": "doomsday.tgs",
+      "size": 53140
+    },
+    {
+      "path": "latest_gifts/myth_mask/models/dragon_dance.tgs",
+      "name": "dragon_dance.tgs",
+      "size": 59697
+    },
+    {
+      "path": "latest_gifts/myth_mask/models/la_muerte.tgs",
+      "name": "la_muerte.tgs",
+      "size": 50148
+    },
+    {
+      "path": "latest_gifts/myth_mask/models/monkey_heist.tgs",
+      "name": "monkey_heist.tgs",
+      "size": 48828
+    },
+    {
+      "path": "latest_gifts/myth_mask/models/tiki_mana.tgs",
+      "name": "tiki_mana.tgs",
+      "size": 43589
+    },
+    {
+      "path": "latest_gifts/neko_helmet/base.tgs",
+      "name": "base.tgs",
+      "size": 34375
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/acid_punch.tgs",
+      "name": "acid_punch.tgs",
+      "size": 35581
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/astronaut.tgs",
+      "name": "astronaut.tgs",
+      "size": 15558
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/biker_girl.tgs",
+      "name": "biker_girl.tgs",
+      "size": 37665
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/blackout.tgs",
+      "name": "blackout.tgs",
+      "size": 24727
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/bulldog_bob.tgs",
+      "name": "bulldog_bob.tgs",
+      "size": 45318
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/caffeine.tgs",
+      "name": "caffeine.tgs",
+      "size": 35991
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/chrome.tgs",
+      "name": "chrome.tgs",
+      "size": 30057
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/cookie_monster.tgs",
+      "name": "cookie_monster.tgs",
+      "size": 53125
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/copper_alloy.tgs",
+      "name": "copper_alloy.tgs",
+      "size": 35971
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/cotton_drift.tgs",
+      "name": "cotton_drift.tgs",
+      "size": 35709
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/dalmatian.tgs",
+      "name": "dalmatian.tgs",
+      "size": 49972
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/databreak.tgs",
+      "name": "databreak.tgs",
+      "size": 35919
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/disco_ball.tgs",
+      "name": "disco_ball.tgs",
+      "size": 49497
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/dullahan.tgs",
+      "name": "dullahan.tgs",
+      "size": 41899
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/formula_one.tgs",
+      "name": "formula_one.tgs",
+      "size": 36241
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/frostbear.tgs",
+      "name": "frostbear.tgs",
+      "size": 49792
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/glitch.tgs",
+      "name": "glitch.tgs",
+      "size": 19336
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/gold_rush.tgs",
+      "name": "gold_rush.tgs",
+      "size": 39432
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/grey_shark.tgs",
+      "name": "grey_shark.tgs",
+      "size": 28468
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/hell_rider.tgs",
+      "name": "hell_rider.tgs",
+      "size": 44911
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/hornet.tgs",
+      "name": "hornet.tgs",
+      "size": 37424
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/hothead.tgs",
+      "name": "hothead.tgs",
+      "size": 35937
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/jade_breeze.tgs",
+      "name": "jade_breeze.tgs",
+      "size": 35900
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/kawaii.tgs",
+      "name": "kawaii.tgs",
+      "size": 37887
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/ladybug.tgs",
+      "name": "ladybug.tgs",
+      "size": 27798
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/lagoon.tgs",
+      "name": "lagoon.tgs",
+      "size": 35930
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/lightspeed.tgs",
+      "name": "lightspeed.tgs",
+      "size": 38560
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/lime_juice.tgs",
+      "name": "lime_juice.tgs",
+      "size": 35826
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/love_ghost.tgs",
+      "name": "love_ghost.tgs",
+      "size": 21597
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/mad_clown.tgs",
+      "name": "mad_clown.tgs",
+      "size": 35296
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/maneki_neko.tgs",
+      "name": "maneki_neko.tgs",
+      "size": 57084
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/nebula.tgs",
+      "name": "nebula.tgs",
+      "size": 35936
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/night_race.tgs",
+      "name": "night_race.tgs",
+      "size": 36023
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/optimus_prime.tgs",
+      "name": "optimus_prime.tgs",
+      "size": 35696
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/panther.tgs",
+      "name": "panther.tgs",
+      "size": 36086
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/poison_ivy.tgs",
+      "name": "poison_ivy.tgs",
+      "size": 38383
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/princess.tgs",
+      "name": "princess.tgs",
+      "size": 60582
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/queen_bee.tgs",
+      "name": "queen_bee.tgs",
+      "size": 51161
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/red_shift.tgs",
+      "name": "red_shift.tgs",
+      "size": 35861
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/retro-future.tgs",
+      "name": "retro-future.tgs",
+      "size": 23284
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/road_queen.tgs",
+      "name": "road_queen.tgs",
+      "size": 28255
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/savage.tgs",
+      "name": "savage.tgs",
+      "size": 51201
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/shockwave.tgs",
+      "name": "shockwave.tgs",
+      "size": 35766
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/silver_surfer.tgs",
+      "name": "silver_surfer.tgs",
+      "size": 39346
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/sky_diver.tgs",
+      "name": "sky_diver.tgs",
+      "size": 18440
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/solar_glare.tgs",
+      "name": "solar_glare.tgs",
+      "size": 35910
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/sonic_rave.tgs",
+      "name": "sonic_rave.tgs",
+      "size": 19953
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/starry_sky.tgs",
+      "name": "starry_sky.tgs",
+      "size": 44115
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/steampunk.tgs",
+      "name": "steampunk.tgs",
+      "size": 34145
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/strawberry.tgs",
+      "name": "strawberry.tgs",
+      "size": 33262
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/techno.tgs",
+      "name": "techno.tgs",
+      "size": 41357
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/tokyo_sunset.tgs",
+      "name": "tokyo_sunset.tgs",
+      "size": 35862
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/turbo_frog.tgs",
+      "name": "turbo_frog.tgs",
+      "size": 35143
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/twister.tgs",
+      "name": "twister.tgs",
+      "size": 33754
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/ultravolt.tgs",
+      "name": "ultravolt.tgs",
+      "size": 35838
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/unicorn.tgs",
+      "name": "unicorn.tgs",
+      "size": 43002
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/white_rabbit.tgs",
+      "name": "white_rabbit.tgs",
+      "size": 36060
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/whiteout.tgs",
+      "name": "whiteout.tgs",
+      "size": 27136
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/wild_cat.tgs",
+      "name": "wild_cat.tgs",
+      "size": 38314
+    },
+    {
+      "path": "latest_gifts/neko_helmet/models/wild_daisy.tgs",
+      "name": "wild_daisy.tgs",
+      "size": 38423
+    },
+    {
+      "path": "latest_gifts/sakura_flower/base.tgs",
+      "name": "base.tgs",
+      "size": 41442
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/aetheris.tgs",
+      "name": "aetheris.tgs",
+      "size": 17008
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/allamanda.tgs",
+      "name": "allamanda.tgs",
+      "size": 17217
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/anemone.tgs",
+      "name": "anemone.tgs",
+      "size": 19430
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/aster.tgs",
+      "name": "aster.tgs",
+      "size": 23902
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/aubrieta.tgs",
+      "name": "aubrieta.tgs",
+      "size": 23901
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/aurivelle.tgs",
+      "name": "aurivelle.tgs",
+      "size": 23965
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/azure.tgs",
+      "name": "azure.tgs",
+      "size": 19484
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/barbia.tgs",
+      "name": "barbia.tgs",
+      "size": 23867
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/big_bang.tgs",
+      "name": "big_bang.tgs",
+      "size": 43563
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/blazing_dusk.tgs",
+      "name": "blazing_dusk.tgs",
+      "size": 64280
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/bronzula.tgs",
+      "name": "bronzula.tgs",
+      "size": 28747
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/brunnera.tgs",
+      "name": "brunnera.tgs",
+      "size": 16981
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/bubblia.tgs",
+      "name": "bubblia.tgs",
+      "size": 22462
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/bull’s_eye.tgs",
+      "name": "bull’s_eye.tgs",
+      "size": 23516
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/bumblebee.tgs",
+      "name": "bumblebee.tgs",
+      "size": 24448
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/carnation.tgs",
+      "name": "carnation.tgs",
+      "size": 31772
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/celestara.tgs",
+      "name": "celestara.tgs",
+      "size": 23995
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/clivia.tgs",
+      "name": "clivia.tgs",
+      "size": 16955
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/cosmea.tgs",
+      "name": "cosmea.tgs",
+      "size": 23879
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/crimsonia.tgs",
+      "name": "crimsonia.tgs",
+      "size": 24236
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/dahlia.tgs",
+      "name": "dahlia.tgs",
+      "size": 19604
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/dark_loader.tgs",
+      "name": "dark_loader.tgs",
+      "size": 32361
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/dark_neo.tgs",
+      "name": "dark_neo.tgs",
+      "size": 21681
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/dog_flower.tgs",
+      "name": "dog_flower.tgs",
+      "size": 20268
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/eclipsia.tgs",
+      "name": "eclipsia.tgs",
+      "size": 39832
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/fabulous.tgs",
+      "name": "fabulous.tgs",
+      "size": 24790
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/false_bird.tgs",
+      "name": "false_bird.tgs",
+      "size": 23850
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/fire_bloom.tgs",
+      "name": "fire_bloom.tgs",
+      "size": 40000
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/flameris.tgs",
+      "name": "flameris.tgs",
+      "size": 23955
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/floravelle.tgs",
+      "name": "floravelle.tgs",
+      "size": 24005
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/floraven.tgs",
+      "name": "floraven.tgs",
+      "size": 23975
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/floris.tgs",
+      "name": "floris.tgs",
+      "size": 40141
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/flowey.tgs",
+      "name": "flowey.tgs",
+      "size": 35207
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/geranium.tgs",
+      "name": "geranium.tgs",
+      "size": 16987
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/gerbera.tgs",
+      "name": "gerbera.tgs",
+      "size": 16969
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/ghostia.tgs",
+      "name": "ghostia.tgs",
+      "size": 23966
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/glitch.tgs",
+      "name": "glitch.tgs",
+      "size": 63379
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/goldensia.tgs",
+      "name": "goldensia.tgs",
+      "size": 28262
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/hawaii.tgs",
+      "name": "hawaii.tgs",
+      "size": 24035
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/heartbeat.tgs",
+      "name": "heartbeat.tgs",
+      "size": 18038
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/hellebore.tgs",
+      "name": "hellebore.tgs",
+      "size": 16962
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/hibiscus.tgs",
+      "name": "hibiscus.tgs",
+      "size": 24067
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/hollyhock.tgs",
+      "name": "hollyhock.tgs",
+      "size": 17468
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/hybrid.tgs",
+      "name": "hybrid.tgs",
+      "size": 24322
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/hydrangea.tgs",
+      "name": "hydrangea.tgs",
+      "size": 17029
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/icebound.tgs",
+      "name": "icebound.tgs",
+      "size": 34943
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/indigo.tgs",
+      "name": "indigo.tgs",
+      "size": 24429
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/jellybud.tgs",
+      "name": "jellybud.tgs",
+      "size": 17733
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/lanceolata.tgs",
+      "name": "lanceolata.tgs",
+      "size": 23863
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/lemon_queen.tgs",
+      "name": "lemon_queen.tgs",
+      "size": 19448
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/loves_or_not.tgs",
+      "name": "loves_or_not.tgs",
+      "size": 13582
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/luminosia.tgs",
+      "name": "luminosia.tgs",
+      "size": 21018
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/lunaris.tgs",
+      "name": "lunaris.tgs",
+      "size": 39869
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/marigold.tgs",
+      "name": "marigold.tgs",
+      "size": 23888
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/meadowlyn.tgs",
+      "name": "meadowlyn.tgs",
+      "size": 23941
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/meower.tgs",
+      "name": "meower.tgs",
+      "size": 21423
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/monsoon.tgs",
+      "name": "monsoon.tgs",
+      "size": 40775
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/morning_sun.tgs",
+      "name": "morning_sun.tgs",
+      "size": 10611
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/myrtella.tgs",
+      "name": "myrtella.tgs",
+      "size": 25405
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/nectarium.tgs",
+      "name": "nectarium.tgs",
+      "size": 23938
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/nightshade.tgs",
+      "name": "nightshade.tgs",
+      "size": 17198
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/noctivis.tgs",
+      "name": "noctivis.tgs",
+      "size": 40269
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/orchidra.tgs",
+      "name": "orchidra.tgs",
+      "size": 23981
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/oxalis.tgs",
+      "name": "oxalis.tgs",
+      "size": 24282
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/party_bloom.tgs",
+      "name": "party_bloom.tgs",
+      "size": 30014
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/party_time.tgs",
+      "name": "party_time.tgs",
+      "size": 24929
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/peach_perfect.tgs",
+      "name": "peach_perfect.tgs",
+      "size": 23861
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/peony.tgs",
+      "name": "peony.tgs",
+      "size": 44440
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/petunia.tgs",
+      "name": "petunia.tgs",
+      "size": 25024
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/ping_blossom.tgs",
+      "name": "ping_blossom.tgs",
+      "size": 23376
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/pixel_bloom.tgs",
+      "name": "pixel_bloom.tgs",
+      "size": 46890
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/plumeria.tgs",
+      "name": "plumeria.tgs",
+      "size": 10222
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/pokerface.tgs",
+      "name": "pokerface.tgs",
+      "size": 18718
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/primrose.tgs",
+      "name": "primrose.tgs",
+      "size": 24551
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/red_poppy.tgs",
+      "name": "red_poppy.tgs",
+      "size": 23452
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/sakura.tgs",
+      "name": "sakura.tgs",
+      "size": 37055
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/savanna.tgs",
+      "name": "savanna.tgs",
+      "size": 65037
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/seraphina.tgs",
+      "name": "seraphina.tgs",
+      "size": 23949
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/shake_it.tgs",
+      "name": "shake_it.tgs",
+      "size": 23154
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/shimeria.tgs",
+      "name": "shimeria.tgs",
+      "size": 20208
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/silveria.tgs",
+      "name": "silveria.tgs",
+      "size": 28300
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/snowdrop.tgs",
+      "name": "snowdrop.tgs",
+      "size": 41606
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/solivine.tgs",
+      "name": "solivine.tgs",
+      "size": 23798
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/spotty_leo.tgs",
+      "name": "spotty_leo.tgs",
+      "size": 65426
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/sunflower.tgs",
+      "name": "sunflower.tgs",
+      "size": 16250
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/sylvaris.tgs",
+      "name": "sylvaris.tgs",
+      "size": 23929
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/tropicana.tgs",
+      "name": "tropicana.tgs",
+      "size": 24332
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/twilight.tgs",
+      "name": "twilight.tgs",
+      "size": 40400
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/vanilla.tgs",
+      "name": "vanilla.tgs",
+      "size": 24102
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/venus_flytrap.tgs",
+      "name": "venus_flytrap.tgs",
+      "size": 47383
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/verdania.tgs",
+      "name": "verdania.tgs",
+      "size": 39968
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/violet.tgs",
+      "name": "violet.tgs",
+      "size": 17758
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/violet_iris.tgs",
+      "name": "violet_iris.tgs",
+      "size": 23879
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/white_peony.tgs",
+      "name": "white_peony.tgs",
+      "size": 44926
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/wildflower.tgs",
+      "name": "wildflower.tgs",
+      "size": 36561
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/wilted.tgs",
+      "name": "wilted.tgs",
+      "size": 39536
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/windy.tgs",
+      "name": "windy.tgs",
+      "size": 36433
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/yellow_poppy.tgs",
+      "name": "yellow_poppy.tgs",
+      "size": 22661
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/zap_aster.tgs",
+      "name": "zap_aster.tgs",
+      "size": 65095
+    },
+    {
+      "path": "latest_gifts/sakura_flower/models/zephyra.tgs",
+      "name": "zephyra.tgs",
+      "size": 24075
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/base.tgs",
+      "name": "base.tgs",
+      "size": 65364
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/afro_disco.tgs",
+      "name": "afro_disco.tgs",
+      "size": 62454
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/ai_dogg.tgs",
+      "name": "ai_dogg.tgs",
+      "size": 54334
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/backspin.tgs",
+      "name": "backspin.tgs",
+      "size": 53099
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/barks_a_locks.tgs",
+      "name": "barks_a_locks.tgs",
+      "size": 63140
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/barks_lightyear.tgs",
+      "name": "barks_lightyear.tgs",
+      "size": 47046
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/beanie.tgs",
+      "name": "beanie.tgs",
+      "size": 57433
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/black_diamond.tgs",
+      "name": "black_diamond.tgs",
+      "size": 63449
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/black_gold.tgs",
+      "name": "black_gold.tgs",
+      "size": 54847
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/blonde.tgs",
+      "name": "blonde.tgs",
+      "size": 58664
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/bollywood.tgs",
+      "name": "bollywood.tgs",
+      "size": 51380
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/bow_wizzle.tgs",
+      "name": "bow_wizzle.tgs",
+      "size": 59137
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/captain_mack.tgs",
+      "name": "captain_mack.tgs",
+      "size": 60426
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/chill_homie.tgs",
+      "name": "chill_homie.tgs",
+      "size": 59979
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/chow_wow.tgs",
+      "name": "chow_wow.tgs",
+      "size": 62197
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/chrome.tgs",
+      "name": "chrome.tgs",
+      "size": 63457
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/club_dawg.tgs",
+      "name": "club_dawg.tgs",
+      "size": 59603
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/cold_topaz.tgs",
+      "name": "cold_topaz.tgs",
+      "size": 64661
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/dapper_doggo.tgs",
+      "name": "dapper_doggo.tgs",
+      "size": 63931
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/doberman.tgs",
+      "name": "doberman.tgs",
+      "size": 55095
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/doggfather.tgs",
+      "name": "doggfather.tgs",
+      "size": 65448
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/double_g.tgs",
+      "name": "double_g.tgs",
+      "size": 52278
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/emerald.tgs",
+      "name": "emerald.tgs",
+      "size": 65208
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/fish_hat.tgs",
+      "name": "fish_hat.tgs",
+      "size": 64978
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/funky_homie.tgs",
+      "name": "funky_homie.tgs",
+      "size": 63689
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/goldizzle.tgs",
+      "name": "goldizzle.tgs",
+      "size": 65462
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/green_light.tgs",
+      "name": "green_light.tgs",
+      "size": 62823
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/groove_pup.tgs",
+      "name": "groove_pup.tgs",
+      "size": 63194
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/horseman.tgs",
+      "name": "horseman.tgs",
+      "size": 49578
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/huggy_bear.tgs",
+      "name": "huggy_bear.tgs",
+      "size": 64377
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/iconic_dude.tgs",
+      "name": "iconic_dude.tgs",
+      "size": 64006
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/king_ruby.tgs",
+      "name": "king_ruby.tgs",
+      "size": 62685
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/king_snoop.tgs",
+      "name": "king_snoop.tgs",
+      "size": 65407
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/label_lord.tgs",
+      "name": "label_lord.tgs",
+      "size": 59845
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/long_beach.tgs",
+      "name": "long_beach.tgs",
+      "size": 51317
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/old_school.tgs",
+      "name": "old_school.tgs",
+      "size": 64918
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/olympics.tgs",
+      "name": "olympics.tgs",
+      "size": 54013
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/peach_mode.tgs",
+      "name": "peach_mode.tgs",
+      "size": 58496
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/plastic_beach.tgs",
+      "name": "plastic_beach.tgs",
+      "size": 52963
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/purple_hoodie.tgs",
+      "name": "purple_hoodie.tgs",
+      "size": 57490
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/red_fur_coat.tgs",
+      "name": "red_fur_coat.tgs",
+      "size": 61945
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/retro_vibe.tgs",
+      "name": "retro_vibe.tgs",
+      "size": 56272
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/sapphire.tgs",
+      "name": "sapphire.tgs",
+      "size": 63683
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/shower_cap.tgs",
+      "name": "shower_cap.tgs",
+      "size": 58819
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/silver.tgs",
+      "name": "silver.tgs",
+      "size": 64613
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/streetwise.tgs",
+      "name": "streetwise.tgs",
+      "size": 60825
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/super_bowl.tgs",
+      "name": "super_bowl.tgs",
+      "size": 65069
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/team_usa.tgs",
+      "name": "team_usa.tgs",
+      "size": 63894
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/woofee.tgs",
+      "name": "woofee.tgs",
+      "size": 62191
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/y2k_skin.tgs",
+      "name": "y2k_skin.tgs",
+      "size": 64957
+    },
+    {
+      "path": "latest_gifts/snoop_dogg/models/yap_yap.tgs",
+      "name": "yap_yap.tgs",
+      "size": 55924
+    },
+    {
+      "path": "latest_gifts/spy_agaric/base.tgs",
+      "name": "base.tgs",
+      "size": 25004
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/acid_trip.tgs",
+      "name": "acid_trip.tgs",
+      "size": 34822
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/acidic.tgs",
+      "name": "acidic.tgs",
+      "size": 25307
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/amour_touch.tgs",
+      "name": "amour_touch.tgs",
+      "size": 34320
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/bag_pipe.tgs",
+      "name": "bag_pipe.tgs",
+      "size": 20526
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/bleached.tgs",
+      "name": "bleached.tgs",
+      "size": 18159
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/bliss.tgs",
+      "name": "bliss.tgs",
+      "size": 25030
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/blooming_cap.tgs",
+      "name": "blooming_cap.tgs",
+      "size": 21431
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/camo.tgs",
+      "name": "camo.tgs",
+      "size": 27027
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/cheeto.tgs",
+      "name": "cheeto.tgs",
+      "size": 25392
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/cherry_drop.tgs",
+      "name": "cherry_drop.tgs",
+      "size": 25350
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/cloudy.tgs",
+      "name": "cloudy.tgs",
+      "size": 25313
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/cloudy_night.tgs",
+      "name": "cloudy_night.tgs",
+      "size": 27526
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/copper_sea.tgs",
+      "name": "copper_sea.tgs",
+      "size": 24388
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/dalmatin.tgs",
+      "name": "dalmatin.tgs",
+      "size": 25396
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/dark_carnaval.tgs",
+      "name": "dark_carnaval.tgs",
+      "size": 24484
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/die_agaric.tgs",
+      "name": "die_agaric.tgs",
+      "size": 23175
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/duskbloom.tgs",
+      "name": "duskbloom.tgs",
+      "size": 24341
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/d’oh!_shroom.tgs",
+      "name": "d’oh!_shroom.tgs",
+      "size": 22000
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/emerald_trip.tgs",
+      "name": "emerald_trip.tgs",
+      "size": 24739
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/evil_eye.tgs",
+      "name": "evil_eye.tgs",
+      "size": 30840
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/fungal_dew.tgs",
+      "name": "fungal_dew.tgs",
+      "size": 25487
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/ghost_jelly.tgs",
+      "name": "ghost_jelly.tgs",
+      "size": 13385
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/golden_dust.tgs",
+      "name": "golden_dust.tgs",
+      "size": 24474
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/herbalist.tgs",
+      "name": "herbalist.tgs",
+      "size": 25353
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/hot_stuff.tgs",
+      "name": "hot_stuff.tgs",
+      "size": 25954
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/hypnotoad.tgs",
+      "name": "hypnotoad.tgs",
+      "size": 24131
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/ice_cold.tgs",
+      "name": "ice_cold.tgs",
+      "size": 43603
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/kilt_cap.tgs",
+      "name": "kilt_cap.tgs",
+      "size": 20526
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/lab_rat.tgs",
+      "name": "lab_rat.tgs",
+      "size": 25106
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/lava_lamp.tgs",
+      "name": "lava_lamp.tgs",
+      "size": 24325
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/lemon_haze.tgs",
+      "name": "lemon_haze.tgs",
+      "size": 25344
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/lime_pop.tgs",
+      "name": "lime_pop.tgs",
+      "size": 24650
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/limelight.tgs",
+      "name": "limelight.tgs",
+      "size": 24349
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/liquid_metal.tgs",
+      "name": "liquid_metal.tgs",
+      "size": 24463
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/marshmallow.tgs",
+      "name": "marshmallow.tgs",
+      "size": 24695
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/mercury_drops.tgs",
+      "name": "mercury_drops.tgs",
+      "size": 24838
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/merry_cap.tgs",
+      "name": "merry_cap.tgs",
+      "size": 25354
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/mickey_cap.tgs",
+      "name": "mickey_cap.tgs",
+      "size": 39912
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/milka.tgs",
+      "name": "milka.tgs",
+      "size": 24644
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/miner’s_bloom.tgs",
+      "name": "miner’s_bloom.tgs",
+      "size": 37865
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/mirage.tgs",
+      "name": "mirage.tgs",
+      "size": 26127
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/monoshroom.tgs",
+      "name": "monoshroom.tgs",
+      "size": 22705
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/mysctic.tgs",
+      "name": "mysctic.tgs",
+      "size": 25325
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/night_light.tgs",
+      "name": "night_light.tgs",
+      "size": 25361
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/nighteye.tgs",
+      "name": "nighteye.tgs",
+      "size": 25143
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/nitrous.tgs",
+      "name": "nitrous.tgs",
+      "size": 29494
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/nosferatu.tgs",
+      "name": "nosferatu.tgs",
+      "size": 28366
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/ocean_star.tgs",
+      "name": "ocean_star.tgs",
+      "size": 26168
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/pepe_mania.tgs",
+      "name": "pepe_mania.tgs",
+      "size": 26029
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/periwinkle.tgs",
+      "name": "periwinkle.tgs",
+      "size": 25356
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/pinecap.tgs",
+      "name": "pinecap.tgs",
+      "size": 25304
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/pink_neon.tgs",
+      "name": "pink_neon.tgs",
+      "size": 25363
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/pixie_cap.tgs",
+      "name": "pixie_cap.tgs",
+      "size": 25323
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/polka_dot.tgs",
+      "name": "polka_dot.tgs",
+      "size": 24642
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/prime_day.tgs",
+      "name": "prime_day.tgs",
+      "size": 29984
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/prime_night.tgs",
+      "name": "prime_night.tgs",
+      "size": 29926
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/radiance.tgs",
+      "name": "radiance.tgs",
+      "size": 29004
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/rainbow_glow.tgs",
+      "name": "rainbow_glow.tgs",
+      "size": 29422
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/red_x.tgs",
+      "name": "red_x.tgs",
+      "size": 25851
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/robocap.tgs",
+      "name": "robocap.tgs",
+      "size": 18060
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/royal_gold.tgs",
+      "name": "royal_gold.tgs",
+      "size": 29435
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/ruby_glow.tgs",
+      "name": "ruby_glow.tgs",
+      "size": 27016
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/safari.tgs",
+      "name": "safari.tgs",
+      "size": 23480
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/safari_glam.tgs",
+      "name": "safari_glam.tgs",
+      "size": 26261
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/savannah.tgs",
+      "name": "savannah.tgs",
+      "size": 26246
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/scaly_cap.tgs",
+      "name": "scaly_cap.tgs",
+      "size": 25997
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/shrek_shroom.tgs",
+      "name": "shrek_shroom.tgs",
+      "size": 29031
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/skin_cap.tgs",
+      "name": "skin_cap.tgs",
+      "size": 24980
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/sour_gummy.tgs",
+      "name": "sour_gummy.tgs",
+      "size": 24175
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/square_cap.tgs",
+      "name": "square_cap.tgs",
+      "size": 26234
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/sunburst.tgs",
+      "name": "sunburst.tgs",
+      "size": 25362
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/sunset_glow.tgs",
+      "name": "sunset_glow.tgs",
+      "size": 27419
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/sunspot.tgs",
+      "name": "sunspot.tgs",
+      "size": 24808
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/teleshroom.tgs",
+      "name": "teleshroom.tgs",
+      "size": 22981
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/tiger’s_eye.tgs",
+      "name": "tiger’s_eye.tgs",
+      "size": 25823
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/truffle_trip.tgs",
+      "name": "truffle_trip.tgs",
+      "size": 25575
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/twister.tgs",
+      "name": "twister.tgs",
+      "size": 24713
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/wet_fungus.tgs",
+      "name": "wet_fungus.tgs",
+      "size": 29274
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/wizard_cap.tgs",
+      "name": "wizard_cap.tgs",
+      "size": 27399
+    },
+    {
+      "path": "latest_gifts/spy_agaric/models/zebra_cap.tgs",
+      "name": "zebra_cap.tgs",
+      "size": 25335
+    },
+    {
+      "path": "latest_gifts/tama_gadget/base.tgs",
+      "name": "base.tgs",
+      "size": 13892
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/alien_attack.tgs",
+      "name": "alien_attack.tgs",
+      "size": 10787
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/amber.tgs",
+      "name": "amber.tgs",
+      "size": 14190
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/argentum.tgs",
+      "name": "argentum.tgs",
+      "size": 12762
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/birthday.tgs",
+      "name": "birthday.tgs",
+      "size": 18225
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/bmo.tgs",
+      "name": "bmo.tgs",
+      "size": 11464
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/bondi_blue.tgs",
+      "name": "bondi_blue.tgs",
+      "size": 19015
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/bronze.tgs",
+      "name": "bronze.tgs",
+      "size": 12851
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/bunny_grid.tgs",
+      "name": "bunny_grid.tgs",
+      "size": 11988
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/candy_cane.tgs",
+      "name": "candy_cane.tgs",
+      "size": 14143
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/cherry_milk.tgs",
+      "name": "cherry_milk.tgs",
+      "size": 14451
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/citrus_ice.tgs",
+      "name": "citrus_ice.tgs",
+      "size": 12955
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/classic_blue.tgs",
+      "name": "classic_blue.tgs",
+      "size": 15466
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/clover.tgs",
+      "name": "clover.tgs",
+      "size": 14448
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/crystal_view.tgs",
+      "name": "crystal_view.tgs",
+      "size": 17509
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/dalmatian.tgs",
+      "name": "dalmatian.tgs",
+      "size": 15472
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/diamond_ton.tgs",
+      "name": "diamond_ton.tgs",
+      "size": 32248
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/dino_egg.tgs",
+      "name": "dino_egg.tgs",
+      "size": 14057
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/dipsy.tgs",
+      "name": "dipsy.tgs",
+      "size": 8697
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/doom.tgs",
+      "name": "doom.tgs",
+      "size": 35499
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/egg_catch.tgs",
+      "name": "egg_catch.tgs",
+      "size": 14136
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/error-po.tgs",
+      "name": "error-po.tgs",
+      "size": 8994
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/funky_stitch.tgs",
+      "name": "funky_stitch.tgs",
+      "size": 14119
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/furby.tgs",
+      "name": "furby.tgs",
+      "size": 23357
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/game_boy.tgs",
+      "name": "game_boy.tgs",
+      "size": 16296
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/gold_rush.tgs",
+      "name": "gold_rush.tgs",
+      "size": 12960
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/golden_sun.tgs",
+      "name": "golden_sun.tgs",
+      "size": 18948
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/grape.tgs",
+      "name": "grape.tgs",
+      "size": 14497
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/grayscale.tgs",
+      "name": "grayscale.tgs",
+      "size": 8572
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/green_candy.tgs",
+      "name": "green_candy.tgs",
+      "size": 15848
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/health_wish.tgs",
+      "name": "health_wish.tgs",
+      "size": 12135
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/heartbeat.tgs",
+      "name": "heartbeat.tgs",
+      "size": 22775
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/holo_shell.tgs",
+      "name": "holo_shell.tgs",
+      "size": 14274
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/icy_zebra.tgs",
+      "name": "icy_zebra.tgs",
+      "size": 15323
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/inferno.tgs",
+      "name": "inferno.tgs",
+      "size": 12661
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/laa-laa-lag.tgs",
+      "name": "laa-laa-lag.tgs",
+      "size": 8806
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/lavender.tgs",
+      "name": "lavender.tgs",
+      "size": 14633
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/lazy_egg.tgs",
+      "name": "lazy_egg.tgs",
+      "size": 11165
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/lime_chip.tgs",
+      "name": "lime_chip.tgs",
+      "size": 19026
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/lime_shock.tgs",
+      "name": "lime_shock.tgs",
+      "size": 14501
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/love_wish.tgs",
+      "name": "love_wish.tgs",
+      "size": 11737
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/lucky_wish.tgs",
+      "name": "lucky_wish.tgs",
+      "size": 11837
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/lush_stripe.tgs",
+      "name": "lush_stripe.tgs",
+      "size": 15421
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/malachite.tgs",
+      "name": "malachite.tgs",
+      "size": 14084
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/mecha_fight.tgs",
+      "name": "mecha_fight.tgs",
+      "size": 14141
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/melon_pop.tgs",
+      "name": "melon_pop.tgs",
+      "size": 12857
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/money_wish.tgs",
+      "name": "money_wish.tgs",
+      "size": 11931
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/mono_patch.tgs",
+      "name": "mono_patch.tgs",
+      "size": 9280
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/neon_mirage.tgs",
+      "name": "neon_mirage.tgs",
+      "size": 15863
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/nokia_3310.tgs",
+      "name": "nokia_3310.tgs",
+      "size": 20326
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/nyan_cat.tgs",
+      "name": "nyan_cat.tgs",
+      "size": 26915
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/ocean.tgs",
+      "name": "ocean.tgs",
+      "size": 14443
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/orchid.tgs",
+      "name": "orchid.tgs",
+      "size": 14447
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/pastel_thread.tgs",
+      "name": "pastel_thread.tgs",
+      "size": 14167
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/peach.tgs",
+      "name": "peach.tgs",
+      "size": 14659
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/pearl_white.tgs",
+      "name": "pearl_white.tgs",
+      "size": 13006
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/pepe_feels.tgs",
+      "name": "pepe_feels.tgs",
+      "size": 25570
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/pixel_bunny.tgs",
+      "name": "pixel_bunny.tgs",
+      "size": 9899
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/pixel_pink.tgs",
+      "name": "pixel_pink.tgs",
+      "size": 15368
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/poo_byte.tgs",
+      "name": "poo_byte.tgs",
+      "size": 20626
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/portal.tgs",
+      "name": "portal.tgs",
+      "size": 23389
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/puck_man.tgs",
+      "name": "puck_man.tgs",
+      "size": 9381
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/purple.tgs",
+      "name": "purple.tgs",
+      "size": 12851
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/r2d2.tgs",
+      "name": "r2d2.tgs",
+      "size": 12575
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/ruby_glaze.tgs",
+      "name": "ruby_glaze.tgs",
+      "size": 15856
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/sakura.tgs",
+      "name": "sakura.tgs",
+      "size": 14433
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/sapphire.tgs",
+      "name": "sapphire.tgs",
+      "size": 16128
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/seraph.tgs",
+      "name": "seraph.tgs",
+      "size": 30430
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/shadow.tgs",
+      "name": "shadow.tgs",
+      "size": 12760
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/shiny_pearl.tgs",
+      "name": "shiny_pearl.tgs",
+      "size": 19849
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/spectrum.tgs",
+      "name": "spectrum.tgs",
+      "size": 13674
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/stone_kitty.tgs",
+      "name": "stone_kitty.tgs",
+      "size": 8977
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/strawberry.tgs",
+      "name": "strawberry.tgs",
+      "size": 19037
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/sunrise.tgs",
+      "name": "sunrise.tgs",
+      "size": 12691
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/tangerine.tgs",
+      "name": "tangerine.tgs",
+      "size": 14145
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/the_demon.tgs",
+      "name": "the_demon.tgs",
+      "size": 10598
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/tinky_winky.tgs",
+      "name": "tinky_winky.tgs",
+      "size": 8741
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/toxic_glitch.tgs",
+      "name": "toxic_glitch.tgs",
+      "size": 9619
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/tropic_wave.tgs",
+      "name": "tropic_wave.tgs",
+      "size": 15492
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/twilight.tgs",
+      "name": "twilight.tgs",
+      "size": 12956
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/underdog.tgs",
+      "name": "underdog.tgs",
+      "size": 29890
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/verdant.tgs",
+      "name": "verdant.tgs",
+      "size": 12722
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/vivid_sky.tgs",
+      "name": "vivid_sky.tgs",
+      "size": 14476
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/water_rings.tgs",
+      "name": "water_rings.tgs",
+      "size": 58473
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/wild_hunt.tgs",
+      "name": "wild_hunt.tgs",
+      "size": 17099
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/winter.tgs",
+      "name": "winter.tgs",
+      "size": 14394
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/wish_granted.tgs",
+      "name": "wish_granted.tgs",
+      "size": 15002
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/wooden_dog.tgs",
+      "name": "wooden_dog.tgs",
+      "size": 7946
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/yang.tgs",
+      "name": "yang.tgs",
+      "size": 14225
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/yellow.tgs",
+      "name": "yellow.tgs",
+      "size": 15423
+    },
+    {
+      "path": "latest_gifts/tama_gadget/models/yin.tgs",
+      "name": "yin.tgs",
+      "size": 14468
+    },
+    {
+      "path": "latest_gifts/trojan_horse/base.tgs",
+      "name": "base.tgs",
+      "size": 37945
+    },
+    {
+      "path": "latest_gifts/victory_medal/base.tgs",
+      "name": "base.tgs",
+      "size": 45220
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/aegis.tgs",
+      "name": "aegis.tgs",
+      "size": 58010
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/brewmaster.tgs",
+      "name": "brewmaster.tgs",
+      "size": 48509
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/bronze.tgs",
+      "name": "bronze.tgs",
+      "size": 59367
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/candy_king.tgs",
+      "name": "candy_king.tgs",
+      "size": 63487
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/clown.tgs",
+      "name": "clown.tgs",
+      "size": 45541
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/crown_jewel.tgs",
+      "name": "crown_jewel.tgs",
+      "size": 61679
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/crown_of_grace.tgs",
+      "name": "crown_of_grace.tgs",
+      "size": 34704
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/crypto_whale.tgs",
+      "name": "crypto_whale.tgs",
+      "size": 51912
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/crystal_trophy.tgs",
+      "name": "crystal_trophy.tgs",
+      "size": 65349
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/dealmaker.tgs",
+      "name": "dealmaker.tgs",
+      "size": 63360
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/dunk_master.tgs",
+      "name": "dunk_master.tgs",
+      "size": 54267
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/eternal_glory.tgs",
+      "name": "eternal_glory.tgs",
+      "size": 26162
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/finish_line.tgs",
+      "name": "finish_line.tgs",
+      "size": 55618
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/first_finisher.tgs",
+      "name": "first_finisher.tgs",
+      "size": 32691
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/gem_holder.tgs",
+      "name": "gem_holder.tgs",
+      "size": 37198
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/genius.tgs",
+      "name": "genius.tgs",
+      "size": 34362
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/glory_goal.tgs",
+      "name": "glory_goal.tgs",
+      "size": 35642
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/gold.tgs",
+      "name": "gold.tgs",
+      "size": 55413
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/golden_puck.tgs",
+      "name": "golden_puck.tgs",
+      "size": 64903
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/good_boy.tgs",
+      "name": "good_boy.tgs",
+      "size": 64298
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/grandmaster.tgs",
+      "name": "grandmaster.tgs",
+      "size": 42980
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/great_athlete.tgs",
+      "name": "great_athlete.tgs",
+      "size": 56961
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/heart_of_steel.tgs",
+      "name": "heart_of_steel.tgs",
+      "size": 34872
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/heartbreaker.tgs",
+      "name": "heartbreaker.tgs",
+      "size": 23205
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/heroic_honor.tgs",
+      "name": "heroic_honor.tgs",
+      "size": 63572
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/high_roller.tgs",
+      "name": "high_roller.tgs",
+      "size": 28885
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/illuminatus.tgs",
+      "name": "illuminatus.tgs",
+      "size": 64333
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/inventor.tgs",
+      "name": "inventor.tgs",
+      "size": 29911
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/king_troll.tgs",
+      "name": "king_troll.tgs",
+      "size": 40572
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/lifesaver.tgs",
+      "name": "lifesaver.tgs",
+      "size": 24739
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/master_gamer.tgs",
+      "name": "master_gamer.tgs",
+      "size": 26586
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/master_of_luck.tgs",
+      "name": "master_of_luck.tgs",
+      "size": 37604
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/nice_try.tgs",
+      "name": "nice_try.tgs",
+      "size": 16858
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/noble_prize.tgs",
+      "name": "noble_prize.tgs",
+      "size": 32351
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/pathfinder.tgs",
+      "name": "pathfinder.tgs",
+      "size": 65384
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/princess.tgs",
+      "name": "princess.tgs",
+      "size": 30979
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/queen_bee.tgs",
+      "name": "queen_bee.tgs",
+      "size": 31942
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/racing_champ.tgs",
+      "name": "racing_champ.tgs",
+      "size": 63678
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/radiant_order.tgs",
+      "name": "radiant_order.tgs",
+      "size": 48776
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/rebel_award.tgs",
+      "name": "rebel_award.tgs",
+      "size": 62058
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/sharpshooter.tgs",
+      "name": "sharpshooter.tgs",
+      "size": 46995
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/silver.tgs",
+      "name": "silver.tgs",
+      "size": 53457
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/starbound.tgs",
+      "name": "starbound.tgs",
+      "size": 25674
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/sweet_reward.tgs",
+      "name": "sweet_reward.tgs",
+      "size": 45765
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/telecrafter.tgs",
+      "name": "telecrafter.tgs",
+      "size": 26801
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/the_founder.tgs",
+      "name": "the_founder.tgs",
+      "size": 50271
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/ton_titan.tgs",
+      "name": "ton_titan.tgs",
+      "size": 15700
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/top_swimmer.tgs",
+      "name": "top_swimmer.tgs",
+      "size": 61667
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/veteran.tgs",
+      "name": "veteran.tgs",
+      "size": 38122
+    },
+    {
+      "path": "latest_gifts/victory_medal/models/viking.tgs",
+      "name": "viking.tgs",
+      "size": 36950
+    }
+  ]
+}
