@@ -11681,7 +11681,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (MessagesController.getInstance(currentAccount).getUser(buttonTypeUserProfile.user_id) != null) {
                 Bundle args = new Bundle();
                 args.putLong("user_id", buttonTypeUserProfile.user_id);
-                ProfileActivity fragment = new ProfileActivity(args);
+                ProfileActivity2 fragment = new ProfileActivity2(args);
                 parentFragment.presentFragment(fragment);
             }
         } else if (buttonTypeRequestPeer != null) {

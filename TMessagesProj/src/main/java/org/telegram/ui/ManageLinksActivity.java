@@ -604,7 +604,7 @@ public class ManageLinksActivity extends BaseFragment implements NotificationCen
                     Bundle bundle = new Bundle();
                     bundle.putLong("user_id", user.id);
                     MessagesController.getInstance(UserConfig.selectedAccount).putUser(user, false);
-                    ProfileActivity profileActivity = new ProfileActivity(bundle);
+                    ProfileActivity2 profileActivity = new ProfileActivity2(bundle);
                     presentFragment(profileActivity);
                 }
             } else if (position == createNewLinkRow) {

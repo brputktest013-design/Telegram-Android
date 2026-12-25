@@ -609,7 +609,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                 break;
                             case "settings": {
                                 args.putLong("user_id", UserConfig.getInstance(currentAccount).clientUserId);
-                                ProfileActivity settings = new ProfileActivity(args);
+                                ProfileActivity2 settings = new ProfileActivity2(args);
                                 actionBarLayout.addFragmentToStack(settings);
                                 settings.restoreSelfArgs(savedInstanceState);
                                 break;
@@ -636,7 +636,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                 break;
                             case "chat_profile":
                                 if (args != null) {
-                                    ProfileActivity profile = new ProfileActivity(args);
+                                    ProfileActivity2 profile = new ProfileActivity2(args);
                                     if (actionBarLayout.addFragmentToStack(profile)) {
                                         profile.restoreSelfArgs(savedInstanceState);
                                     }
@@ -4323,7 +4323,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                             }
                             args.putInt("open_story_album_id", storyAlbumId);
 
-                            ProfileActivity fragment = new ProfileActivity(args);
+                            ProfileActivity2 fragment = new ProfileActivity2(args);
                             presentFragment(fragment);
                         });
                     } else if (peerId != null && actionBarLayout != null && (game == null && voicechat == null || game != null && peerId > 0 || voicechat != null && peerId > 0 || videochat && peerId < 0 || livestream != null && peerId < 0)) {
@@ -4745,7 +4745,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                                 profile_args.putBoolean("my_profile", true);
                                             }
                                         }
-                                        getActionBarLayout().presentFragment(new ProfileActivity(profile_args));
+                                        getActionBarLayout().presentFragment(new ProfileActivity2(profile_args));
                                     } else if (chat != null && chat.forum) {
                                         Long topicId = threadId;
                                         if (topicId == null && messageId != null) {

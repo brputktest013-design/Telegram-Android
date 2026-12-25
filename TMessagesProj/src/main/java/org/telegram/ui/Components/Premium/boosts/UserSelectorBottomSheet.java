@@ -1056,12 +1056,12 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
                         bottomSheetParams.allowNestedScroll = false;
                         Bundle args = new Bundle();
                         args.putLong("user_id", user.id);
-                        lastFragment.showAsSheet(new ProfileActivity(args), bottomSheetParams);
+                        lastFragment.showAsSheet(new ProfileActivity2(args), bottomSheetParams);
                         return;
                     }
                     Bundle args = new Bundle();
                     args.putLong("user_id", user.id);
-                    fragment.presentFragment(new ProfileActivity(args));
+                    fragment.presentFragment(new ProfileActivity2(args));
                 })
                 .show();
         };

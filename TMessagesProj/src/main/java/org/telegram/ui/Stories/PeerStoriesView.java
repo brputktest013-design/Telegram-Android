@@ -5260,7 +5260,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                                 args.putInt("message_id", panel.messageId);
                                 storyViewer.presentFragment(new ChatActivity(args));
                             } else {
-                                storyViewer.presentFragment(new ProfileActivity(args));
+                                storyViewer.presentFragment(new ProfileActivity2(args));
                             }
                         } else {
                             BulletinFactory.of(storyContainer, resourcesProvider)
@@ -5304,7 +5304,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                         } else {
                             args.putLong("chat_id", -peerId);
                         }
-                        storyViewer.presentFragment(new ProfileActivity(args));
+                        storyViewer.presentFragment(new ProfileActivity2(args));
                     });
 
                     SpannableString dot = new SpannableString(".");

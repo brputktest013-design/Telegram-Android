@@ -592,7 +592,7 @@ public class LinkManager {
             if ("gifts".equalsIgnoreCase(second)) {
                 args.putBoolean("open_gifts", true);
             }
-            final ProfileActivity f = new ProfileActivity(args);
+            final ProfileActivity2 f = new ProfileActivity2(args);
             if ("gifts".equalsIgnoreCase(second)) {
                 f.whenFullyVisible(() -> {
                     AndroidUtilities.runOnUIThread(() -> {

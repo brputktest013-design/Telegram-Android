@@ -402,7 +402,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
                             final Bundle args = new Bundle();
                             args.putLong("user_id", dialogId);
                             args.putBoolean("open_gifts", true);
-                            lastFragment.presentFragment(new ProfileActivity(args));
+                            lastFragment.presentFragment(new ProfileActivity2(args));
                         }), true));
                     } else {
                         subtitle.append(AndroidUtilities.replaceArrows(AndroidUtilities.makeClickable(getString(R.string.Gift2StarsInfoLink), () -> {

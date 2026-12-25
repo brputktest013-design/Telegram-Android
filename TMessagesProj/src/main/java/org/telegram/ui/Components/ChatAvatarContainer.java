@@ -623,7 +623,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                 }
                 args.putBoolean("reportSpam", parentFragment.hasReportSpam());
                 args.putInt("actionBarColor", getThemedColor(Theme.key_actionBarDefault));
-                final ProfileActivity fragment = new ProfileActivity(args, sharedMediaPreloader);
+                final ProfileActivity2 fragment = new ProfileActivity2(args, sharedMediaPreloader);
                 if (!monoforum) {
                     fragment.setUserInfo(parentFragment.getCurrentUserInfo(), parentFragment.profileChannelMessageFetcher, parentFragment.birthdayAssetsFetcher);
                 }
@@ -640,7 +640,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             } else if (parentFragment.isTopic) {
                 args.putLong("topic_id", parentFragment.getThreadMessage().getId());
             }
-            final ProfileActivity fragment = new ProfileActivity(args, sharedMediaPreloader);
+            final ProfileActivity2 fragment = new ProfileActivity2(args, sharedMediaPreloader);
             if (!monoforum) {
                 fragment.setChatInfo(parentFragment.getCurrentChatInfo());
             }

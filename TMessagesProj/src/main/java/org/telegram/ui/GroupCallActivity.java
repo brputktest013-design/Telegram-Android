@@ -3745,7 +3745,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                 if (cell.hasAvatarSet()) {
                     args.putBoolean("expandPhoto", true);
                 }
-                parentActivity.presentFragment(new ProfileActivity(args));
+                parentActivity.presentFragment(new ProfileActivity2(args));
                 dismiss();
             } else if (position == listAdapter.addMemberRow) {
                 if (ChatObject.isChannel(currentChat) && currentChat != null && !currentChat.megagroup && ChatObject.isPublic(currentChat)) {
@@ -5315,7 +5315,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                     args.putBoolean("my_profile", true);
                 }
 
-                fragment.presentFragment(new ProfileActivity(args), false,
+                fragment.presentFragment(new ProfileActivity2(args), false,
                     scrollPosition <= 0 || scrollPosition == Integer.MAX_VALUE);
                 dismiss();
             }

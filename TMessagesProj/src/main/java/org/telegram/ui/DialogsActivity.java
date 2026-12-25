@@ -13328,7 +13328,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     Bundle args = new Bundle();
                     args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                     args.putBoolean("my_profile", true);
-                    presentFragment(new ProfileActivity(args, null));
+                    presentFragment(new ProfileActivity2(args, null));
                 }
 
                 @Override

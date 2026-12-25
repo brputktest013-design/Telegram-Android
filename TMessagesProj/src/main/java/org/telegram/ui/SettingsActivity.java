@@ -860,9 +860,38 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             case 15:
                 presentSettingFragment(new PremiumPreviewFragment(PremiumPreviewFragment.FEATURES_BUSINESS, "settings"));
                 break;
-            case 16:
-                UserSelectorBottomSheet.open(0, BirthdayController.getInstance(UserConfig.selectedAccount).getState());
+            case 16: {
+                // Hudgram: local gifts MVP (server gifts unavailable)
+                final String[] names = new String[] {"chill_flame.tgs", "loot_bag.tgs", "low_rider.tgs"};
+                AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
+                b.setTitle("Подарки Худграма");
+                b.setItems(new CharSequence[] {"Chill Flame", "Loot Bag", "Low Rider"}, (dialog, which) -> {
+                    try {
+                        String name = names[which];
+                        java.io.File dir = new java.io.File(ApplicationLoader.applicationContext.getCacheDir(), "hudgram_gifts");
+                        if (!dir.exists()) dir.mkdirs();
+                        java.io.File out = new java.io.File(dir, name);
+                        if (!out.exists()) {
+                            java.io.InputStream in = ApplicationLoader.applicationContext.getAssets().open("gifts/" + name);
+                            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+                            byte[] buf = new byte[8192]; int r;
+                            while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
+                            fos.close(); in.close();
+                        }
+                        android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", out);
+                        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                        intent.setType("application/x-tgsticker");
+                        intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+                        intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        getParentActivity().startActivity(android.content.Intent.createChooser(intent, "Подарок Худграма"));
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    }
+                });
+                b.setNegativeButton(getString(R.string.Cancel), null);
+                showDialog(b.create());
                 break;
+            }
             case 99: {
                 final String[] names = new String[] {"chill_flame.tgs", "loot_bag.tgs", "low_rider.tgs"};
                 AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), getResourceProvider());

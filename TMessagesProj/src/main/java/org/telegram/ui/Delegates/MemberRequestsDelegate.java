@@ -254,7 +254,7 @@ public class MemberRequestsDelegate implements MemberRequestCell.OnClickListener
                     isNeedRestoreList = true;
                     fragment.dismissCurrentDialog();
                     Bundle args = new Bundle();
-                    ProfileActivity profileActivity = new ProfileActivity(args);
+                    ProfileActivity2 profileActivity = new ProfileActivity2(args);
                     args.putLong("user_id", user.id);
                     args.putBoolean("removeFragmentOnChatOpen", false);
                     fragment.presentFragment(profileActivity);

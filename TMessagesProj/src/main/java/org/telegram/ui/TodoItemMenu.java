@@ -633,7 +633,7 @@ public class TodoItemMenu extends Dialog {
                         } else if (object instanceof TLRPC.Chat) {
                             args.putLong("chat_id", ((TLRPC.Chat) object).id);
                         }
-                        ProfileActivity fragment = new ProfileActivity(args);
+                        ProfileActivity2 fragment = new ProfileActivity2(args);
                         chatActivity.presentFragment(fragment);
                         dismiss(false);
                         return;

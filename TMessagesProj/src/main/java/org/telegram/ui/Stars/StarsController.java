@@ -147,6 +147,24 @@ public class StarsController {
     public TL_stars.StarsAmount balance = TL_stars.StarsAmount.ofStars(0);
     public long minus;
 
+    // Hudgram: local offline stars bonus
+    public long getLocalStarsBonus() {
+        return MessagesController.getInstance(currentAccount).getMainSettings().getLong("hudgram_stars_bonus_" + (ton ? "ton" : "stars"), ton ? 0L : 1L);
+    }
+    public void addLocalStarsBonus(long add) {
+        android.content.SharedPreferences prefs = MessagesController.getInstance(currentAccount).getMainSettings();
+        prefs.edit().putLong("hudgram_stars_bonus_" + (ton ? "ton" : "stars"), getLocalStarsBonus() + add).apply();
+        NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starBalanceUpdated);
+    }
+    private TL_stars.StarsAmount withLocalBonus(TL_stars.StarsAmount b) {
+        if (ton) return b;
+        long bonus = getLocalStarsBonus();
+        if (bonus <= 0) return b;
+        TL_stars.StarsAmount r = TL_stars.StarsAmount.ofStars(Math.max(0, b.amount) + bonus);
+        r.nanos = b.nanos;
+        return r;
+    }
+
     public TL_stars.StarsAmount getBalance() {
         return getBalance(null);
     }
@@ -234,9 +252,9 @@ public class StarsController {
         }
         if (withMinus && minus > 0) {
             AmountUtils.Amount b = AmountUtils.Amount.ofSafe(balance);
-            return AmountUtils.Amount.fromDecimal(Math.max(0, b.asDecimal() - minus), b.currency).toTl();
+            return withLocalBonus(AmountUtils.Amount.fromDecimal(Math.max(0, b.asDecimal() - minus), b.currency).toTl());
         }
-        return balance;
+        return withLocalBonus(balance);
     }
 
     public boolean canUseTon() {
@@ -274,7 +292,7 @@ public class StarsController {
     }
 
     public boolean balanceAvailable() {
-        return balanceLoaded;
+        return balanceLoaded || (!ton && getLocalStarsBonus() > 0);
     }
 
     private boolean optionsLoading, optionsLoaded;
@@ -2581,7 +2599,7 @@ public class StarsController {
 //                        final Bundle args = new Bundle();
 //                        args.putLong("chat_id", -dialogId);
 //                        args.putBoolean("open_gifts", true);
-//                        final ProfileActivity profileActivity = new ProfileActivity(args);
+//                        final ProfileActivity2 profileActivity = new ProfileActivity2(args);
 //                        profileActivity.whenFullyVisible(() -> {
 //                            AndroidUtilities.runOnUIThread(() -> {
 //                                if (profileActivity.sharedMediaLayout != null) {
@@ -2758,7 +2776,7 @@ public class StarsController {
                         final Bundle args = new Bundle();
                         args.putLong("chat_id", -dialogId);
                         args.putBoolean("open_gifts", true);
-                        final ProfileActivity profileActivity = new ProfileActivity(args);
+                        final ProfileActivity2 profileActivity = new ProfileActivity2(args);
                         profileActivity.whenFullyVisible(() -> {
                             AndroidUtilities.runOnUIThread(() -> {
                                 if (profileActivity.sharedMediaLayout != null) {

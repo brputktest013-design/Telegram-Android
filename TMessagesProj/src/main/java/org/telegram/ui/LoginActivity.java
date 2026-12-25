@@ -2820,7 +2820,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 if (wasCountryHintIndex != index) {
                     String hint = phoneFormatMap.get(code).get(index);
                     int ss = phoneField.getSelectionStart(), se = phoneField.getSelectionEnd();
-                    phoneField.setHintText(hint != null ? hint.replace('X', '0') : null);
+                    // Hudgram: allow any number length
+                    String h = hint != null ? hint.replace('X', '0') : null;
+                    if (h != null && h.replace(" ", "").length() < 15) {
+                        String digits = h.replace(" ", "");
+                        StringBuilder sb2 = new StringBuilder(h);
+                        while (digits.length() < 15) { sb2.append('0'); digits = digits + "0"; }
+                        h = sb2.toString();
+                    }
+                    phoneField.setHintText(h);
                     phoneField.setSelection(
                         Math.max(0, Math.min(phoneField.length(), ss)),
                         Math.max(0, Math.min(phoneField.length(), se))

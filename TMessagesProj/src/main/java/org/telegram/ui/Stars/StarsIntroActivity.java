@@ -75,6 +75,8 @@ import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LocaleController;
@@ -186,6 +188,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
     private LinearLayout twoButtonsLayout;
     private ButtonWithCounterView topupButton;
     private ButtonWithCounterView giftButton;
+    private ButtonWithCounterView add1kButton;
 
     public StarsIntroActivity() {
         setWhiteBackground(true);
@@ -404,10 +407,48 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         sb2.append(LocaleController.getString(R.string.TelegramStarsGift));
         giftButton.setText(sb2, false);
         giftButton.setOnClickListener(v -> {
-            StarsController.getInstance(currentAccount).getGiftOptions();
-            UserSelectorBottomSheet.open(UserSelectorBottomSheet.TYPE_STARS, 0, BirthdayController.getInstance(currentAccount).getState());
+            // Hudgram local gifts MVP (server gifts unavailable)
+            final String[] names = new String[] {"chill_flame.tgs", "loot_bag.tgs", "low_rider.tgs"};
+            AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
+            b.setTitle("Подарки Худграма");
+            b.setItems(new CharSequence[] {"Chill Flame", "Loot Bag", "Low Rider"}, (dialog, which) -> {
+                try {
+                    String name = names[which];
+                    java.io.File dir = new java.io.File(ApplicationLoader.applicationContext.getCacheDir(), "hudgram_gifts");
+                    if (!dir.exists()) dir.mkdirs();
+                    java.io.File out = new java.io.File(dir, name);
+                    if (!out.exists()) {
+                        java.io.InputStream in = ApplicationLoader.applicationContext.getAssets().open("gifts/" + name);
+                        java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+                        byte[] buf = new byte[8192]; int r;
+                        while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
+                        fos.close(); in.close();
+                    }
+                    android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", out);
+                    android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                    intent.setType("application/x-tgsticker");
+                    intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+                    intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    getParentActivity().startActivity(android.content.Intent.createChooser(intent, "Подарок Худграма"));
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+            });
+            b.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+            showDialog(b.create());
         });
         balanceLayout.addView(giftButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 20, 8, 20, 0));
+
+        add1kButton = new ButtonWithCounterView(getContext(), false, resourceProvider);
+        add1kButton.setRound();
+        add1kButton.setText("+1 000 ⭐ (Худграм)", false);
+        add1kButton.setOnClickListener(v -> {
+            StarsController.getInstance(currentAccount).addLocalStarsBonus(1000);
+            updateBalance();
+            if (adapter != null) adapter.update(true);
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.stars_topup, "Худграм", "Добавлено 1000 звёзд на локальный баланс").show();
+        });
+        balanceLayout.addView(add1kButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 20, 8, 20, 0));
 
         updateBalance();
 
@@ -4180,7 +4221,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                                 args.putBoolean("my_profile", true);
                             }
                             args.putBoolean("open_gifts", true);
-                            lastFragment.presentFragment(new ProfileActivity(args));
+                            lastFragment.presentFragment(new ProfileActivity2(args));
                         }
                     });
                 }
@@ -4195,7 +4236,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                                 args.putBoolean("my_profile", true);
                             }
                             args.putBoolean("open_gifts", true);
-                            lastFragment.presentFragment(new ProfileActivity(args));
+                            lastFragment.presentFragment(new ProfileActivity2(args));
                         }
                     });
                 }
@@ -4241,7 +4282,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                             args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                             args.putBoolean("my_profile", true);
                             args.putBoolean("open_gifts", true);
-                            lastFragment.presentFragment(new ProfileActivity(args));
+                            lastFragment.presentFragment(new ProfileActivity2(args));
                         }
                     });
                 } else { // sent
@@ -4254,7 +4295,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                                 args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                                 args.putBoolean("my_profile", true);
                                 args.putBoolean("open_gifts", true);
-                                lastFragment.presentFragment(new ProfileActivity(args));
+                                lastFragment.presentFragment(new ProfileActivity2(args));
                             }
                         });
                     }
@@ -4348,7 +4389,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                         final Bundle args = new Bundle();
                         args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                         args.putBoolean("my_profile", true);
-                        lastFragment.presentFragment(new ProfileActivity(args));
+                        lastFragment.presentFragment(new ProfileActivity2(args));
                     }
                 });
                 tableView.addRowLink(getString(R.string.StarGiveawayReason), getString(R.string.StarGiveawayReasonLink), () -> {

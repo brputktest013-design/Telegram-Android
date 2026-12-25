@@ -352,7 +352,7 @@ public class ScannedLinkPreview extends View {
                         Bundle args = new Bundle();
                         args.putLong("user_id", user.id);
                         args.putBoolean("my_profile", true);
-                        fragment.presentFragment(new ProfileActivity(args, null));
+                        fragment.presentFragment(new ProfileActivity2(args, null));
                     } else {
                         fragment.presentFragment(ProfileActivity.of(user.id));
                     }

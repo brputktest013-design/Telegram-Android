@@ -11354,7 +11354,7 @@ public class ChatActivity extends BaseFragment implements
                     onClickListener = (v) -> {
                         Bundle args = new Bundle();
                         args.putLong("user_id", chatInviterId);
-                        presentFragment(new ProfileActivity(args));
+                        presentFragment(new ProfileActivity2(args));
                     };
                 }
             } else {
@@ -27012,7 +27012,7 @@ public class ChatActivity extends BaseFragment implements
                 } else if (fragment instanceof ProfileActivity) {
                     Bundle args = new Bundle();
                     args.putLong("chat_id", channelId);
-                    actionBarLayout.addFragmentToStack(new ProfileActivity(args), a);
+                    actionBarLayout.addFragmentToStack(new ProfileActivity2(args), a);
                     fragment.removeSelfFromStack();
                 } else if (fragment instanceof ChatEditActivity) {
                     Bundle args = new Bundle();
@@ -31340,7 +31340,7 @@ public class ChatActivity extends BaseFragment implements
                                             }
                                             args.putInt("report_reaction_message_id", primaryMessage.getId());
                                             args.putLong("report_reaction_from_dialog_id", dialog_id);
-                                            ProfileActivity fragment = new ProfileActivity(args);
+                                            ProfileActivity2 fragment = new ProfileActivity2(args);
                                             presentFragment(fragment);
                                             closeMenu();
                                         }).setOnHeightChangedListener((view, newHeight) -> {
@@ -31432,7 +31432,7 @@ public class ChatActivity extends BaseFragment implements
                                         args.putInt("report_reaction_message_id", primaryMessage.getId());
                                         args.putLong("report_reaction_from_dialog_id", dialog_id);
                                     }
-                                    ProfileActivity fragment = new ProfileActivity(args);
+                                    ProfileActivity2 fragment = new ProfileActivity2(args);
                                     presentFragment(fragment);
                                     closeMenu();
                                 })
@@ -31573,7 +31573,7 @@ public class ChatActivity extends BaseFragment implements
                                 } else if (object instanceof TLRPC.Chat) {
                                     args.putLong("chat_id", ((TLRPC.Chat) object).id);
                                 }
-                                ProfileActivity fragment = new ProfileActivity(args);
+                                ProfileActivity2 fragment = new ProfileActivity2(args);
                                 presentFragment(fragment);
                                 closeMenu();
                                 return;
@@ -31606,7 +31606,7 @@ public class ChatActivity extends BaseFragment implements
                         } else if (object instanceof TLRPC.Chat) {
                             args.putLong("chat_id", ((TLRPC.Chat) object).id);
                         }
-                        ProfileActivity fragment = new ProfileActivity(args);
+                        ProfileActivity2 fragment = new ProfileActivity2(args);
                         presentFragment(fragment);
                     });
 
@@ -31679,7 +31679,7 @@ public class ChatActivity extends BaseFragment implements
                             if (userId == getUserConfig().getClientUserId()) {
                                 args.putBoolean("my_profile", true);
                             }
-                            presentFragment(new ProfileActivity(args));
+                            presentFragment(new ProfileActivity2(args));
                         }
                     };
                     final FrameLayout messageSeenLayout = new FrameLayout(contentView.getContext());
@@ -36226,7 +36226,7 @@ public class ChatActivity extends BaseFragment implements
             args.putString("vcard_phone", phone);
             args.putString("vcard_first_name", first_name);
             args.putString("vcard_last_name", last_name);
-            presentFragment(new ProfileActivity(args));
+            presentFragment(new ProfileActivity2(args));
             return;
         }
 
@@ -37379,7 +37379,7 @@ public class ChatActivity extends BaseFragment implements
                                                         CharSequence subtitle = AndroidUtilities.replaceSingleTag(LocaleController.getString(R.string.ApplyAvatarHint), () -> {
                                                             Bundle args = new Bundle();
                                                             args.putLong("user_id", UserConfig.getInstance(currentAccount).clientUserId);
-                                                            presentFragment(new ProfileActivity(args));
+                                                            presentFragment(new ProfileActivity2(args));
                                                         });
                                                         BulletinFactory.of(ChatActivity.this).createUsersBulletin(Collections.singletonList(user), title, subtitle, null).show();
                                                     }
@@ -40040,7 +40040,7 @@ public class ChatActivity extends BaseFragment implements
                 Bundle args = new Bundle();
                 args.putLong("user_id", user.id);
                 args.putBoolean("expandPhoto", expandPhoto);
-                ProfileActivity fragment = new ProfileActivity(args);
+                ProfileActivity2 fragment = new ProfileActivity2(args);
                 fragment.setPlayProfileAnimation(currentUser != null && currentUser.id == user.id ? 1 : 0);
                 AndroidUtilities.setAdjustResizeToNothing(getParentActivity(), classGuid);
                 presentFragment(fragment);
@@ -40056,7 +40056,7 @@ public class ChatActivity extends BaseFragment implements
                 Bundle args = new Bundle();
                 args.putLong("chat_id", chat.id);
                 args.putBoolean("expandPhoto", expandPhoto);
-                presentFragment(new ProfileActivity(args));
+                presentFragment(new ProfileActivity2(args));
             }
         }
 
@@ -42365,14 +42365,14 @@ public class ChatActivity extends BaseFragment implements
             if (currentEncryptedChat != null && uid == currentUser.id) {
                 args.putLong("dialog_id", dialog_id);
             }
-            ProfileActivity fragment = new ProfileActivity(args);
+            ProfileActivity2 fragment = new ProfileActivity2(args);
             fragment.setPlayProfileAnimation(currentUser != null && currentUser.id == uid ? 1 : 0);
             presentFragment(fragment);
         } else {
             Bundle args = new Bundle();
             args.putLong("user_id", uid);
             args.putBoolean("my_profile", true);
-            presentFragment(new ProfileActivity(args, null));
+            presentFragment(new ProfileActivity2(args, null));
         }
     }
 
@@ -45558,7 +45558,7 @@ public class ChatActivity extends BaseFragment implements
                             args.putInt("report_reaction_message_id", messageObject.getId());
                             args.putLong("report_reaction_from_dialog_id", dialog_id);
                         }
-                        ProfileActivity fragment = new ProfileActivity(args);
+                        ProfileActivity2 fragment = new ProfileActivity2(args);
                         presentFragment(fragment);
                         closeMenu();
                     }).setOnProfileLongSelectedListener((view, userId, messagePeerReaction) -> {

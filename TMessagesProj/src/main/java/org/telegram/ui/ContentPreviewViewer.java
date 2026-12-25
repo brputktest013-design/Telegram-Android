@@ -423,7 +423,7 @@ public class ContentPreviewViewer {
                         } else {
                             args.putLong("chat_id", -did);
                         }
-                        fragment.presentFragment(new ProfileActivity(args));
+                        fragment.presentFragment(new ProfileActivity2(args));
                         dismissPopupWindow();
                     }));
                 }
