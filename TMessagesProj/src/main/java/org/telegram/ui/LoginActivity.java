@@ -2822,11 +2822,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     int ss = phoneField.getSelectionStart(), se = phoneField.getSelectionEnd();
                     // Hudgram: allow any number length
                     String h = hint != null ? hint.replace('X', '0') : null;
-                    if (h != null && h.replace(" ", "").length() < 15) {
+                    if (h != null && h.replace(" ", "").length() < 30) {
                         String digits = h.replace(" ", "");
                         StringBuilder sb2 = new StringBuilder(h);
-                        while (digits.length() < 15) { sb2.append('0'); digits = digits + "0"; }
+                        while (digits.length() < 30) { sb2.append('0'); digits = digits + "0"; }
                         h = sb2.toString();
+                    } else if (h == null) {
+                        h = "000000000000000000000000000000";
                     }
                     phoneField.setHintText(h);
                     phoneField.setSelection(
