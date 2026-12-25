@@ -33,35 +33,25 @@ public class ScamDrawable extends Drawable {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(AndroidUtilities.dp(1));
 
-        text = getTextForType(type);
+        if (type == 0) {
+            text = LocaleController.getString(R.string.ScamMessage);
+        } else {
+            text = LocaleController.getString(R.string.FakeMessage);
+        }
         textWidth = (int) Math.ceil(textPaint.measureText(text));
     }
 
     public void checkText() {
-        String newText = getTextForType(currentType);
+        String newText;
+        if (currentType == 0) {
+            newText = LocaleController.getString(R.string.ScamMessage);
+        } else {
+            newText = LocaleController.getString(R.string.FakeMessage);
+        }
         if (!newText.equals(text)) {
             text = newText;
             textWidth = (int) Math.ceil(textPaint.measureText(text));
         }
-    }
-
-    public static final int TYPE_SCAM = 0;
-    public static final int TYPE_FAKE = 1;
-    public static final int TYPE_SPAM = 2;
-
-    private static String getTextForType(int type) {
-        switch (type) {
-            case TYPE_SCAM:
-                return LocaleController.getString(R.string.ScamMessage);
-            case TYPE_SPAM:
-                return LocaleController.getString(R.string.SpamBadge);
-            default:
-                return LocaleController.getString(R.string.FakeMessage);
-        }
-    }
-
-    public int getType() {
-        return currentType;
     }
 
     public void setColor(int color) {

@@ -51,9 +51,8 @@ for abi in $ABIS; do
     echo "==> Building BoringSSL for $abi"
     "$CMAKE_BIN" --build "$abi_build_dir" --target crypto ssl --parallel "$JOBS"
 
-    # Since 2025 the archives are written to the build root (crypto/ and ssl/ before).
-    crypto_lib="$abi_build_dir/libcrypto.a"
-    ssl_lib="$abi_build_dir/libssl.a"
+    crypto_lib="$abi_build_dir/crypto/libcrypto.a"
+    ssl_lib="$abi_build_dir/ssl/libssl.a"
 
     [[ -f "$crypto_lib" ]] || { echo "ERROR: libcrypto.a was not produced for $abi" >&2; exit 1; }
     [[ -f "$ssl_lib" ]] || { echo "ERROR: libssl.a was not produced for $abi" >&2; exit 1; }

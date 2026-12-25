@@ -6,7 +6,6 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -18,16 +17,15 @@ import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
-import org.telegram.utils.recorder.round.RoundVideoSession;
+import org.telegram.utils.camera.roundvideo.RoundVideoSession;
 
-/** Configures round-video recording. */
+/** Configures the Camera2 round-video implementation. */
 public class RoundVideoSettingsActivity extends BaseFragment {
     private static final int TYPE_HEADER = 0;
     private static final int TYPE_CHECK = 1;
@@ -35,15 +33,16 @@ public class RoundVideoSettingsActivity extends BaseFragment {
     private static final int TYPE_INFO = 3;
 
     private static final int ROW_GENERAL_HEADER = 0;
-    private static final int ROW_OUTPUT_RESOLUTION = 1;
-    private static final int ROW_CAMERA_RESOLUTION = 2;
-    private static final int ROW_FRAME_RATE = 3;
-    private static final int ROW_BITRATE = 4;
-    private static final int ROW_GENERAL_INFO = 5;
-    private static final int ROW_COMPOSITION_HEADER = 6;
-    private static final int ROW_COMPOSITION = 7;
-    private static final int ROW_COMPOSITION_INFO = 8;
-    private static final int ROW_COUNT = BuildConfig.DEBUG_PRIVATE_VERSION ? 9 : 6;
+    private static final int ROW_ENABLED = 1;
+    private static final int ROW_OUTPUT_RESOLUTION = 2;
+    private static final int ROW_CAMERA_RESOLUTION = 3;
+    private static final int ROW_FRAME_RATE = 4;
+    private static final int ROW_BITRATE = 5;
+    private static final int ROW_GENERAL_INFO = 6;
+    private static final int ROW_COMPOSITION_HEADER = 7;
+    private static final int ROW_COMPOSITION = 8;
+    private static final int ROW_COMPOSITION_INFO = 9;
+    private static final int ROW_COUNT = BuildConfig.DEBUG_PRIVATE_VERSION ? 10 : 7;
 
     private static final int[] BITRATES = {
             750_000,
@@ -56,16 +55,11 @@ public class RoundVideoSettingsActivity extends BaseFragment {
     private ListAdapter adapter;
 
     @Override
-    protected boolean useSimpleActionBar() {
-        return true;
-    }
-
-    @Override
     public View createView(Context context) {
-        setHasOwnBackground(true);
-        simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        simpleActionBar.setTitle(LocaleController.getString(R.string.RoundVideoSettings));
-        simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+        actionBar.setBackButtonImage(R.drawable.ic_ab_back);
+        actionBar.setAllowOverlayTitle(true);
+        actionBar.setTitle(LocaleController.getString(R.string.RoundVideoSettings));
+        actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
                 if (id == -1) {
@@ -75,11 +69,12 @@ public class RoundVideoSettingsActivity extends BaseFragment {
         });
 
         FrameLayout frameLayout = new FrameLayout(context);
+        frameLayout.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
         fragmentView = frameLayout;
 
         listView = new RecyclerListView(context);
         listView.setSections();
-        listView.setSectionsDrawBackground(true);
+        actionBar.setAdaptiveBackground(listView);
         listView.setLayoutManager(new LinearLayoutManager(context));
         listView.setVerticalScrollBarEnabled(false);
         listView.setAdapter(adapter = new ListAdapter(context));
@@ -91,18 +86,15 @@ public class RoundVideoSettingsActivity extends BaseFragment {
         return fragmentView;
     }
 
-    @Override
-    public boolean isSupportEdgeToEdge() {
-        return true;
-    }
-
-    @Nullable
-    @Override
-    protected RecyclerListView getListViewForSimpleGlass() {
-        return listView;
-    }
-
     private void onRowClicked(int position) {
+        if (position == ROW_ENABLED) {
+            SharedSettings.roundVideoCamera2Enabled.set(!SharedSettings.roundVideoCamera2Enabled.get());
+            adapter.notifyDataSetChanged();
+            return;
+        }
+        if (!SharedSettings.roundVideoCamera2Enabled.get()) {
+            return;
+        }
         if (position == ROW_OUTPUT_RESOLUTION) {
             showChoice(
                     R.string.RoundVideoOutputResolution,
@@ -195,6 +187,12 @@ public class RoundVideoSettingsActivity extends BaseFragment {
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
+            if (position == ROW_ENABLED) {
+                return true;
+            }
+            if (!SharedSettings.roundVideoCamera2Enabled.get()) {
+                return false;
+            }
             return position == ROW_OUTPUT_RESOLUTION
                     || position == ROW_CAMERA_RESOLUTION
                     || position == ROW_FRAME_RATE
@@ -226,6 +224,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            boolean enabled = SharedSettings.roundVideoCamera2Enabled.get();
             if (holder.getItemViewType() == TYPE_HEADER) {
                 HeaderCell cell = (HeaderCell) holder.itemView;
                 cell.setText(position == ROW_GENERAL_HEADER
@@ -233,13 +232,23 @@ public class RoundVideoSettingsActivity extends BaseFragment {
                         : LocaleController.getString(R.string.RoundVideoComposition));
             } else if (holder.getItemViewType() == TYPE_CHECK) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;
-                cell.setTextAndCheck(
-                        LocaleController.getString(R.string.RoundVideoCompositionEnabled),
-                        SharedSettings.roundVideoComposition.get(),
-                        false
-                );
+                cell.setEnabled(position == ROW_ENABLED || enabled);
+                if (position == ROW_ENABLED) {
+                    cell.setTextAndCheck(
+                            LocaleController.getString(R.string.RoundVideoUseNewRecorder),
+                            enabled,
+                            false
+                    );
+                } else {
+                    cell.setTextAndCheck(
+                            LocaleController.getString(R.string.RoundVideoCompositionEnabled),
+                            SharedSettings.roundVideoComposition.get(),
+                            false
+                    );
+                }
             } else if (holder.getItemViewType() == TYPE_VALUE) {
                 TextSettingsCell cell = (TextSettingsCell) holder.itemView;
+                cell.setEnabled(enabled);
                 if (position == ROW_OUTPUT_RESOLUTION) {
                     cell.setTextAndValue(
                             LocaleController.getString(R.string.RoundVideoOutputResolution),
@@ -278,7 +287,8 @@ public class RoundVideoSettingsActivity extends BaseFragment {
             if (position == ROW_GENERAL_HEADER || position == ROW_COMPOSITION_HEADER) {
                 return TYPE_HEADER;
             }
-            if (position == ROW_COMPOSITION) {
+            if (position == ROW_ENABLED
+                    || position == ROW_COMPOSITION) {
                 return TYPE_CHECK;
             }
             if (position == ROW_GENERAL_INFO || position == ROW_COMPOSITION_INFO) {

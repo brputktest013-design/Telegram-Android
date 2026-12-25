@@ -70,10 +70,8 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeColors;
 import org.telegram.ui.ActionBar.ThemeDescription;
-import java.util.HashSet;
 import org.telegram.ui.Cells.TextColorThemeCell;
 import org.telegram.ui.LaunchActivity;
 
@@ -82,77 +80,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class ThemeEditorView {
-
-    /**
-     * Colors the editor lists: keys of every ThemeBind binding and Theme.Colorable.addColorKeys on screen (all windows),
-     * plus the fragment's remaining ThemeDescriptions (kept as-is so their targets still recolor). Keys known only from
-     * bindings get a key-only description: editing it changes the theme color, and onThemeColorEdited() recolors views.
-     */
-    private static ArrayList<ThemeDescription> collectEditorDescriptions(BaseFragment fragment) {
-        final ArrayList<ThemeDescription> result = new ArrayList<>();
-        final HashSet<Integer> seen = new HashSet<>();
-        ArrayList<ThemeDescription> legacy = null;
-        try {
-            legacy = fragment != null ? fragment.getThemeDescriptions() : null;
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        if (legacy != null) {
-            for (int i = 0; i < legacy.size(); ++i) {
-                final ThemeDescription description = legacy.get(i);
-                if (description != null) {
-                    result.add(description);
-                    seen.add(description.getCurrentKey());
-                }
-            }
-        }
-        final HashSet<Integer> keySet = ThemeBind.collectColorKeys();
-        if (fragment != null) {
-            try {
-                fragment.addThemeColorKeys(keySet);
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
-        final ArrayList<Integer> keys = new ArrayList<>(keySet);
-        java.util.Collections.sort(keys, (a, b) -> String.valueOf(ThemeColors.getStringName(a)).compareTo(String.valueOf(ThemeColors.getStringName(b))));
-        for (int i = 0; i < keys.size(); ++i) {
-            final int key = keys.get(i);
-            if (key >= 0 && key < Theme.colorsCount && seen.add(key)) {
-                result.add(new ThemeDescription(null, 0, null, null, null, null, key));
-            }
-        }
-        return result;
-    }
-
-    private boolean themeColorsRefreshPosted;
-    private final Runnable refreshEditedThemeColors = new Runnable() {
-        @Override
-        public void run() {
-            themeColorsRefreshPosted = false;
-            try {
-                // shared Theme paints / drawables, then bindings + Colorable views in every window, then fragment hooks
-                Theme.applyCommonTheme();
-                Theme.applyDialogsTheme();
-                Theme.applyProfileTheme();
-                Theme.applyChatTheme(false, false);
-                ThemeBind.updateAll();
-                if (LaunchActivity.instance != null) {
-                    LaunchActivity.instance.notifyThemeColorsChanged();
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
-    };
-
-    /** a theme color was edited: recolor everything that shows theme colors (coalesced to one pass per frame) */
-    private void onThemeColorEdited() {
-        if (!themeColorsRefreshPosted) {
-            themeColorsRefreshPosted = true;
-            AndroidUtilities.runOnUIThread(refreshEditedThemeColors);
-        }
-    }
 
     private FrameLayout windowView;
     private Activity parentActivity;
@@ -418,7 +345,7 @@ public class ThemeEditorView {
                     colorEditText[a].setCursorWidth(1.5f);
                     colorEditText[a].setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
                     colorEditText[a].setBackground(null);
-                    ThemeBind.lineColors(colorEditText[a], Theme.key_dialogInputField, Theme.key_dialogInputFieldActivated, Theme.key_text_RedBold);
+                    colorEditText[a].setLineColors(Theme.getColor(Theme.key_dialogInputField), Theme.getColor(Theme.key_dialogInputFieldActivated), Theme.getColor(Theme.key_text_RedBold));
                     colorEditText[a].setMaxLines(1);
                     colorEditText[a].setTag(a);
                     colorEditText[a].setGravity(Gravity.CENTER);
@@ -478,7 +405,6 @@ public class ThemeEditorView {
                             for (int a = 0; a < currentThemeDesription.size(); a++) {
                                 currentThemeDesription.get(a).setColor(getColor(), false);
                             }
-                            onThemeColorEdited();
 
                             ignoreTextChange = false;
                         }
@@ -659,7 +585,6 @@ public class ThemeEditorView {
                                 }
                                 currentThemeDesription.get(a).setColor(color, false);
                             }
-                            onThemeColorEdited();
                             int red = Color.red(color);
                             int green = Color.green(color);
                             int blue = Color.blue(color);
@@ -971,7 +896,6 @@ public class ThemeEditorView {
                 for (int a = 0; a < currentThemeDesription.size(); a++) {
                     currentThemeDesription.get(a).setPreviousColor();
                 }
-                onThemeColorEdited();
                 setColorPickerVisible(false);
             });
 
@@ -992,7 +916,6 @@ public class ThemeEditorView {
                 for (int a = 0; a < currentThemeDesription.size(); a++) {
                     currentThemeDesription.get(a).setDefaultColor();
                 }
-                onThemeColorEdited();
                 setColorPickerVisible(false);
             });
 
@@ -1520,8 +1443,8 @@ public class ThemeEditorView {
                                     fragment = null;
                                 }
                                 if (fragment != null) {
-                                    ArrayList<ThemeDescription> items = collectEditorDescriptions(fragment);
-                                    if (!items.isEmpty()) {
+                                    ArrayList<ThemeDescription> items = fragment.getThemeDescriptions();
+                                    if (items != null) {
                                         editorAlert = new EditorAlert(parentActivity, items);
                                         editorAlert.setOnDismissListener(dialog -> {
 

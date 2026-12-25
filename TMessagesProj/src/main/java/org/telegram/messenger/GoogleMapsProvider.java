@@ -296,7 +296,7 @@ public class GoogleMapsProvider implements IMapsProvider {
             }
 
             @Override
-            public void setRotation(float rotation) {
+            public void setRotation(int rotation) {
                 marker.setRotation(rotation);
             }
 

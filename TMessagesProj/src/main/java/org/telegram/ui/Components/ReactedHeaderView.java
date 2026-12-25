@@ -29,7 +29,6 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +65,7 @@ public class ReactedHeaderView extends FrameLayout {
         addView(flickerLoadingView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
 
         titleView = new TextView(context);
-        ThemeBind.textColor(titleView, Theme.key_actionBarDefaultSubmenuItem);
+        titleView.setTextColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem));
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         titleView.setLines(1);
         titleView.setEllipsize(TextUtils.TruncateAt.END);
@@ -80,7 +79,7 @@ public class ReactedHeaderView extends FrameLayout {
         iconView = new ImageView(context);
         addView(iconView, LayoutHelper.createFrameRelatively(24, 24, Gravity.START | Gravity.CENTER_VERTICAL, 11, 0, 0, 0));
         Drawable drawable = ContextCompat.getDrawable(context, R.drawable.msg_reactions).mutate();
-        ThemeBind.drawableColorFilter(this, drawable, Theme.key_actionBarDefaultSubmenuItemIcon, PorterDuff.Mode.MULTIPLY);
+        drawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_actionBarDefaultSubmenuItemIcon), PorterDuff.Mode.MULTIPLY));
         iconView.setImageDrawable(drawable);
         iconView.setVisibility(View.GONE);
 
@@ -125,7 +124,7 @@ public class ReactedHeaderView extends FrameLayout {
             MessagesController ctrl = MessagesController.getInstance(currentAccount);
             TLRPC.Chat chat = ctrl.getChat(message.getChatId());
             TLRPC.ChatFull chatInfo = ctrl.getChatFull(message.getChatId());
-            boolean showSeen = chat != null && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < 7 * 86400)  && (ChatObject.isMegagroup(chat) || !ChatObject.isChannel(chat)) && chatInfo != null && chatInfo.participants_count <= MessagesController.getInstance(currentAccount).config.chatReadMarkSizeThreshold.get() && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
+            boolean showSeen = chat != null && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < 7 * 86400)  && (ChatObject.isMegagroup(chat) || !ChatObject.isChannel(chat)) && chatInfo != null && chatInfo.participants_count <= MessagesController.getInstance(currentAccount).chatReadMarkSizeThreshold && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
 
             if (showSeen) {
                 TLRPC.TL_messages_getMessageReadParticipants req = new TLRPC.TL_messages_getMessageReadParticipants();
@@ -180,7 +179,7 @@ public class ReactedHeaderView extends FrameLayout {
                         };
                         if (ChatObject.isChannel(chat)) {
                             TLRPC.TL_channels_getParticipants usersReq = new TLRPC.TL_channels_getParticipants();
-                            usersReq.limit = MessagesController.getInstance(currentAccount).config.chatReadMarkSizeThreshold.get();
+                            usersReq.limit = MessagesController.getInstance(currentAccount).chatReadMarkSizeThreshold;
                             usersReq.offset = 0;
                             usersReq.filter = new TLRPC.TL_channelParticipantsRecent();
                             usersReq.channel = MessagesController.getInstance(currentAccount).getInputChannel(chat.id);

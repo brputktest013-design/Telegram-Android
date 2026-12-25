@@ -94,7 +94,7 @@ public class BlobDrawable {
     }
 
     public void update(float amplitude, float speedScale) {
-        if (liteFlag >= 0 && !LiteMode.isEnabled(liteFlag)) { // [HERO-ALWAYS] liteFlag -1: always drawn
+        if (!LiteMode.isEnabled(liteFlag)) {
             return;
         }
         for (int i = 0; i < N; i++) {
@@ -109,7 +109,7 @@ public class BlobDrawable {
     }
 
     public void draw(float cX, float cY, Canvas canvas, Paint paint) {
-        if (liteFlag >= 0 && !LiteMode.isEnabled(liteFlag)) { // [HERO-ALWAYS] liteFlag -1: always drawn
+        if (!LiteMode.isEnabled(liteFlag)) {
             return;
         }
         path.reset();
@@ -184,7 +184,7 @@ public class BlobDrawable {
 
     public void setValue(float value, boolean isBig) {
         animateToAmplitude = value;
-        if (liteFlag >= 0 && !LiteMode.isEnabled(liteFlag)) { // [HERO-ALWAYS] liteFlag -1: always drawn
+        if (!LiteMode.isEnabled(liteFlag)) {
             return;
         }
         if (isBig) {

@@ -34,7 +34,7 @@ import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 
 @SuppressLint("ViewConstructor")
-public class ChatActivityChannelButtonsLayout extends FrameLayout implements FactorAnimator.Target, Theme.Colorable {
+public class ChatActivityChannelButtonsLayout extends FrameLayout implements FactorAnimator.Target {
     public static final int BUTTON_SEARCH = 0;
     public static final int BUTTON_GIFT = 1;
     public static final int BUTTON_DIRECT = 2;
@@ -86,11 +86,9 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
         addView(container, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44, Gravity.CENTER_VERTICAL));
     }
 
-    /** also called on every theme update (Theme.Colorable) */
-    @Override
     public void updateColors() {
         for (ButtonHolder holder : buttonHolders) {
-            if (holder != null && holder.button != null) {
+            if (holder != null) {
                 holder.button.updateColors();
             }
         }
@@ -151,14 +149,6 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
         }
 
         buttonHolders[buttonId].visibilityAnimator.setValue(show, animated);
-    }
-
-    private boolean centerMenuVisible;
-
-    public void setCenterMenuVisible(boolean visible) {
-        centerMenuVisible = visible;
-        container.setAlpha(visible ? 0 : 1);
-        invalidate();
     }
 
     private BlurredBackgroundDrawable containerDrawable;
@@ -423,7 +413,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
 
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
-        if (child == container && containerDrawable != null && !centerMenuVisible) {
+        if (child == container && containerDrawable != null) {
             tmpRect.set(
                 totalWidthLeft + dp(1), 0,
                 getMeasuredWidth() - dp(1) - totalWidthRight,
@@ -440,7 +430,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
         final int accentAlpha = (int) (255 * totalVisibilityFactor * animatorCenterAccentBackground.getFloatValue());
-        if (accentAlpha > 0 && !centerMenuVisible) {
+        if (accentAlpha > 0) {
             tmpRect.set(
                 totalWidthLeft + dp(10),
                 dp(9),

@@ -39,6 +39,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
+import org.telegram.messenger.pip.utils.PipUtils;
 import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.TLRPC;
@@ -193,7 +194,7 @@ public class GroupCallRenderersContainer extends FrameLayout {
         rightShadowView = new View(context);
         rightShadowDrawable = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Color.TRANSPARENT, ColorUtils.setAlphaComponent(Color.BLACK, (int) (255 * 0.45f))});
         rightShadowView.setBackground(rightShadowDrawable);
-        rightShadowView.setVisibility(GONE);
+        rightShadowView.setVisibility((call != null && isRtmpStream()) ? VISIBLE : GONE);
         addView(rightShadowView, LayoutHelper.createFrame(160, LayoutHelper.MATCH_PARENT, Gravity.RIGHT));
 
         addView(backButton, LayoutHelper.createFrame(56, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.TOP));
@@ -287,12 +288,20 @@ public class GroupCallRenderersContainer extends FrameLayout {
         pipView.setBackground(Theme.createSelectorDrawable(ColorUtils.setAlphaComponent(Color.WHITE, 55)));
         pipView.setOnClickListener(v -> {
             if (isRtmpStream()) {
-                RtmpStreamPipContent.openFloating(groupCallActivity.getParentActivity());
+                if (PipUtils.checkAnyPipPermissions(groupCallActivity.getParentActivity())) {
+                    RTMPStreamPipOverlay.show(groupCallActivity.getParentActivity());
+                    groupCallActivity.dismiss();
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    AlertsCreator.createDrawOverlayPermissionDialog(groupCallActivity.getParentActivity(), null, true).show();
+                }
                 return;
             }
-            // our own bubble: an overlay window with the permission, an in-app one without it
-            GroupCallPip.clearForce();
-            groupCallActivity.dismiss();
+            if (AndroidUtilities.checkInlinePermissions(groupCallActivity.getParentActivity())) {
+                GroupCallPip.clearForce();
+                groupCallActivity.dismiss();
+            } else {
+                AlertsCreator.createDrawOverlayGroupCallPermissionDialog(getContext()).show();
+            }
         });
         addView(pipView, LayoutHelper.createFrame(32, 32, Gravity.RIGHT | Gravity.TOP, 12, 12, 12, 12));
 
@@ -469,7 +478,7 @@ public class GroupCallRenderersContainer extends FrameLayout {
                     canvas.save();
                 }
                 boolean swipeToBack = swipeToBackGesture || swipeToBackAnimator != null;
-                if (swipeToBack) {
+                if (swipeToBack && !isRtmpStream()) {
                     canvas.clipRect(0, 0, getMeasuredWidth(), getMeasuredHeight() - ((isLandscapeMode || GroupCallActivity.isTabletMode) ? 0 : AndroidUtilities.dp(90)));
                 }
                 canvas.translate(fullscreenTextureView.getX(), fullscreenTextureView.getY());
@@ -563,9 +572,15 @@ public class GroupCallRenderersContainer extends FrameLayout {
 
         pinButton.setTranslationX(pinX - AndroidUtilities.dp(44f));
 
-        pinTextView.setAlpha(a * (1f - pinDrawable.getProgress()));
-        unpinTextView.setAlpha(a * pinDrawable.getProgress());
-        pinContainer.setAlpha(a);
+        if (isRtmpStream()) {
+            pinTextView.setAlpha(0f);
+            unpinTextView.setAlpha(0f);
+            pinContainer.setAlpha(0f);
+        } else {
+            pinTextView.setAlpha(a * (1f - pinDrawable.getProgress()));
+            unpinTextView.setAlpha(a * pinDrawable.getProgress());
+            pinContainer.setAlpha(a);
+        }
 
         if (speakingMembersToastChangeProgress != 1) {
             speakingMembersToastChangeProgress += 16 / 220f;
@@ -1325,7 +1340,7 @@ public class GroupCallRenderersContainer extends FrameLayout {
         if (GroupCallActivity.isTabletMode) {
             ((MarginLayoutParams) topShadowView.getLayoutParams()).rightMargin = AndroidUtilities.dp(GroupCallActivity.TABLET_LIST_SIZE + 8);
         } else if (GroupCallActivity.isLandscapeMode) {
-            ((MarginLayoutParams) topShadowView.getLayoutParams()).rightMargin = AndroidUtilities.dp(90);
+            ((MarginLayoutParams) topShadowView.getLayoutParams()).rightMargin = isRtmpStream() ? 0 : AndroidUtilities.dp(90);
         } else {
             ((MarginLayoutParams) topShadowView.getLayoutParams()).rightMargin = 0;
         }

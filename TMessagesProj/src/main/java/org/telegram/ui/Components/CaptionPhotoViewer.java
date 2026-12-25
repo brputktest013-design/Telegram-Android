@@ -432,12 +432,12 @@ public class CaptionPhotoViewer extends CaptionContainerView {
 
     @Override
     protected int getCaptionDefaultLimit() {
-        return MessagesController.getInstance(currentAccount).config.captionLengthLimitDefault.get();
+        return MessagesController.getInstance(currentAccount).captionLengthLimitDefault;
     }
 
     @Override
     protected int getCaptionPremiumLimit() {
-        return MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get();
+        return MessagesController.getInstance(currentAccount).captionLengthLimitPremium;
     }
 
     @Override

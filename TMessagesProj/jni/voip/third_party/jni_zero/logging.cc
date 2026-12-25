@@ -6,13 +6,10 @@
 
 #include <stdarg.h>
 #include <stdio.h>
-
 #include <atomic>
 #include <memory>
-
 #ifndef JNI_ZERO_IS_ROBOLECTRIC
 #include <android/log.h>
-#include <android/set_abort_message.h>
 #endif
 
 namespace jni_zero {
@@ -38,15 +35,14 @@ void LogMessage(LogLev level,
   for (size_t max_len = sizeof(stack_buf);;) {
     va_list args;
     va_start(args, fmt);
-    int res = JNI_ZERO_UNSAFE_BUFFERS(vsnprintf(log_msg, max_len, fmt, args));
+    int res = vsnprintf(log_msg, max_len, fmt, args);
     va_end(args);
 
     // If for any reason the print fails, overwrite the message but still print
     // it. The code below will attach the filename and line, which is still
     // useful.
     if (res < 0) {
-      JNI_ZERO_UNSAFE_BUFFERS(
-          snprintf(log_msg, max_len, "%s", "[printf format error]"));
+      snprintf(log_msg, max_len, "%s", "[printf format error]");
       break;
     }
     // if res == max_len, vsnprintf saturated the input buffer. Retry with a
@@ -67,14 +63,10 @@ void LogMessage(LogLev level,
   }
 
 #ifdef JNI_ZERO_IS_ROBOLECTRIC
-  JNI_ZERO_UNSAFE_BUFFERS(fprintf(stderr, "%s:%d %s\n", fname, line, log_msg));
+  fprintf(stderr, "%s:%d %s\n", fname, line, log_msg);
 #else
-  JNI_ZERO_UNSAFE_BUFFERS(__android_log_print(int{ANDROID_LOG_DEBUG} + level,
-                                              "jni_zero", "%s:%d %s", fname,
-                                              line, log_msg));
-  if (level >= kLogFatal) {
-    android_set_abort_message(log_msg);
-  }
+  __android_log_print(int{ANDROID_LOG_DEBUG} + level, "jni_zero", "%s:%d %s",
+                      fname, line, log_msg);
 #endif
   if (level >= kLogFatal) {
     JNI_ZERO_IMMEDIATE_CRASH();

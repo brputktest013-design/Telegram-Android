@@ -1,6 +1,5 @@
 package org.telegram.ui.Components.Reactions;
 
-import org.telegram.messenger.FileLog;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Paint;
@@ -22,11 +21,10 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.EditTextCaption;
 
 @SuppressLint("ViewConstructor")
-public class CustomReactionEditText extends EditTextCaption implements Theme.Colorable {
+public class CustomReactionEditText extends EditTextCaption {
 
     private final Theme.ResourcesProvider resourcesProvider;
     private final GestureDetectorCompat gestureDetector;
@@ -64,13 +62,13 @@ public class CustomReactionEditText extends EditTextCaption implements Theme.Col
         setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
         setGravity(Gravity.BOTTOM);
         setPadding(AndroidUtilities.dp(18), AndroidUtilities.dp(4), AndroidUtilities.dp(18), AndroidUtilities.dp(12));
-        ThemeBind.textColor(this, Theme.key_chat_messagePanelText, resourcesProvider);
-        ThemeBind.linkTextColor(this, Theme.key_chat_messageLinkOut, resourcesProvider);
-        ThemeBind.highlightColor(this, Theme.key_chat_inTextSelectionHighlight, resourcesProvider);
-        ThemeBind.editHintColor(this, Theme.key_chat_messagePanelHint, resourcesProvider);
-        ThemeBind.hintTextColor(this, Theme.key_chat_messagePanelHint, resourcesProvider);
-        ThemeBind.cursorColor(this, Theme.key_chat_messagePanelCursor, resourcesProvider);
-        ThemeBind.editHandlesColor(this, Theme.key_chat_TextSelectionCursor, resourcesProvider);
+        setTextColor(getThemedColor(Theme.key_chat_messagePanelText));
+        setLinkTextColor(getThemedColor(Theme.key_chat_messageLinkOut));
+        setHighlightColor(getThemedColor(Theme.key_chat_inTextSelectionHighlight));
+        setHintColor(getThemedColor(Theme.key_chat_messagePanelHint));
+        setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));
+        setCursorColor(getThemedColor(Theme.key_chat_messagePanelCursor));
+        setHandlesColor(getThemedColor(Theme.key_chat_TextSelectionCursor));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             setFallbackLineSpacing(false);
         }
@@ -173,17 +171,5 @@ public class CustomReactionEditText extends EditTextCaption implements Theme.Col
 
     public Paint.FontMetricsInt getFontMetricsInt() {
         return getPaint().getFontMetricsInt();
-    }
-
-    @Override
-    public void updateColors() {
-        try {
-            setHintColor(getThemedColor(Theme.key_chat_messagePanelHint));
-            setCursorColor(getThemedColor(Theme.key_chat_messagePanelCursor));
-            setHandlesColor(getThemedColor(Theme.key_chat_TextSelectionCursor));
-            invalidate();
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
     }
 }

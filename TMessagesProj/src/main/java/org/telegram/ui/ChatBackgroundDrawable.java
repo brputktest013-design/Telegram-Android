@@ -28,7 +28,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.EmojiThemes;
 import org.telegram.ui.Components.BackgroundGradientDrawable;
-import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
+import org.telegram.ui.Components.MotionBackgroundDrawable;
 
 import java.util.ArrayList;
 import java.util.Objects;
@@ -99,7 +99,7 @@ public class ChatBackgroundDrawable extends Drawable {
             dimAmount = wallpaper.settings.intensity / 100f;
            // imageReceiver.setColorFilter(new PorterDuffColorFilter(ColorUtils.setAlphaComponent(Color.BLACK, (int) (dimAmount * 255)), PorterDuff.Mode.DARKEN));
         }
-        if ((isPattern || wallPaper.document == null) && wallPaper.settings != null && wallPaper.settings.background_color != 0) {
+        if ((isPattern || wallPaper.document == null) && wallPaper.settings != null && wallPaper.settings.second_background_color != 0 && wallPaper.settings.third_background_color != 0) {
             motionBackgroundDrawable = new MotionBackgroundDrawable();
             motionBackgroundDrawable.setColors(
                     wallPaper.settings.background_color,
@@ -107,15 +107,12 @@ public class ChatBackgroundDrawable extends Drawable {
                     wallPaper.settings.third_background_color,
                     wallPaper.settings.fourth_background_color
             );
-            if (wallPaper.document != null) {
-                EmojiThemes.loadWallpaperImage(UserConfig.selectedAccount, wallPaper.id, wallPaper, result -> {
-                    motionBackgroundDrawable.setPatternBitmap(wallPaper.settings.intensity, result.bitmap);
-                    motionBackgroundDrawable.setPatternColorFilter(motionBackgroundDrawable.getPatternColor());
-                    if (parent != null) {
-                        parent.invalidate();
-                    }
-                });
-            }
+            EmojiThemes.loadWallpaperImage(UserConfig.selectedAccount, wallPaper.id, wallPaper, result -> {
+                motionBackgroundDrawable.setPatternBitmap(wallPaper.settings.intensity, result.bitmap);
+                if (parent != null) {
+                    parent.invalidate();
+                }
+            });
         } else {
             String imageFilter;
             int w = Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y);
@@ -259,7 +256,9 @@ public class ChatBackgroundDrawable extends Drawable {
     }
 
     public void onDetachedFromWindow(View view) {
-        attachedViews.remove(view);
+        if (!attachedViews.contains(view)) {
+            attachedViews.remove(view);
+        }
         if (isAttached() && !attached) {
             attached = true;
             imageReceiver.onAttachedToWindow();

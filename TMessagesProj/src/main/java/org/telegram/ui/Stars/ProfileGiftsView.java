@@ -131,7 +131,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
 
-        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.starUserGiftsLoaded);
+        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.starUserGiftsLoaded);
 
         for (Gift gift : gifts) {
             gift.emojiDrawable.addView(this);
@@ -257,11 +257,11 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
     public int maxCount;
 
     public void update() {
-        if (!MessagesController.getInstance(currentAccount).config.enableGiftsInProfile.get()) {
+        if (!MessagesController.getInstance(currentAccount).enableGiftsInProfile) {
             return;
         }
 
-        maxCount = MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get();
+        maxCount = MessagesController.getInstance(currentAccount).stargiftsPinnedToTopLimit;
         oldGifts.clear();
         oldGifts.addAll(gifts);
         gifts.clear();

@@ -45,7 +45,6 @@ import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.BottomPagesView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -118,7 +117,7 @@ public class PremiumFeatureBottomSheet extends BottomSheet implements Notificati
         this.baseFragment = fragment;
         selectedTier = subscriptionTier;
 
-        fixNavigationBarKey(Theme.key_dialogBackground);
+        fixNavigationBar(getThemedColor(Theme.key_dialogBackground));
         this.startType = startType;
         this.onlySelectedType = onlySelectedType;
 
@@ -447,7 +446,7 @@ public class PremiumFeatureBottomSheet extends BottomSheet implements Notificati
         buttonContainer = new FrameLayout(getContext());
 
         buttonContainer.addView(premiumButtonView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER_VERTICAL, 16, 0, 16, 0));
-        ThemeBind.backgroundColor(buttonContainer, Theme.key_dialogBackground, resourcesProvider);
+        buttonContainer.setBackgroundColor(getThemedColor(Theme.key_dialogBackground));
         linearLayout.addView(buttonContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 68, Gravity.BOTTOM));
 
         if (startType == PremiumPreviewFragment.FEATURE_GIFTS) {
@@ -592,9 +591,9 @@ public class PremiumFeatureBottomSheet extends BottomSheet implements Notificati
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.billingProductDetailsUpdated);
-        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.premiumPromoUpdated);
-        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.currentUserPremiumStatusChanged);
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.billingProductDetailsUpdated);
+        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.premiumPromoUpdated);
+        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.currentUserPremiumStatusChanged);
 
         actionBar = new ActionBar(getContext()) {
             @Override
@@ -611,11 +610,11 @@ public class PremiumFeatureBottomSheet extends BottomSheet implements Notificati
                 updateStatusBar();
             }
         };
-        ThemeBind.backgroundColor(actionBar, Theme.key_dialogBackground, resourcesProvider);
-        ThemeBind.actionBarTitleColor(actionBar, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
-        ThemeBind.actionBarItemsBackgroundColor(actionBar, Theme.key_actionBarActionModeDefaultSelector, resourcesProvider, false);
-        ThemeBind.actionBarItemsColor(actionBar, Theme.key_actionBarActionModeDefaultIcon, resourcesProvider, false);
-        ThemeBind.actionBarItemsColor(actionBar, Theme.key_actionBarActionModeDefaultIcon, resourcesProvider, true);
+        actionBar.setBackgroundColor(getThemedColor(Theme.key_dialogBackground));
+        actionBar.setTitleColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+        actionBar.setItemsBackgroundColor(getThemedColor(Theme.key_actionBarActionModeDefaultSelector), false);
+        actionBar.setItemsColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), false);
+        actionBar.setItemsColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), true);
 
         actionBar.setCastShadows(true);
         actionBar.setExtraHeight(dp(2));
@@ -691,7 +690,7 @@ public class PremiumFeatureBottomSheet extends BottomSheet implements Notificati
 
             title = new TextView(context);
             title.setGravity(Gravity.CENTER_HORIZONTAL);
-            ThemeBind.textColor(title, Theme.key_dialogTextBlack, PremiumFeatureBottomSheet.this.resourcesProvider);
+            title.setTextColor(getThemedColor(Theme.key_dialogTextBlack));
             title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
             title.setTypeface(AndroidUtilities.bold());
 
@@ -700,7 +699,7 @@ public class PremiumFeatureBottomSheet extends BottomSheet implements Notificati
             description = new LinkSpanDrawable.LinksTextView(context);
             description.setGravity(Gravity.CENTER_HORIZONTAL);
             description.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-            ThemeBind.textColor(description, Theme.key_dialogTextBlack, PremiumFeatureBottomSheet.this.resourcesProvider);
+            description.setTextColor(getThemedColor(Theme.key_dialogTextBlack));
             if (!onlySelectedType) {
                 description.setLines(2);
             }

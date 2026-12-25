@@ -36,7 +36,6 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.AnimatedTextView;
 import org.telegram.ui.Components.BlobDrawable;
@@ -528,12 +527,12 @@ public class CaptionStory extends CaptionContainerView {
 
     @Override
     protected int getCaptionPremiumLimit() {
-        return MessagesController.getInstance(currentAccount).config.storyCaptionLengthLimitPremium.get();
+        return MessagesController.getInstance(currentAccount).storyCaptionLengthLimitPremium;
     }
 
     @Override
     protected int getCaptionDefaultLimit() {
-        return MessagesController.getInstance(currentAccount).config.storyCaptionLengthLimitDefault.get();
+        return MessagesController.getInstance(currentAccount).storyCaptionLengthLimitDefault;
     }
 
     private RoundVideoRecorder currentRecorder;
@@ -718,7 +717,7 @@ public class CaptionStory extends CaptionContainerView {
                 .show();
         TextView button = (TextView) d.getButton(DialogInterface.BUTTON_POSITIVE);
         if (button != null) {
-            ThemeBind.textColor(button, Theme.key_text_RedBold, resourcesProvider);
+            button.setTextColor(Theme.getColor(Theme.key_text_RedBold, resourcesProvider));
         }
     }
 

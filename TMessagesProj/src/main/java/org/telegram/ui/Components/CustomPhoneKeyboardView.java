@@ -2,7 +2,6 @@ package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
-import android.graphics.PorterDuff;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -28,7 +27,6 @@ import androidx.core.view.GestureDetectorCompat;
 
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 
 public class CustomPhoneKeyboardView extends ViewGroup {
     public final static int KEYBOARD_HEIGHT_DP = 230;
@@ -154,7 +152,7 @@ public class CustomPhoneKeyboardView extends ViewGroup {
             }
         };
         backButton.setImageResource(R.drawable.msg_clear_input);
-        ThemeBind.colorFilter(backButton, Theme.key_windowBackgroundWhiteBlackText, PorterDuff.Mode.SRC_ATOP);
+        backButton.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         int pad = dp(11);
         backButton.setPadding(pad, pad, pad, pad);
         backButton.setOnClickListener(v -> {});
@@ -164,7 +162,7 @@ public class CustomPhoneKeyboardView extends ViewGroup {
             final View v = views[a];
             if (v == null) continue;
             ScaleStateListAnimator.apply(v, 0.02f, 1.2f);
-            setButtonBackground(v, a);
+            v.setBackground(getButtonDrawable(a));
         }
     }
 
@@ -268,35 +266,12 @@ public class CustomPhoneKeyboardView extends ViewGroup {
             defaultColor, pressedColor, pressedColor);
     }
 
-    // background recolored in place on theme changes (content: listSelector, ripple: listSelector with alpha 30)
-    private static void setButtonBackground(View v, int index) {
-        ThemeBind.selectorBackground(v, getButtonDrawable(index), ThemeBind.of(Theme.key_listSelector), ThemeBind.alpha(Theme.key_listSelector, 30));
-    }
-
-    private int lastBackButtonColor, lastButtonsSelectorColor;
-
-    // called from LoginActivity.updateColors (every theme frame): recolor in place, no allocations
     public void updateColors() {
-        final int backColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
-        if (backColor != lastBackButtonColor || backButton.getColorFilter() == null) {
-            lastBackButtonColor = backColor;
-            backButton.setColorFilter(backColor, PorterDuff.Mode.SRC_ATOP);
-        }
-        final int defaultColor = Theme.getColor(Theme.key_listSelector);
-        final int pressedColor = ColorUtils.setAlphaComponent(defaultColor, 30);
-        final boolean selectorChanged = defaultColor != lastButtonsSelectorColor;
-        lastButtonsSelectorColor = defaultColor;
+        backButton.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         for (int a = 0; a < views.length; a++) {
             View v = views[a];
             if (v != null) {
-                if (v.getBackground() != null) {
-                    if (selectorChanged) {
-                        Theme.setSelectorDrawableColor(v.getBackground(), defaultColor, false);
-                        Theme.setSelectorDrawableColor(v.getBackground(), pressedColor, true);
-                    }
-                } else {
-                    setButtonBackground(v, a);
-                }
+                v.setBackground(getButtonDrawable(a));
 
                 if (v instanceof NumberButtonView) {
                     ((NumberButtonView) v).updateColors();
@@ -305,7 +280,7 @@ public class CustomPhoneKeyboardView extends ViewGroup {
         }
     }
 
-    private final static class NumberButtonView extends View implements Theme.Colorable {
+    private final static class NumberButtonView extends View {
         private final TextPaint numberTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         private final TextPaint symbolsTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         private final String mNumber;
@@ -320,18 +295,12 @@ public class CustomPhoneKeyboardView extends ViewGroup {
             numberTextPaint.setTextSize(dp(24));
             symbolsTextPaint.setTextSize(dp(14));
 
-            applyColors();
+            updateColors();
         }
 
-        private void applyColors() {
+        private void updateColors() {
             numberTextPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
             symbolsTextPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteHintText));
-        }
-
-        @Override
-        public void updateColors() {
-            applyColors();
-            invalidate();
         }
 
         @Override

@@ -20,7 +20,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.VoIPFragment;
-import org.telegram.messenger.voip.OrientationHelper;
+import org.webrtc.OrientationHelper;
 
 public class VoIPWindowView extends FrameLayout {
 

@@ -21,6 +21,8 @@ import android.content.IntentFilter;
 import android.database.Cursor;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Build;
@@ -50,7 +52,6 @@ import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.GalleryAlbums;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
@@ -64,11 +65,10 @@ import org.telegram.messenger.ringtone.RingtoneDataStore;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
-import org.telegram.ui.ActionBar.SimpleActionBarMenu;
+import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.Cells.GraySectionCell;
@@ -77,10 +77,9 @@ import org.telegram.ui.Cells.ShadowSectionCell;
 import org.telegram.ui.Cells.SharedDocumentCell;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.Premium.LimitReachedBottomSheet;
+import org.telegram.ui.Components.blur3.ViewGroupPartRenderer;
 import org.telegram.ui.FilteredSearchView;
 import org.telegram.ui.PhotoPickerActivity;
-
-import org.telegram.utils.gallery.GalleryStore;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -153,7 +152,6 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
     private boolean allowMusic;
 
     private boolean searching;
-    private int preSearchPosition = RecyclerView.NO_POSITION, preSearchOffset;
 
     private boolean sortByName;
 
@@ -229,16 +227,11 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             }
         }
 
-        final SimpleActionBarMenu menu = parentAlert.getHeaderMenu();
+        ActionBarMenu menu = parentAlert.actionBar.createMenu();
         searchItem = menu.addItem(search_button, R.drawable.outline_header_search).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
             @Override
             public void onSearchExpand() {
                 searching = true;
-                // the list's place before the search, to come back to: its first item, how far from the padding
-                final View child = listView.getChildAt(0);
-                final RecyclerView.ViewHolder holder = child != null ? listView.findContainingViewHolder(child) : null;
-                preSearchPosition = holder != null ? holder.getAdapterPosition() : RecyclerView.NO_POSITION;
-                preSearchOffset = child != null ? child.getTop() - listView.getPaddingTop() : 0;
                 sortItem.setVisibility(View.GONE);
                 parentAlert.makeFocusable(searchItem.getSearchField(), true);
             }
@@ -249,12 +242,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                 sortItem.setVisibility(View.VISIBLE);
                 if (listView.getAdapter() != listAdapter) {
                     listView.setAdapter(listAdapter);
-                    // the sheet comes back to where it was before the search (the half state, mostly), if that item is there
-                    if (preSearchPosition != RecyclerView.NO_POSITION && preSearchPosition < listAdapter.getItemCount()) {
-                        layoutManager.scrollToPositionWithOffset(preSearchPosition, preSearchOffset);
-                    }
                 }
-                preSearchPosition = RecyclerView.NO_POSITION;
                 listAdapter.notifyDataSetChanged();
                 searchAdapter.search(null, true);
             }
@@ -274,15 +262,12 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         searchItem.setSearchFieldHint(LocaleController.getString(R.string.Search));
         searchItem.setContentDescription(LocaleController.getString(R.string.Search));
         EditTextBoldCursor editText = searchItem.getSearchField();
-        ThemeBind.textColor(editText, Theme.key_dialogTextBlack, resourcesProvider);
-        ThemeBind.cursorColor(editText, Theme.key_dialogTextBlack, resourcesProvider);
-        ThemeBind.hintTextColor(editText, Theme.key_chat_messagePanelHint, resourcesProvider);
+        editText.setTextColor(getThemedColor(Theme.key_dialogTextBlack));
+        editText.setCursorColor(getThemedColor(Theme.key_dialogTextBlack));
+        editText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));
 
         sortItem = menu.addItem(sort_button, sortByName ? R.drawable.msg_contacts_time : R.drawable.msg_contacts_name);
         sortItem.setContentDescription(LocaleController.getString(R.string.AccDescrContactSorting));
-        // both shown while this layout owns the header (see onHeaderOwned)
-        sortItem.setVisibility(View.GONE);
-        searchItem.setVisibility(View.GONE);
 
         addView(loadingView = new FlickerLoadingView(context, resourcesProvider));
 
@@ -354,19 +339,20 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             }
         };
         listView.setSections();
-        setBlur3Capture(listView);
+        iBlur3Capture = listView;
+        iBlur3CaptureView = listView;
         occupyStatusBar = true;
         occupyNavigationBar = true;
         listView.setSectionsType(RecyclerListView.SECTIONS_TYPE_DATE);
         listView.setVerticalScrollBarEnabled(false);
-        listView.setLayoutManager(layoutManager = new FillLastLinearLayoutManager(context, LinearLayoutManager.VERTICAL, false, AndroidUtilities.dp(56) + parentAlert.getSafeInsetTop(), listView) {
+        listView.setLayoutManager(layoutManager = new FillLastLinearLayoutManager(context, LinearLayoutManager.VERTICAL, false, AndroidUtilities.dp(56) + AndroidUtilities.statusBarHeight, listView) {
             @Override
             public void smoothScrollToPosition(RecyclerView recyclerView, RecyclerView.State state, int position) {
                 LinearSmoothScroller linearSmoothScroller = new LinearSmoothScroller(recyclerView.getContext()) {
                     @Override
                     public int calculateDyToMakeVisible(View view, int snapPreference) {
                         int dy = super.calculateDyToMakeVisible(view, snapPreference);
-                        dy -= (listView.getPaddingTop() - parentAlert.getSafeInsetTop() - AndroidUtilities.dp(56));
+                        dy -= (listView.getPaddingTop() - AndroidUtilities.statusBarHeight - AndroidUtilities.dp(56));
                         return dy;
                     }
 
@@ -405,13 +391,13 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             @Override
             public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                    int offset = parentAlert.getSheetHeaderOffset();
+                    int offset = AndroidUtilities.dp(13);
                     int backgroundPaddingTop = parentAlert.getBackgroundPaddingTop();
-                    int top = parentAlert.getSheetMetrics().itemTop[0] - backgroundPaddingTop - offset;
-                    if (top + backgroundPaddingTop < parentAlert.getHeaderRowHeight()) {
+                    int top = parentAlert.scrollOffsetY[0] - backgroundPaddingTop - offset;
+                    if (top + backgroundPaddingTop < ActionBar.getCurrentActionBarHeight()) {
                         RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(0);
                         if (holder != null) {
-                            final int dy = holder.itemView.getTop() - parentAlert.getSafeInsetTop() - parentAlert.getHeaderRowHeight();
+                            final int dy = holder.itemView.getTop() - AndroidUtilities.statusBarHeight - AndroidUtilities.dp(56);
                             if (dy > 0) {
                                 listView.smoothScrollBy(0, dy);
                             }
@@ -419,7 +405,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                     }
                 }
                 if (newState == RecyclerView.SCROLL_STATE_DRAGGING && searching && listView.getAdapter() == searchAdapter) {
-                    parentAlert.hideSoftInput(parentAlert.getCurrentFocus());
+                    AndroidUtilities.hideKeyboard(parentAlert.getCurrentFocus());
                 }
                 scrolling = newState != RecyclerView.SCROLL_STATE_IDLE;
             }
@@ -440,9 +426,6 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                     isExternalStorageManager = Environment.isExternalStorageManager();
                 }
                 if (!BuildVars.NO_SCOPED_STORAGE && (item.icon == R.drawable.files_storage || item.icon == R.drawable.files_internal) && !isExternalStorageManager) {
-                    if (!parentAlert.checkEditingCaptionLimit()) {
-                        return;
-                    }
                     delegate.startDocumentSelectActivity();
                 } else if (file == null) {
                     if (item.icon == R.drawable.files_gallery) {
@@ -455,10 +438,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                             chatActivity = null;
                         }
 
-                        // the picker's own entries: its edits and selection belong to it
-                        final GalleryAlbums albums = new GalleryAlbums();
-                        albums.update(GalleryStore.peek() != null ? GalleryStore.peek().snapshot() : null, entry -> false);
-                        PhotoPickerActivity fragment = new PhotoPickerActivity(0, albums.allMedia, selectedPhotos, selectedPhotosOrder, 0, chatActivity != null, chatActivity, false);
+                        PhotoPickerActivity fragment = new PhotoPickerActivity(0, MediaController.allMediaAlbumEntry, selectedPhotos, selectedPhotosOrder, 0, chatActivity != null, chatActivity, false);
                         fragment.setDocumentsPicker(true);
                         fragment.setDelegate(new PhotoPickerActivity.PhotoPickerActivityDelegate() {
                             @Override
@@ -494,7 +474,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                         int top = getTopForScroll();
                         prepareAnimation();
                         HistoryEntry he = listAdapter.history.remove(listAdapter.history.size() - 1);
-                        setHeaderTitle(he.title);
+                        parentAlert.actionBar.setTitle(he.title);
                         if (he.dir != null) {
                             listFiles(he.dir);
                         } else {
@@ -512,7 +492,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                         he.scrollItem = holder.getAdapterPosition();
                         he.scrollOffset = child.getTop();
                         he.dir = currentDir;
-                        he.title = getHeaderTitle() != null ? getHeaderTitle().toString() : null;
+                        he.title = parentAlert.actionBar.getTitle();
 
                         prepareAnimation();
                         listAdapter.history.add(he);
@@ -522,7 +502,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                         } else {
                             runAnimation(ANIMATION_FORWARD);
                         }
-                        setHeaderTitle(item.title);
+                        parentAlert.actionBar.setTitle(item.title);
                     }
                 } else {
                     onItemClick(view, item);
@@ -547,7 +527,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             filtersView.cancelClickRunnables(true);
             searchAdapter.addSearchFilter(filtersView.getFilterAt(position));
         });
-        ThemeBind.backgroundColor(filtersView, Theme.key_dialogBackground, resourcesProvider);
+        filtersView.setBackgroundColor(getThemedColor(Theme.key_dialogBackground));
         addView(filtersView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44, Gravity.TOP));
         filtersView.setTranslationY(-AndroidUtilities.dp(44));
         filtersView.setVisibility(INVISIBLE);
@@ -626,7 +606,6 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             public void onAnimationEnd(Animator animation) {
                 super.onAnimationEnd(animation);
                 backgroundListView.setVisibility(View.GONE);
-                invalidateGlass();
                 currentAnimationType = ANIMATION_NONE;
                 listView.setAlpha(1f);
                 listView.setScaleX(1f);
@@ -665,17 +644,6 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
     }
 
     @Override
-    public void checkColors() {
-        try {
-            if (searchItem != null && searchItem.getSearchField() != null) {
-                searchItem.getSearchField().setCursorColor(getThemedColor(Theme.key_dialogTextBlack));
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
-    @Override
     public void onDestroy() {
         try {
             if (receiverRegistered) {
@@ -685,8 +653,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         } catch (Exception e) {
             FileLog.e(e);
         }
-        parentAlert.simpleActionBar.closeSearchField();
-        final SimpleActionBarMenu menu = parentAlert.getHeaderMenu();
+        parentAlert.actionBar.closeSearchField();
+        ActionBarMenu menu = parentAlert.actionBar.createMenu();
         menu.removeView(sortItem);
         menu.removeView(searchItem);
     }
@@ -704,19 +672,6 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
     }
 
     @Override
-    protected void collectCaptureViews(ArrayList<View> out) {
-        // in the order they are drawn: going to or back from a folder, the other folder's list is under the glass too
-        out.add(emptyView);
-        if (indexOfChild(backgroundListView) < indexOfChild(listView)) {
-            out.add(backgroundListView);
-            out.add(listView);
-        } else {
-            out.add(listView);
-            out.add(backgroundListView);
-        }
-    }
-
-    @Override
     public int needsActionBar() {
         return 1;
     }
@@ -728,7 +683,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         }
         View child = listView.getChildAt(0);
         RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findContainingViewHolder(child);
-        int top = (int) child.getY() - parentAlert.getSafeInsetTop() - AndroidUtilities.dp(4) - AndroidUtilities.dp(8);
+        int top = (int) child.getY() - AndroidUtilities.statusBarHeight - AndroidUtilities.dp(4) - AndroidUtilities.dp(8);
         int newOffset = top > 0 && holder != null && holder.getAdapterPosition() == 0 ? top : 0;
         if (top >= 0 && holder != null && holder.getAdapterPosition() == 0) {
             newOffset = top;
@@ -752,15 +707,14 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         return getListTopPadding() + AndroidUtilities.dp(5);
     }
 
-    private int lastAvailableHeight;
-
-    /** The list's top padding: small under the search field or over the keyboard, the half state's otherwise. */
-    private int getListPaddingTop(int availableHeight, boolean searchField) {
+    @Override
+    public void onPreMeasure(int availableWidth, int availableHeight) {
         int padding;
-        if (searchField || parentAlert.sizeNotifierFrameLayout.measureKeyboardHeight() > AndroidUtilities.dp(20)) {
+        if (parentAlert.actionBar.isSearchFieldVisible() || parentAlert.sizeNotifierFrameLayout.measureKeyboardHeight() > AndroidUtilities.dp(20)) {
             padding = AndroidUtilities.dp(56);
+            parentAlert.setAllowNestedScroll(false);
         } else {
-            if (parentAlert.isLandscapeSheet()) {
+            if (!AndroidUtilities.isTablet() && AndroidUtilities.displaySize.x > AndroidUtilities.displaySize.y) {
                 padding = (int) (availableHeight / 3.5f);
             } else {
                 padding = (availableHeight / 5 * 2);
@@ -769,20 +723,12 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             if (padding < 0) {
                 padding = 0;
             }
+            parentAlert.setAllowNestedScroll(true);
         }
-        return padding + parentAlert.getSafeInsetTop();
-    }
-
-    @Override
-    public void onPreMeasure(int availableWidth, int availableHeight) {
-        lastAvailableHeight = availableHeight;
-        final boolean compact = parentAlert.simpleActionBar.isSearchFieldVisible() || parentAlert.sizeNotifierFrameLayout.measureKeyboardHeight() > AndroidUtilities.dp(20);
-        parentAlert.setAllowNestedScroll(!compact);
-        final int padding = getListPaddingTop(availableHeight, compact);
+        padding += AndroidUtilities.statusBarHeight;
         listView.setPaddingWithoutRequestLayout(0, padding, 0, listPaddingBottom);
         FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) filtersView.getLayoutParams();
-        // under the header, which is under the status bar as the list's padding
-        layoutParams.topMargin = parentAlert.getHeaderRowHeight() + parentAlert.getSafeInsetTop();
+        layoutParams.topMargin = ActionBar.getCurrentActionBarHeight();
     }
 
     @Override
@@ -916,8 +862,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             BulletinFactory.of(parentAlert.getContainer(), null).createErrorBulletinSubtitle(LocaleController.formatString("InvalidFormatError", R.string.InvalidFormatError), LocaleController.getString(R.string.ErrorRingtoneInvalidFormat), null).show();
             return false;
         }
-        if (file.length() > MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneSizeMax.get()) {
-            BulletinFactory.of(parentAlert.getContainer(), null).createErrorBulletinSubtitle(LocaleController.formatString("TooLargeError", R.string.TooLargeError), LocaleController.formatString("ErrorRingtoneSizeTooBig", R.string.ErrorRingtoneSizeTooBig, (MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneSizeMax.get() / 1024)), null).show();
+        if (file.length() > MessagesController.getInstance(UserConfig.selectedAccount).ringtoneSizeMax) {
+            BulletinFactory.of(parentAlert.getContainer(), null).createErrorBulletinSubtitle(LocaleController.formatString("TooLargeError", R.string.TooLargeError), LocaleController.formatString("ErrorRingtoneSizeTooBig", R.string.ErrorRingtoneSizeTooBig, (MessagesController.getInstance(UserConfig.selectedAccount).ringtoneSizeMax / 1024)), null).show();
             return false;
         }
 
@@ -931,8 +877,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             millSecond = Integer.MAX_VALUE;
         }
 
-        if (millSecond > MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneDurationMax.get() * 1000) {
-            BulletinFactory.of(parentAlert.getContainer(), null).createErrorBulletinSubtitle(LocaleController.formatString("TooLongError", R.string.TooLongError), LocaleController.formatString("ErrorRingtoneDurationTooLong", R.string.ErrorRingtoneDurationTooLong, MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneDurationMax.get()), null).show();
+        if (millSecond > MessagesController.getInstance(UserConfig.selectedAccount).ringtoneDurationMax * 1000) {
+            BulletinFactory.of(parentAlert.getContainer(), null).createErrorBulletinSubtitle(LocaleController.formatString("TooLongError", R.string.TooLongError), LocaleController.formatString("ErrorRingtoneDurationTooLong", R.string.ErrorRingtoneDurationTooLong, MessagesController.getInstance(UserConfig.selectedAccount).ringtoneDurationMax), null).show();
             return false;
         }
 
@@ -996,7 +942,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                         long fileSize = cursor.getLong(3);
                         String mimeType = cursor.getString(4);
 
-                        if (duration > MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneDurationMax.get() * 1000 || fileSize > MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneSizeMax.get() || (!TextUtils.isEmpty(mimeType) && !("audio/mpeg".equals(mimeType) || !"audio/mpeg4".equals(mimeType)))) {
+                        if (duration > MessagesController.getInstance(UserConfig.selectedAccount).ringtoneDurationMax * 1000 || fileSize > MessagesController.getInstance(UserConfig.selectedAccount).ringtoneSizeMax || (!TextUtils.isEmpty(mimeType) && !("audio/mpeg".equals(mimeType) || !"audio/mpeg4".equals(mimeType)))) {
                             continue;
                         }
                         
@@ -1125,22 +1071,15 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         listRoots();
         updateSearchButton();
         updateEmptyView();
-        setHeaderTitle(LocaleController.getString(R.string.SelectFile));
+        parentAlert.actionBar.setTitle(LocaleController.getString(R.string.SelectFile));
+        sortItem.setVisibility(VISIBLE);
         layoutManager.scrollToPositionWithOffset(0, 0);
     }
 
-    /** The sort and search items are in the header only while this layout owns it. */
-    private boolean headerOwned;
-
     @Override
-    protected void onHeaderOwned(boolean owned) {
-        headerOwned = owned;
-        sortItem.setVisibility(owned ? VISIBLE : GONE);
-        if (owned) {
-            updateSearchButton();
-        } else {
-            searchItem.setVisibility(GONE);
-        }
+    public void onHide() {
+        sortItem.setVisibility(GONE);
+        searchItem.setVisibility(GONE);
     }
 
     private void updateEmptyViewPosition() {
@@ -1172,7 +1111,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             return;
         }
         if (!searchItem.isSearchFieldVisible()) {
-            searchItem.setVisibility(headerOwned && (hasFiles || listAdapter.history.isEmpty()) ? View.VISIBLE : View.GONE);
+            searchItem.setVisibility(hasFiles || listAdapter.history.isEmpty() ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -1190,7 +1129,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         if (listAdapter.history.size() > 0) {
             prepareAnimation();
             HistoryEntry he = listAdapter.history.remove(listAdapter.history.size() - 1);
-            setHeaderTitle(he.title);
+            parentAlert.actionBar.setTitle(he.title);
             int top = getTopForScroll();
             if (he.dir != null) {
                 listFiles(he.dir);
@@ -1747,8 +1686,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                 }
             }
             currentSearchFilters.add(filter);
-            parentAlert.simpleActionBar.setSearchFilter(filter);
-            parentAlert.simpleActionBar.setSearchFieldText("");
+            parentAlert.actionBar.setSearchFilter(filter);
+            parentAlert.actionBar.setSearchFieldText("");
             updateFiltersView(true, null, null, true);
         }
 
@@ -2287,7 +2226,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                             @Override
                             public boolean onPreDraw() {
                                 sharedDocumentCell.getViewTreeObserver().removeOnPreDrawListener(this);
-                                if (parentAlert.simpleActionBar.isActionModeShowed()) {
+                                if (parentAlert.actionBar.isActionModeShowed()) {
                                     messageHashIdTmp.set(messageObject.getId(), messageObject.getDialogId());
                                     sharedDocumentCell.setChecked(selectedMessages.containsKey(messageHashIdTmp), animated);
                                 } else {
@@ -2359,11 +2298,5 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         themeDescriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_IMAGECOLOR | ThemeDescription.FLAG_BACKGROUNDFILTER, new Class[]{SharedDocumentCell.class}, new String[]{"thumbImageView"}, null, null, null, Theme.key_files_folderIconBackground));
         themeDescriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_TEXTCOLOR, new Class[]{SharedDocumentCell.class}, new String[]{"extTextView"}, null, null, null, Theme.key_files_iconText));
         return themeDescriptions;
-    }
-
-    @Override
-    public boolean tabsFollowKeyboard() {
-        // the keyboard is for the search: the tabs stay behind it
-        return false;
     }
 }

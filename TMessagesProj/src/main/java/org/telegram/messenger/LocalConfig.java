@@ -27,11 +27,21 @@ public final class LocalConfig {
 
     public static final String PREFS = "tg_local_config";
     public static final String DEFAULT_HOST = "127.0.0.1";
-    public static final int DEFAULT_PORT = 443;
+    public static final int DEFAULT_PORT = 10443;
     public static final String DEFAULT_OTA_URL =
             "https://github.com/brputktest013-design/Telegram-Android-build/releases/download/ota-latest/ota.json";
     /** Fixed confirmation code submitted automatically (Teamgram's default "none" verifier accepts 12345). */
     public static final String DEFAULT_AUTO_LOGIN_CODE = "12345";
+    /** Teamgram server RSA public key (PKCS#1) baked into the local build. */
+    public static final String DEFAULT_PUBLIC_KEY =
+            "-----BEGIN RSA PUBLIC KEY-----\n" +
+            "MIIBCgKCAQEAvKLEOWTzt9Hn3/9Kdp/RdHcEhzmd8xXeLSpHIIzaXTLJDw8BhJy1\n" +
+            "jR/iqeG8Je5yrtVabqMSkA6ltIpgylH///FojMsX1BHu4EPYOXQgB0qOi6kr08iX\n" +
+            "ZIH9/iOPQOWDsL+Lt8gDG0xBy+sPe/2ZHdzKMjX6O9B4sOsxjFrk5qDoWDrioJor\n" +
+            "AJ7eFAfPpOBf2w73ohXudSrJE0lbQ8pCWNpMY8cB9i8r+WBitcvouLDAvmtnTX7a\n" +
+            "khoDzmKgpJBYliAY4qA73v7u5UIepE8QgV0jCOhxJCPubP8dg+/PlLLVKyxU5Cdi\n" +
+            "QtZj2EMy4s9xlNKzX8XezE0MHEa6bQpnFwIDAQAB\n" +
+            "-----END RSA PUBLIC KEY-----";
 
     private static final String KEY_FILE = "local_server_keys.pem";
 
@@ -107,6 +117,9 @@ public final class LocalConfig {
         }
         try {
             String pem = prefs(context).getString("public_key", "");
+            if (TextUtils.isEmpty(pem)) {
+                pem = DEFAULT_PUBLIC_KEY;
+            }
             if (!TextUtils.isEmpty(pem)) {
                 pem = pem.replace("\r\n", "\n").replace('\r', '\n');
                 if (!pem.endsWith("\n")) {

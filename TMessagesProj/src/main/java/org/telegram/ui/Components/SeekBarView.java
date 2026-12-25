@@ -44,32 +44,13 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.DialogsActivity;
 
 import java.util.ArrayList;
 import java.util.Collections;
 
-public class SeekBarView extends FrameLayout implements Theme.Colorable {
-
-    private int themedOuterColor;
-
-    @Override
-    public void updateColors() {
-        try {
-            if (outerPaint1 != null && outerPaint1.getColor() == themedOuterColor) {
-                final int color = getThemedColor(Theme.key_player_progress);
-                if (color != themedOuterColor) {
-                    themedOuterColor = color;
-                    setOuterColor(color);
-                    invalidate();
-                }
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
+public class SeekBarView extends FrameLayout {
 
     private final SeekBarAccessibilityDelegate seekBarAccessibilityDelegate;
 
@@ -129,7 +110,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
         innerPaint1 = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         outerPaint1 = new Paint(Paint.ANTI_ALIAS_FLAG);
-        outerPaint1.setColor(themedOuterColor = getThemedColor(Theme.key_player_progress));
+        outerPaint1.setColor(getThemedColor(Theme.key_player_progress));
 
         selectorWidth = AndroidUtilities.dp(32);
         thumbSize = AndroidUtilities.dp(24);
@@ -145,7 +126,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
             @Override
             protected TextView createTextView() {
                 final TextView textView = new MarqueeTextView(context);
-                ThemeBind.textColor(textView, Theme.key_player_time, SeekBarView.this.resourcesProvider);
+                textView.setTextColor(getThemedColor(Theme.key_player_time));
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
                 textView.setEllipsize(TextUtils.TruncateAt.END);
                 textView.setSingleLine(true);
