@@ -1361,7 +1361,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                         } else {
                             args.putLong("chat_id", -peerId);
                         }
-                        presentFragment(new ProfileActivity2(args));
+                        presentFragment(new ProfileActivity(args));
                     } else {
                         if (bannedRights == null) {
                             bannedRights = new TLRPC.TL_chatBannedRights();

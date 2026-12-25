@@ -152,7 +152,7 @@ import org.telegram.ui.LocationActivity;
 import org.telegram.ui.PhotoViewer;
 import org.telegram.ui.PremiumPreviewFragment;
 import org.telegram.ui.ProfileActivity;
-import org.telegram.ui.ProfileActivity2;
+import org.telegram.ui.ProfileActivity;
 import org.telegram.ui.ProfileStoriesCollectionTabs;
 import org.telegram.ui.SelectStoriesBottomSheet;
 import org.telegram.ui.Stars.StarsController;
@@ -848,8 +848,8 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
                 dialogId = mediaActivity.getDialogId();
             } else if (fragment instanceof DialogsActivity) {
                 dialogId = fragment.getUserConfig().getClientUserId();
-            } else if (fragment instanceof ProfileActivity2) {
-                final ProfileActivity2 profileActivity = (ProfileActivity2) fragment;
+            } else if (fragment instanceof ProfileActivity) {
+                final ProfileActivity profileActivity = (ProfileActivity) fragment;
                 dialogId = profileActivity.getDialogId();
                 topicId = profileActivity.getTopicId();
 
@@ -3208,7 +3208,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
                         }
                         Bundle args = new Bundle();
                         args.putLong("user_id", user_id);
-                        profileActivity.presentFragment(new ProfileActivity2(args));
+                        profileActivity.presentFragment(new ProfileActivity(args));
                     }
                 } else if (mediaPage.selectedType == TAB_COMMON_GROUPS && view instanceof ProfileSearchCell) {
                     TLRPC.Chat chat = ((ProfileSearchCell) view).getChat();

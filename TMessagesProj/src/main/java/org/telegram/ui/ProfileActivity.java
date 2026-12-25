@@ -880,7 +880,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         } else {
             bundle.putLong("chat_id", -dialogId);
         }
-        return new ProfileActivity2(bundle);
+        return new ProfileActivity(bundle);
     }
 
     public long getTopicId() {
@@ -7199,7 +7199,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             Bundle args = new Bundle();
             args.putLong("user_id", participant.user_id);
             args.putBoolean("preload_messages", true);
-            presentFragment(new ProfileActivity2(args));
+            presentFragment(new ProfileActivity(args));
         }
         return true;
     }

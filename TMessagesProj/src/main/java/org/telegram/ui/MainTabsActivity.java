@@ -835,7 +835,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             args.putBoolean("my_profile", true);
             // args.putBoolean("expandPhoto", true);
             args.putBoolean("hasMainTabs", true);
-            return new ProfileActivity2(args);
+            return new ProfileActivity(args);
         }
         return null;
     }

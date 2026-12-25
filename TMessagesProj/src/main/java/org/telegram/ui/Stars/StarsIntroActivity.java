@@ -4222,7 +4222,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                                 args.putBoolean("my_profile", true);
                             }
                             args.putBoolean("open_gifts", true);
-                            lastFragment.presentFragment(new ProfileActivity2(args));
+                            lastFragment.presentFragment(new ProfileActivity(args));
                         }
                     });
                 }
@@ -4237,7 +4237,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                                 args.putBoolean("my_profile", true);
                             }
                             args.putBoolean("open_gifts", true);
-                            lastFragment.presentFragment(new ProfileActivity2(args));
+                            lastFragment.presentFragment(new ProfileActivity(args));
                         }
                     });
                 }
@@ -4283,7 +4283,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                             args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                             args.putBoolean("my_profile", true);
                             args.putBoolean("open_gifts", true);
-                            lastFragment.presentFragment(new ProfileActivity2(args));
+                            lastFragment.presentFragment(new ProfileActivity(args));
                         }
                     });
                 } else { // sent
@@ -4296,7 +4296,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                                 args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                                 args.putBoolean("my_profile", true);
                                 args.putBoolean("open_gifts", true);
-                                lastFragment.presentFragment(new ProfileActivity2(args));
+                                lastFragment.presentFragment(new ProfileActivity(args));
                             }
                         });
                     }
@@ -4390,7 +4390,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                         final Bundle args = new Bundle();
                         args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                         args.putBoolean("my_profile", true);
-                        lastFragment.presentFragment(new ProfileActivity2(args));
+                        lastFragment.presentFragment(new ProfileActivity(args));
                     }
                 });
                 tableView.addRowLink(getString(R.string.StarGiveawayReason), getString(R.string.StarGiveawayReasonLink), () -> {

@@ -414,7 +414,7 @@ public class StarsReactionsSheet extends BottomSheet implements NotificationCent
                     if (senderDialogId == UserConfig.getInstance(currentAccount).getClientUserId()) {
                         args.putBoolean("my_profile", true);
                     }
-                    lastFragment.presentFragment(new ProfileActivity2(args) {
+                    lastFragment.presentFragment(new ProfileActivity(args) {
                         @Override
                         public void onFragmentDestroy() {
                             super.onFragmentDestroy();

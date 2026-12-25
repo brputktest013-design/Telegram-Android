@@ -1433,7 +1433,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
                 } else {
                     args.putLong("chat_id", -entities.dialogId);
                 }
-                presentFragment(new ProfileActivity2(args, null));
+                presentFragment(new ProfileActivity(args, null));
             }
 
             @Override

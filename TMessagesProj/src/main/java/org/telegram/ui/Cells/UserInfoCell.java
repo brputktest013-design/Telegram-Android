@@ -424,7 +424,7 @@ public class UserInfoCell extends View implements NotificationCenter.Notificatio
                         args.putLong("chat_id", -dialogId);
                     }
                     args.putBoolean("open_common", true);
-                    fragment.presentFragment(new ProfileActivity2(args));
+                    fragment.presentFragment(new ProfileActivity(args));
                 }
                 invalidate();
             }

@@ -1560,7 +1560,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         }
         Bundle args = new Bundle();
         args.putLong("chat_id", chatId);
-        ProfileActivity2 fragment = new ProfileActivity2(args, avatarContainer.getSharedMediaPreloader());
+        ProfileActivity fragment = new ProfileActivity(args, avatarContainer.getSharedMediaPreloader());
         fragment.setChatInfo(chatFull);
         fragment.setPlayProfileAnimation(fragmentView.getMeasuredHeight() > fragmentView.getMeasuredWidth() && avatarContainer.getAvatarImageView().getImageReceiver().hasImageLoaded() && byAvatar ? 2 : 1);
         presentFragment(fragment);

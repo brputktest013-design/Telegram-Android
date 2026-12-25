@@ -2134,7 +2134,7 @@ public class AlertsCreator {
             Bundle args = new Bundle();
             args.putLong("user_id", user.id);
             if (fragment.getMessagesController().checkCanOpenChat(args, fragment)) {
-                fragment.presentFragment(new ProfileActivity2(args));
+                fragment.presentFragment(new ProfileActivity(args));
             }
 
             builder.getDismissRunnable().run();
@@ -2255,7 +2255,7 @@ public class AlertsCreator {
             Bundle args = new Bundle();
             args.putLong("user_id", user.id);
             if (fragment.getMessagesController().checkCanOpenChat(args, fragment)) {
-                fragment.presentFragment(new ProfileActivity2(args));
+                fragment.presentFragment(new ProfileActivity(args));
             }
 
             builder.getDismissRunnable().run();

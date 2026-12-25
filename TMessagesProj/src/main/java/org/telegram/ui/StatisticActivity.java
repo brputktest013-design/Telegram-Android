@@ -3375,7 +3375,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
             Bundle bundle = new Bundle();
             bundle.putLong("user_id", user.id);
             MessagesController.getInstance(UserConfig.selectedAccount).putUser(user, false);
-            fragment.presentFragment(new ProfileActivity2(bundle));
+            fragment.presentFragment(new ProfileActivity(bundle));
         }
 
         public void onLongClick(TLRPC.ChatFull chat, StatisticActivity fragment, AlertDialog[] progressDialog) {

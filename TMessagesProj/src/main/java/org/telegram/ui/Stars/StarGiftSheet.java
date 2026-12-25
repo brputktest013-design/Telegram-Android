@@ -5367,7 +5367,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 args.putLong("chat_id", -did);
             }
             args.putBoolean("open_gifts", true);
-            lastFragment.presentFragment(new ProfileActivity2(args));
+            lastFragment.presentFragment(new ProfileActivity(args));
         }
     }
 
@@ -5588,7 +5588,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                                 }
                                 args.putBoolean("my_profile", true);
                                 args.putBoolean("open_gifts", true);
-                                final ProfileActivity2 profileActivity = new ProfileActivity2(args);
+                                final ProfileActivity profileActivity = new ProfileActivity(args);
                                 lastFragment.presentFragment(profileActivity);
                             })
                         )
@@ -6315,7 +6315,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                                                     }
                                                     args.putBoolean("open_gifts", true);
                                                     args.putBoolean("open_gifts_upgradable", true);
-                                                    presentFragment(new ProfileActivity2(args));
+                                                    presentFragment(new ProfileActivity(args));
                                                 }
                                         )
                                         .show(true);

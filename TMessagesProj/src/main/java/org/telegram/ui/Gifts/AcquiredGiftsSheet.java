@@ -117,7 +117,7 @@ public class AcquiredGiftsSheet extends BottomSheetWithRecyclerListView {
                 args.putLong("chat_id", -did);
             }
             args.putBoolean("open_gifts", true);
-            lastFragment.presentFragment(new ProfileActivity2(args));
+            lastFragment.presentFragment(new ProfileActivity(args));
         }
     }
 

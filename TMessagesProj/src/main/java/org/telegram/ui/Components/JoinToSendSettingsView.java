@@ -155,7 +155,7 @@ public class JoinToSendSettingsView extends LinearLayout {
             ), Theme.getColor(Theme.key_telegram_color_text), () -> {
                 Bundle bundle = new Bundle();
                 bundle.putLong("user_id", chatFull.guard_bot_id);
-                fragment.presentFragment(new ProfileActivity2(bundle));
+                fragment.presentFragment(new ProfileActivity(bundle));
             }));
         } else {
             joinRequestInfoCell.setText(LocaleController.getString(isChannel ?

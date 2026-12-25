@@ -361,7 +361,7 @@ public class InviteLinkBottomSheet extends BottomSheet {
 //                                    AndroidUtilities.runOnUIThread(() -> {
 //                                        Bundle bundle = new Bundle();
 //                                        bundle.putLong("user_id", user.id);
-//                                        ProfileActivity2 profileActivity = new ProfileActivity2(bundle);
+//                                        ProfileActivity profileActivity = new ProfileActivity(bundle);
 //                                        fragment.presentFragment(profileActivity);
 //                                        isNeedReopen = true;
 //                                    }, 100);
@@ -375,7 +375,7 @@ public class InviteLinkBottomSheet extends BottomSheet {
                         AndroidUtilities.runOnUIThread(() -> {
                             Bundle bundle = new Bundle();
                             bundle.putLong("user_id", user.id);
-                            ProfileActivity2 profileActivity = new ProfileActivity2(bundle);
+                            ProfileActivity profileActivity = new ProfileActivity(bundle);
                             fragment.presentFragment(profileActivity);
                             isNeedReopen = true;
                         }, 100);

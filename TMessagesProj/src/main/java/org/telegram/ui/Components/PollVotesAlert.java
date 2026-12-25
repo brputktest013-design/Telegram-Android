@@ -916,7 +916,7 @@ public class PollVotesAlert extends BottomSheet {
                 final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
                 if (lastFragment == null) return;
 
-                final ProfileActivity2 fragment = new ProfileActivity2(args);
+                final ProfileActivity fragment = new ProfileActivity(args);
                 if (lastFragment instanceof ChatActivity) {
                     if (userCell.currentUser != null) {
                         TLRPC.User currentUser = ((ChatActivity) lastFragment).getCurrentUser();

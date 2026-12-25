@@ -2599,7 +2599,7 @@ public class StarsController {
 //                        final Bundle args = new Bundle();
 //                        args.putLong("chat_id", -dialogId);
 //                        args.putBoolean("open_gifts", true);
-//                        final ProfileActivity2 profileActivity = new ProfileActivity2(args);
+//                        final ProfileActivity profileActivity = new ProfileActivity(args);
 //                        profileActivity.whenFullyVisible(() -> {
 //                            AndroidUtilities.runOnUIThread(() -> {
 //                                if (profileActivity.sharedMediaLayout != null) {
@@ -2776,7 +2776,7 @@ public class StarsController {
                         final Bundle args = new Bundle();
                         args.putLong("chat_id", -dialogId);
                         args.putBoolean("open_gifts", true);
-                        final ProfileActivity2 profileActivity = new ProfileActivity2(args);
+                        final ProfileActivity profileActivity = new ProfileActivity(args);
                         profileActivity.whenFullyVisible(() -> {
                             AndroidUtilities.runOnUIThread(() -> {
                                 if (profileActivity.sharedMediaLayout != null) {

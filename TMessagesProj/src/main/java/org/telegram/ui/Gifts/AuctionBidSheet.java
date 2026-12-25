@@ -518,7 +518,7 @@ public class AuctionBidSheet extends BottomSheetWithRecyclerListView implements 
                 args.putLong("chat_id", -did);
             }
             args.putBoolean("open_gifts", true);
-            lastFragment.presentFragment(new ProfileActivity2(args));
+            lastFragment.presentFragment(new ProfileActivity(args));
         }
         if (closeParentSheet != null) {
             closeParentSheet.run();

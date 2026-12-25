@@ -313,7 +313,7 @@ public class BackButtonMenu {
         } else if (dialog.activity == ProfileActivity.class) {
             Bundle bundle = new Bundle();
             bundle.putLong("dialog_id", dialog.dialogId);
-            fragment.presentFragment(new ProfileActivity2(bundle), true);
+            fragment.presentFragment(new ProfileActivity(bundle), true);
         } if (dialog.activity == TopicsFragment.class) {
             Bundle bundle = new Bundle();
             bundle.putLong("chat_id", dialog.chat.id);
