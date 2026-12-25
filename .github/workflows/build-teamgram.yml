@@ -3,6 +3,10 @@ name: Build Teamgram binaries (Termux)
 on:
   workflow_dispatch:
     inputs:
+      teamgram_repo:
+        description: "teamgram-server repo (owner/name)"
+        required: false
+        default: "brputktest013-design/teamgram-server-hudgram"
       teamgram_ref:
         description: "teamgram-server ref"
         required: false
@@ -19,7 +23,7 @@ jobs:
       - name: Checkout Teamgram server
         uses: actions/checkout@v4
         with:
-          repository: teamgram/teamgram-server
+          repository: ${{ inputs.teamgram_repo || 'brputktest013-design/teamgram-server-hudgram' }}
           ref: ${{ inputs.teamgram_ref || 'master' }}
           path: teamgram
 
@@ -46,17 +50,9 @@ jobs:
             echo "==> $name ($pkg)"
             go build -tags=jsoniter -trimpath -ldflags="-s -w" -o "$GITHUB_WORKSPACE/dist/$name" "$pkg"
           }
-          build idgen       ./app/service/idgen/cmd/idgen
-          build status      ./app/service/status/cmd/status
-          build authsession ./app/service/authsession/cmd/authsession
-          build biz         ./app/service/biz/biz/cmd/biz
-          build msg         ./app/messenger/msg/cmd/msg
-          build sync        ./app/messenger/sync/cmd/sync
           build bff         ./app/bff/bff/cmd/bff
           build session     ./app/interface/session/cmd/session
           build gnetway     ./app/interface/gnetway/cmd/gnetway
-          # dfs/media require cgo (chai2010/webp) and are optional for core messaging;
-          # build them separately with an aarch64 cross compiler when needed.
           ls -lh "$GITHUB_WORKSPACE/dist"
 
       - name: Upload binaries
