@@ -28,6 +28,10 @@ jobs:
           go-version: "1.23.x"
           cache-dependency-path: teamgram/go.sum
 
+      - name: Use Teamgram proto v0.231.0 (layer 231)
+        working-directory: teamgram
+        run: go get github.com/teamgram/proto@v0.231.0
+
       - name: Build linux/arm64 binaries
         working-directory: teamgram
         env:
