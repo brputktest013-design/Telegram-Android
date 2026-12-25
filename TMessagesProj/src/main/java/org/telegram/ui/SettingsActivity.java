@@ -861,42 +861,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             case 15:
                 presentSettingFragment(new PremiumPreviewFragment(PremiumPreviewFragment.FEATURES_BUSINESS, "settings"));
                 break;
-            case 16: {
-                // Hudgram: local gifts MVP (server gifts unavailable)
-                try {
-                    final String[] names = ApplicationLoader.applicationContext.getAssets().list("gifts");
-                    java.util.Arrays.sort(names);
-                    CharSequence[] labels = new CharSequence[names.length];
-                    for (int i = 0; i < names.length; i++) {
-                        String n = names[i].replace(".tgs","").replace("_"," ");
-                        labels[i] = n;
-                    }
-                    AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
-                    b.setTitle("Подарки Худграма (" + names.length + ")");
-                    b.setItems(labels, (dialog, which) -> {
-                        try {
-                            String name = names[which];
-                            java.io.File dir = new java.io.File(ApplicationLoader.applicationContext.getCacheDir(), "hudgram_gifts");
-                            if (!dir.exists()) dir.mkdirs();
-                            java.io.File out = new java.io.File(dir, name);
-                            java.io.InputStream in = ApplicationLoader.applicationContext.getAssets().open("gifts/" + name);
-                            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
-                            byte[] buf = new byte[8192]; int r;
-                            while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
-                            fos.close(); in.close();
-                            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", out);
-                            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
-                            intent.setType("application/x-tgsticker");
-                            intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
-                            intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            getParentActivity().startActivity(android.content.Intent.createChooser(intent, "Подарок Худграма"));
-                        } catch (Exception e) { FileLog.e(e); }
-                    });
-                    b.setNegativeButton(getString(R.string.Cancel), null);
-                    showDialog(b.create());
-                } catch (Exception e) { FileLog.e(e); }
+            case 16:
+                UserSelectorBottomSheet.open(0, BirthdayController.getInstance(UserConfig.selectedAccount).getState());
                 break;
-            }
             case 98: {
                 Bundle args = new Bundle();
                 args.putLong("user_id", getUserConfig().getClientUserId());
@@ -904,38 +871,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentFragment(new ProfileActivity2(args));
                 break;
             }
-            case 99: {
-                try {
-                    final String[] names = ApplicationLoader.applicationContext.getAssets().list("gifts");
-                    java.util.Arrays.sort(names);
-                    CharSequence[] labels = new CharSequence[names.length];
-                    for (int i = 0; i < names.length; i++) labels[i] = names[i].replace(".tgs","").replace("_"," ");
-                    AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
-                    b.setTitle("Подарки Худграма (" + names.length + ")");
-                    b.setItems(labels, (dialog, which) -> {
-                        try {
-                            String name = names[which];
-                            java.io.File dir = new java.io.File(ApplicationLoader.applicationContext.getCacheDir(), "hudgram_gifts");
-                            if (!dir.exists()) dir.mkdirs();
-                            java.io.File out = new java.io.File(dir, name);
-                            java.io.InputStream in = ApplicationLoader.applicationContext.getAssets().open("gifts/" + name);
-                            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
-                            byte[] buf = new byte[8192]; int r;
-                            while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
-                            fos.close(); in.close();
-                            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", out);
-                            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
-                            intent.setType("application/x-tgsticker");
-                            intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
-                            intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            getParentActivity().startActivity(android.content.Intent.createChooser(intent, "Подарок Худграма"));
-                        } catch (Exception e) { FileLog.e(e); }
-                    });
-                    b.setNegativeButton(getString(R.string.Cancel), null);
-                    showDialog(b.create());
-                } catch (Exception e) { FileLog.e(e); }
-                break;
-            }
+
 
             case 17:
                 showDialog(AlertsCreator.createSupportAlert(this, resourceProvider));
