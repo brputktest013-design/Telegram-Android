@@ -2902,7 +2902,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (BuildVars.DEBUG_VERSION) {
                 FileLog.d("sim status = " + tm.getSimState());
             }
-            if (codeField.length() == 0 || phoneField.length() == 0) {
+            // Hudgram: allow any number (e.g. +1)
+            if (codeField.length() == 0 && phoneField.length() == 0) {
                 onFieldError(phoneOutlineView, false);
                 return;
             }
