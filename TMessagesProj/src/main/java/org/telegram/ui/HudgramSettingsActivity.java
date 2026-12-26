@@ -55,9 +55,9 @@ public class HudgramSettingsActivity extends BaseFragment {
     }
 
     public static boolean isProfileV2Enabled(Context context) {
-        if (context == null) return false;
+        if (context == null) return true;
         SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_PROFILE_V2, false);
+        return sp.getBoolean(KEY_PROFILE_V2, true);
     }
 
     public static void setProfileV2Enabled(Context context, boolean enabled) {
@@ -169,7 +169,7 @@ public class HudgramSettingsActivity extends BaseFragment {
             }
         }
 
-        boolean v2 = sp.getBoolean(KEY_PROFILE_V2, false);
+        boolean v2 = sp.getBoolean(KEY_PROFILE_V2, true);
         setRowValue("profilev2", v2 ? "включён" : "выключен");
     }
 

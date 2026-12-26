@@ -2087,6 +2087,29 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         scrimBlur3Factory.setLinkedViewsRef(new ReferenceList<>());
     }
 
+    private boolean shouldUseHudgramProfileV2() {
+        try {
+            android.content.Context ctx = getParentActivity();
+            if (ctx == null) ctx = org.telegram.messenger.ApplicationLoader.applicationContext;
+            if (!HudgramSettingsActivity.isProfileV2Enabled(ctx)) return false;
+            if (arguments == null) return false;
+            if (myProfile) return false;
+            if (saved) return false;
+            if (isTopic) return false;
+            if (openGifts || openGiftsUpgradable || openGiftsCollection != 0) return false;
+            if (openCommonChats) return false;
+            if (expandPhoto) return false;
+            if (reportReactionMessageId != 0) return false;
+            if (reportSpam) return false;
+            long did = arguments.getLong("dialog_id", 0);
+            if (did != 0 && org.telegram.messenger.DialogObject.isEncryptedDialog(did)) return false;
+            if (getClass() != ProfileActivity.class) return false;
+            return true;
+        } catch (Throwable ignore) {
+            return false;
+        }
+    }
+
     @Override
     public boolean onFragmentCreate() {
         userId = arguments.getLong("user_id", 0);
@@ -2116,6 +2139,20 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 currentExpandAnimatorValue = 1f;
                 needSendMessage = true;
             }
+        }
+        if (shouldUseHudgramProfileV2()) {
+            final android.os.Bundle args = new android.os.Bundle(arguments);
+            if (getParentLayout() != null) {
+                AndroidUtilities.runOnUIThread(() -> {
+                    try {
+                        if (getParentLayout() != null) {
+                            getParentLayout().presentFragment(new ProfileActivity2(args), true);
+                        }
+                    } catch (Throwable ignore) {}
+                });
+                return false;
+            }
+            // no parent layout yet: fall back to legacy profile for this open
         }
         if (userId != 0) {
             dialogId = arguments.getLong("dialog_id", 0);
