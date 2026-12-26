@@ -6209,10 +6209,6 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         if (org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftId(localGiftId)) {
             final long _localGiftId = localGiftId;
             AndroidUtilities.runOnUIThread(() -> {
-                if (stars > 0 && !org.telegram.ui.Stars.HudgramLocalGifts.canAffordLocal(currentAccount, org.telegram.ui.Stars.HudgramLocalGifts.findGift(_localGiftId), false)) {
-                    // check raw stars bonus
-                }
-                // deduct upgrade stars
                 if (stars > 0) {
                     long bonus = StarsController.getInstance(currentAccount).getLocalStarsBonus();
                     if (bonus < stars) {
@@ -6229,22 +6225,30 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                         messageObject.messageOwner = converted;
                         messageObject.setType();
                     }
-                } else if (savedStarGift != null) {
-                    // no persisted message to update; just mark local
+                    upgradedOnce = true;
+                    upgrade_form = null;
+                    TLRPC.Updates fakeUpdates = org.telegram.ui.Stars.HudgramLocalGifts.buildLocalUpgradeUpdates(messageObject.messageOwner);
+                    if (fakeUpdates != null) {
+                        applyNewGiftFromUpdates(inputStarGift, fakeUpdates, () -> {
+                            button.setLoading(false);
+                            switchPage(PAGE_INFO, true);
+                        });
+                    } else {
+                        button.setLoading(false);
+                        set(messageObject, giftsList);
+                        switchPage(PAGE_INFO, true);
+                    }
+                } else {
+                    if (savedStarGift != null) {
+                        // local saved gift without message: just mark locally
+                    }
+                    upgradedOnce = true;
+                    upgrade_form = null;
+                    button.setLoading(false);
+                    if (messageObject != null) set(messageObject, giftsList);
+                    else if (savedStarGift != null) set(savedStarGift, giftsList);
+                    switchPage(PAGE_INFO, true);
                 }
-                upgradedOnce = true;
-                upgrade_form = null;
-                button.setLoading(false);
-                // refresh current sheet
-                if (messageObject != null) {
-                    set(messageObject, giftsList);
-                } else if (savedStarGift != null) {
-                    set(savedStarGift, giftsList);
-                }
-                switchPage(PAGE_INFO, true);
-                BulletinFactory.of(StarGiftSheet.this.getContainer(), resourcesProvider)
-                        .createSimpleBulletin(R.raw.stars_send, getString(R.string.Gift2UpgradeTitle), getString(R.string.Gift2UpgradeText))
-                        .show(true);
             });
             return;
         }

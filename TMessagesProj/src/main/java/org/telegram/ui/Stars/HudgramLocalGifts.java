@@ -134,10 +134,11 @@ public final class HudgramLocalGifts {
                         if (TextUtils.isEmpty(slug)) slug = slugify(title, "gift_" + giftId);
                         // assets/gifts/base_by_id files are named by gift id (from tgs/by_id), not sticker document id
                         String baseAsset = "gifts/base_by_id/" + giftId + ".tgs";
-                        String modelsDir = "gifts/" + slugify(title, slug) + "/models";
-                        String modelCfg = "gifts/" + slugify(title, slug) + "/models_config.json";
-                        String backCfg = "gifts/" + slugify(title, slug) + "/backdrops_config.json";
-                        String patCfg = "gifts/" + slugify(title, slug) + "/patterns_config.json";
+                        String folder = !TextUtils.isEmpty(slug) ? slug : slugify(title, String.valueOf(giftId));
+                        String modelsDir = "gifts/" + folder + "/models";
+                        String modelCfg = "gifts/" + folder + "/models_config.json";
+                        String backCfg = "gifts/" + folder + "/backdrops_config.json";
+                        String patCfg = "gifts/" + folder + "/patterns_config.json";
                         // prefer explicit folders for the 3 main gifts
                         String special = specialFolder(giftId);
                         if (special != null) {
@@ -481,20 +482,81 @@ public final class HudgramLocalGifts {
     }
 
     private static byte[] readAsset(Context context, String name) {
+        // 1) APK assets
         try {
             InputStream is = context.getAssets().open(name);
             try {
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                byte[] buf = new byte[16384];
-                int r;
-                while ((r = is.read(buf)) != -1) baos.write(buf, 0, r);
-                return baos.toByteArray();
+                return readAll(is);
             } finally {
                 is.close();
             }
-        } catch (Throwable e) {
+        } catch (Throwable ignore) {}
+        // 2) on-device fallbacks (Termux/local assets)
+        try {
+            String mapped = mapExternalAssetPath(name);
+            if (mapped != null) {
+                File f = new File(mapped);
+                if (f.exists() && f.isFile()) {
+                    InputStream is = new java.io.FileInputStream(f);
+                    try { return readAll(is); } finally { is.close(); }
+                }
+            }
+        } catch (Throwable ignore) {}
+        return null;
+    }
+
+    private static String mapExternalAssetPath(String name) {
+        if (name == null) return null;
+        // gifts/<slug>/models/<file>.tgs => tg_gifts_latest/latest_gifts/<slug>/models/<file>.tgs
+        // gifts/<slug>/models_config.json => tg_gifts_latest/latest_gifts/<slug>/config.json
+        // gifts/<slug>/backdrops_config.json => tg_gifts_latest/latest_gifts/<slug>/backdrops.json (or prices-derived later)
+        // gifts/<slug>/patterns_config.json => tg_gifts_latest/latest_gifts/<slug>/patterns.json
+        String prefix = "gifts/";
+        if (!name.startsWith(prefix)) return null;
+        String rest = name.substring(prefix.length());
+        int slash = rest.indexOf('/');
+        if (slash <= 0) return null;
+        String slug = rest.substring(0, slash);
+        String tail = rest.substring(slash + 1);
+        // skip bundled special folder ids used as-is
+        String baseLatest = "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + slug + "/";
+        String baseAssets = "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/";
+        if ("models_config.json".equals(tail)) {
+            File f = new File(baseLatest + "config.json");
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseAssets + "models/" + slug + "/config.json");
+            if (f.exists()) return f.getAbsolutePath();
+            return baseLatest + "config.json";
+        }
+        if ("backdrops_config.json".equals(tail)) {
+            File f = new File(baseAssets + "backdrops/" + slug + "/config.json");
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseLatest + "backdrops.json");
+            if (f.exists()) return f.getAbsolutePath();
             return null;
         }
+        if ("patterns_config.json".equals(tail)) {
+            File f = new File(baseAssets + "patterns/" + slug + "/config.json");
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseLatest + "patterns.json");
+            if (f.exists()) return f.getAbsolutePath();
+            return null;
+        }
+        if (tail.startsWith("models/")) {
+            String file = tail.substring("models/".length());
+            File f = new File(baseLatest + "models/" + file);
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseAssets + "models/" + slug + "/" + file);
+            if (f.exists()) return f.getAbsolutePath();
+            // sometimes model files are directly in models/<slug>/
+            f = new File(baseAssets + "models/" + slug + "/" + file);
+            return f.getAbsolutePath();
+        }
+        if (tail.startsWith("backdrops/") || tail.startsWith("patterns/")) {
+            File f = new File(baseLatest + tail);
+            if (f.exists()) return f.getAbsolutePath();
+        }
+        return baseLatest + tail;
     }
 
     private static byte[] readAll(InputStream is) throws Exception {
@@ -1097,6 +1159,36 @@ public final class HudgramLocalGifts {
         } catch (Throwable e) {
             FileLog.e(e);
         }
+        // on-device filesystem fallback (Termux/local)
+        try {
+            String[] roots = new String[] {
+                "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
+                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
+            };
+            for (String root : roots) {
+                File dir = new File(root);
+                File[] files = dir.exists() && dir.isDirectory() ? dir.listFiles() : null;
+                if (files == null) continue;
+                Arrays.sort(files, (a,b) -> a.getName().compareTo(b.getName()));
+                for (File f : files) {
+                    if (f == null) continue;
+                    String fn = f.getName();
+                    if (!fn.endsWith(".tgs")) continue;
+                    String name = fn.substring(0, fn.length() - 4);
+                    if (byName.containsKey(name)) continue;
+                    ModelDef m = new ModelDef();
+                    m.name = name;
+                    m.file = fn;
+                    m.tgsPath = def.modelsDir + "/" + fn;
+                    m.rarityPermille = 10.0;
+                    m.documentId = stableId(def.slug + "/model/" + name);
+                    out.add(m);
+                    byName.put(name, m);
+                }
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
         return out;
     }
 
@@ -1601,6 +1693,30 @@ public final class HudgramLocalGifts {
             putStateOverride(dialogId, msgId, patch);
         } catch (Throwable e) {
             FileLog.e(e);
+        }
+    }
+
+    /** Build fake Updates containing upgraded local gift message so native upgrade animation can play. */
+    public static TLRPC.Updates buildLocalUpgradeUpdates(TLRPC.Message oldMsg) {
+        try {
+            if (oldMsg == null) return null;
+            TLRPC.Message upgraded = maybeConvertLocalGiftMessage(oldMsg);
+            if (upgraded == null) upgraded = oldMsg;
+            TLRPC.TL_updateNewMessage um = new TLRPC.TL_updateNewMessage();
+            um.message = upgraded;
+            um.pts = 0;
+            um.pts_count = 0;
+            TLRPC.TL_updates updates = new TLRPC.TL_updates();
+            updates.updates = new ArrayList<>();
+            updates.updates.add(um);
+            updates.users = new ArrayList<>();
+            updates.chats = new ArrayList<>();
+            updates.date = (int) (System.currentTimeMillis() / 1000);
+            updates.seq = 0;
+            return updates;
+        } catch (Throwable e) {
+            FileLog.e(e);
+            return null;
         }
     }
 
