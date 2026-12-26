@@ -414,7 +414,9 @@ public final class HudgramLocalGifts {
         try {
             String[] roots = new String[] {
                 "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
-                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
+                "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
+                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug,
+                "/storage/emulated/0/Download/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
             };
             for (String root : roots) {
                 File dir = new File(root);
@@ -790,25 +792,39 @@ public final class HudgramLocalGifts {
         String tail = rest.substring(slash + 1);
         // skip bundled special folder ids used as-is
         String baseLatest = "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + slug + "/";
+        String baseLatestDownload = "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + slug + "/";
         String baseAssets = "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/";
+        String baseAssetsDownload = "/storage/emulated/0/Download/TelegramGiftsAssests/TelegramGiftsAssests/";
         if ("models_config.json".equals(tail)) {
             File f = new File(baseLatest + "config.json");
             if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseLatestDownload + "config.json");
+            if (f.exists()) return f.getAbsolutePath();
             f = new File(baseAssets + "models/" + slug + "/config.json");
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseAssetsDownload + "models/" + slug + "/config.json");
             if (f.exists()) return f.getAbsolutePath();
             return baseLatest + "config.json";
         }
         if ("backdrops_config.json".equals(tail)) {
             File f = new File(baseAssets + "backdrops/" + slug + "/config.json");
             if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseAssetsDownload + "backdrops/" + slug + "/config.json");
+            if (f.exists()) return f.getAbsolutePath();
             f = new File(baseLatest + "backdrops.json");
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseLatestDownload + "backdrops.json");
             if (f.exists()) return f.getAbsolutePath();
             return null;
         }
         if ("patterns_config.json".equals(tail)) {
             File f = new File(baseAssets + "patterns/" + slug + "/config.json");
             if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseAssetsDownload + "patterns/" + slug + "/config.json");
+            if (f.exists()) return f.getAbsolutePath();
             f = new File(baseLatest + "patterns.json");
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseLatestDownload + "patterns.json");
             if (f.exists()) return f.getAbsolutePath();
             return null;
         }
@@ -816,16 +832,35 @@ public final class HudgramLocalGifts {
             String file = tail.substring("models/".length());
             File f = new File(baseLatest + "models/" + file);
             if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseLatestDownload + "models/" + file);
+            if (f.exists()) return f.getAbsolutePath();
             f = new File(baseAssets + "models/" + slug + "/" + file);
             if (f.exists()) return f.getAbsolutePath();
-            // sometimes model files are directly in models/<slug>/
-            f = new File(baseAssets + "models/" + slug + "/" + file);
-            return f.getAbsolutePath();
+            f = new File(baseAssetsDownload + "models/" + slug + "/" + file);
+            if (f.exists()) return f.getAbsolutePath();
+            // default
+            return new File(baseLatest + "models/" + file).getAbsolutePath();
         }
         if (tail.startsWith("backdrops/") || tail.startsWith("patterns/")) {
             File f = new File(baseLatest + tail);
             if (f.exists()) return f.getAbsolutePath();
+            f = new File(baseLatestDownload + tail);
+            if (f.exists()) return f.getAbsolutePath();
         }
+        // base_by_id/<id>.tgs may exist in Download/https or Download
+        if (rest.startsWith("base_by_id/")) {
+            String fn = rest.substring("base_by_id/".length());
+            File f = new File("/storage/emulated/0/Download/https/gift_" + fn);
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File("/storage/emulated/0/Download/https/" + fn);
+            if (f.exists()) return f.getAbsolutePath();
+            f = new File("/storage/emulated/0/Download/" + fn);
+            if (f.exists()) return f.getAbsolutePath();
+        }
+        File f = new File(baseLatest + tail);
+        if (f.exists()) return f.getAbsolutePath();
+        f = new File(baseLatestDownload + tail);
+        if (f.exists()) return f.getAbsolutePath();
         return baseLatest + tail;
     }
 
@@ -1426,7 +1461,9 @@ public final class HudgramLocalGifts {
         try {
             String[] roots = new String[] {
                 "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
-                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
+                "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
+                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug,
+                "/storage/emulated/0/Download/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
             };
             for (String root : roots) {
                 File dir = new File(root);
