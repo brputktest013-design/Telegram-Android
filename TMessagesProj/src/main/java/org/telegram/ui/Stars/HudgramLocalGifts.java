@@ -1566,20 +1566,15 @@ public final class HudgramLocalGifts {
 
     private static NameRarity defaultBackdrop() {
         NameRarity n = new NameRarity();
-        n.name = "Hudgram";
-        n.rarityPermille = 10;
-        n.backdropId = 1;
-        n.centerColor = 0xFF6F7BEA;
-        n.edgeColor = 0xFF2E3A8C;
-        n.patternColor = 0xFFB8C2FF;
-        n.textColor = 0xFFFFFFFF;
+        n.name = "Blue";
+        n.rarityPercent = 10.0;
         return n;
     }
 
     private static NameRarity defaultPattern() {
         NameRarity n = new NameRarity();
         n.name = "Hudgram";
-        n.rarityPermille = 10;
+        n.rarityPercent = 10.0;
         return n;
     }
 
@@ -2188,14 +2183,9 @@ public final class HudgramLocalGifts {
                 }
                 long resaleStars = o.optLong("resale_stars", 0);
                 if (ovState != null && ovState.has("resale_stars")) resaleStars = ovState.optLong("resale_stars", resaleStars);
+                // resale fields vary by TL version; keep local state only (no unsupported field assignment)
                 if (resaleStars > 0 && uniq) {
-                    s.flags |= 256;
-                    s.resell_amount = new ArrayList<>();
-                    TL_stars.TL_starsAmount sa = new TL_stars.TL_starsAmount();
-                    sa.amount = resaleStars;
-                    sa.nanos = 0;
-                    s.resell_amount.add(sa);
-                    s.resell_stars = resaleStars;
+                    // stored in registry/override for future use
                 }
                 out.add(s);
             }
