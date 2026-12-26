@@ -1,7 +1,13 @@
 package org.telegram.ui.Stars;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Base64;
 
@@ -13,6 +19,7 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.LocalConfig;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
@@ -33,9 +40,14 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * Hudgram local gifts: full Telegram gifts catalog from bundled assets.
@@ -54,6 +66,27 @@ public final class HudgramLocalGifts {
     private static final int LOCAL_DC_ID = 2;
     private static final long GIFT_ID_BASE = 8_100_000_000_000L;
     private static final Object LOCK = new Object();
+    private static final Object ZIP_LOCK = new Object();
+
+    // On-device archive with all gift upgrade models (tgs). Read directly on demand, never bundled in APK.
+    private static final String[] GIFT_ARCHIVE_NAMES = new String[] {
+            "/storage/emulated/0/Download/all-tgs.zip",
+            "/storage/emulated/0/Download/alltgs.zip",
+            "/sdcard/Download/all-tgs.zip",
+            "/sdcard/Download/alltgs.zip"
+    };
+    private static ZipFile giftZip;
+    private static String giftZipPath;
+    private static long giftZipSize = -1;
+    private static long giftZipMtime = -1;
+    private static HashMap<String, String[]> zipModelIndex;
+    private static final LinkedHashMap<String, byte[]> zipModelCache =
+            new LinkedHashMap<String, byte[]>(32, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
+                    return size() > 48;
+                }
+            };
 
     private static ArrayList<TL_stars.StarGift> catalog;
     private static final HashMap<Long, GiftDef> DEFS = new HashMap<>();
@@ -392,7 +425,220 @@ public final class HudgramLocalGifts {
                 }
             }
         } catch (Throwable ignore) {}
+        try {
+            String[] zipFiles = getGiftArchiveModels(def.slug);
+            if (zipFiles != null && zipFiles.length > 0) return true;
+        } catch (Throwable ignore) {}
         return false;
+    }
+
+    // --------------------- on-device all-tgs.zip archive ---------------------
+
+    /** Folder names inside all-tgs.zip sometimes differ from catalog slugs. */
+    private static String zipFolderForSlug(String slug) {
+        if ("b_day_candle".equals(slug)) return "bday_candle";
+        if ("jack_in_the_box".equals(slug)) return "jackinthebox";
+        if ("bday_candle".equals(slug)) return "bday_candle";
+        if ("jackinthebox".equals(slug)) return "jackinthebox";
+        return slug;
+    }
+
+    private static ArrayList<String> giftArchiveCandidates(Context context) {
+        ArrayList<String> out = new ArrayList<>();
+        try {
+            if (context != null) {
+                SharedPreferences cfg = LocalConfig.prefs(context);
+                String custom = cfg != null ? cfg.getString("gift_archive_path", "") : "";
+                if (!TextUtils.isEmpty(custom)) out.add(custom.trim());
+            }
+        } catch (Throwable ignore) {}
+        out.addAll(Arrays.asList(GIFT_ARCHIVE_NAMES));
+        try {
+            if (context != null) {
+                File ext = context.getExternalFilesDir(null);
+                if (ext != null) {
+                    out.add(new File(ext, "all-tgs.zip").getAbsolutePath());
+                    out.add(new File(ext, "alltgs.zip").getAbsolutePath());
+                }
+                File root = context.getFilesDir();
+                if (root != null) {
+                    out.add(new File(root, "all-tgs.zip").getAbsolutePath());
+                    out.add(new File(root, "alltgs.zip").getAbsolutePath());
+                }
+            }
+        } catch (Throwable ignore) {}
+        return out;
+    }
+
+    private static ZipFile ensureGiftZipLocked(Context context) {
+        ArrayList<String> candidates = giftArchiveCandidates(context);
+        for (int i = 0; i < candidates.size(); i++) {
+            String path = candidates.get(i);
+            if (TextUtils.isEmpty(path)) continue;
+            try {
+                File f = new File(path);
+                if (!f.isFile() || !f.canRead() || f.length() <= 0) continue;
+                long len = f.length();
+                long mtime = f.lastModified();
+                if (giftZip != null && path.equals(giftZipPath) && len == giftZipSize && mtime == giftZipMtime) {
+                    return giftZip;
+                }
+                ZipFile zf = new ZipFile(f);
+                HashMap<String, LinkedHashMap<String, Boolean>> tmp = new HashMap<>();
+                Enumeration<? extends ZipEntry> en = zf.entries();
+                while (en.hasMoreElements()) {
+                    ZipEntry e = en.nextElement();
+                    if (e == null || e.isDirectory()) continue;
+                    String n = e.getName();
+                    String rest = null;
+                    if (n.startsWith("models/")) {
+                        rest = n.substring("models/".length());
+                    } else if (n.startsWith("TelegramGiftsAssests/models/")) {
+                        rest = n.substring("TelegramGiftsAssests/models/".length());
+                    } else if (n.startsWith("TelegramGiftsAssets/models/")) {
+                        rest = n.substring("TelegramGiftsAssets/models/".length());
+                    }
+                    if (rest == null) continue;
+                    int slash = rest.indexOf('/');
+                    if (slash <= 0 || slash >= rest.length() - 1) continue;
+                    String folder = rest.substring(0, slash);
+                    String fn = rest.substring(slash + 1);
+                    if (fn.indexOf('/') >= 0 || !fn.endsWith(".tgs") || fn.length() <= 4) continue;
+                    LinkedHashMap<String, Boolean> files = tmp.get(folder);
+                    if (files == null) {
+                        files = new LinkedHashMap<>();
+                        tmp.put(folder, files);
+                    }
+                    files.put(fn, Boolean.TRUE);
+                }
+                HashMap<String, String[]> index = new HashMap<>();
+                for (Map.Entry<String, LinkedHashMap<String, Boolean>> ent : tmp.entrySet()) {
+                    String[] arr = ent.getValue().keySet().toArray(new String[0]);
+                    Arrays.sort(arr);
+                    index.put(ent.getKey(), arr);
+                }
+                closeGiftZipLocked();
+                giftZip = zf;
+                giftZipPath = path;
+                giftZipSize = len;
+                giftZipMtime = mtime;
+                zipModelIndex = index;
+                zipModelCache.clear();
+                return giftZip;
+            } catch (Throwable ignore) {
+                // try next candidate
+            }
+        }
+        closeGiftZipLocked();
+        return null;
+    }
+
+    private static void closeGiftZipLocked() {
+        try {
+            if (giftZip != null) giftZip.close();
+        } catch (Throwable ignore) {}
+        giftZip = null;
+        giftZipPath = null;
+        giftZipSize = -1;
+        giftZipMtime = -1;
+        zipModelIndex = null;
+        zipModelCache.clear();
+    }
+
+    private static String[] getGiftArchiveModels(String slug) {
+        if (TextUtils.isEmpty(slug)) return null;
+        synchronized (ZIP_LOCK) {
+            if (ensureGiftZipLocked(ApplicationLoader.applicationContext) == null || zipModelIndex == null) return null;
+            return zipModelIndex.get(zipFolderForSlug(slug));
+        }
+    }
+
+    private static byte[] readGiftArchiveModel(String folder, String file) {
+        if (TextUtils.isEmpty(folder) || TextUtils.isEmpty(file)) return null;
+        String zipFolder = zipFolderForSlug(folder);
+        String key = zipFolder + "/" + file;
+        synchronized (ZIP_LOCK) {
+            if (zipModelCache.containsKey(key)) return zipModelCache.get(key);
+            ZipFile zf = ensureGiftZipLocked(ApplicationLoader.applicationContext);
+            if (zf == null) return null;
+            try {
+                ZipEntry entry = zf.getEntry("models/" + key);
+                if (entry == null) entry = zf.getEntry("TelegramGiftsAssests/models/" + key);
+                if (entry == null) entry = zf.getEntry("TelegramGiftsAssets/models/" + key);
+                if (entry == null) return null;
+                InputStream is = zf.getInputStream(entry);
+                byte[] data = null;
+                try {
+                    data = readAll(is);
+                } finally {
+                    try { is.close(); } catch (Throwable ignore) {}
+                }
+                if (data != null) zipModelCache.put(key, data);
+                return data;
+            } catch (Throwable ignore) {
+                return null;
+            }
+        }
+    }
+
+    private static byte[] readGiftArchiveAsset(String name) {
+        if (name == null || !name.startsWith("gifts/")) return null;
+        String rest = name.substring("gifts/".length());
+        int marker = rest.indexOf("/models/");
+        if (marker <= 0) return null;
+        String folder = rest.substring(0, marker);
+        String file = rest.substring(marker + "/models/".length());
+        if (TextUtils.isEmpty(file) || file.indexOf('/') >= 0) return null;
+        return readGiftArchiveModel(folder, file);
+    }
+
+    /** True when an accessible all-tgs.zip archive is found. */
+    public static boolean isGiftArchiveAvailable() {
+        synchronized (ZIP_LOCK) {
+            return ensureGiftZipLocked(ApplicationLoader.applicationContext) != null;
+        }
+    }
+
+    /** Number of model folders discovered in all-tgs.zip (0 if archive is unavailable). */
+    public static int getGiftArchiveFolderCount() {
+        synchronized (ZIP_LOCK) {
+            if (ensureGiftZipLocked(ApplicationLoader.applicationContext) == null || zipModelIndex == null) return 0;
+            return zipModelIndex.size();
+        }
+    }
+
+    /** Path of the archive in use, or null. */
+    public static String getGiftArchivePath() {
+        synchronized (ZIP_LOCK) {
+            if (ensureGiftZipLocked(ApplicationLoader.applicationContext) == null) return null;
+            return giftZipPath;
+        }
+    }
+
+    public static boolean hasAllFilesAccess() {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                return Environment.isExternalStorageManager();
+            }
+        } catch (Throwable ignore) {}
+        return true;
+    }
+
+    /** Opens Android's "All files access" screen for this app (needed to read Download/all-tgs.zip on Android 11+). */
+    public static void requestGiftArchiveAccess(Activity activity) {
+        if (activity == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:" + activity.getPackageName()));
+                try {
+                    activity.startActivity(intent);
+                } catch (Throwable e) {
+                    Intent all = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                    activity.startActivity(all);
+                }
+            }
+        } catch (Throwable ignore) {}
     }
 
     /** Gifts can be upgraded locally only when Telegram metadata allows upgrade AND real unique model assets exist.
@@ -520,6 +766,11 @@ public final class HudgramLocalGifts {
                     try { return readAll(is); } finally { is.close(); }
                 }
             }
+        } catch (Throwable ignore) {}
+        // 3) on-device all-tgs.zip archive
+        try {
+            byte[] zipped = readGiftArchiveAsset(name);
+            if (zipped != null) return zipped;
         } catch (Throwable ignore) {}
         return null;
     }
@@ -1186,6 +1437,27 @@ public final class HudgramLocalGifts {
                     if (f == null) continue;
                     String fn = f.getName();
                     if (!fn.endsWith(".tgs")) continue;
+                    String name = fn.substring(0, fn.length() - 4);
+                    if (byName.containsKey(name)) continue;
+                    ModelDef m = new ModelDef();
+                    m.name = name;
+                    m.file = fn;
+                    m.tgsPath = def.modelsDir + "/" + fn;
+                    m.rarityPermille = 10.0;
+                    m.documentId = stableId(def.slug + "/model/" + name);
+                    out.add(m);
+                    byName.put(name, m);
+                }
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+        // on-device all-tgs.zip source (remaining upgrade models)
+        try {
+            String[] zipFiles = getGiftArchiveModels(def.slug);
+            if (zipFiles != null) {
+                for (String fn : zipFiles) {
+                    if (fn == null || !fn.endsWith(".tgs")) continue;
                     String name = fn.substring(0, fn.length() - 4);
                     if (byName.containsKey(name)) continue;
                     ModelDef m = new ModelDef();

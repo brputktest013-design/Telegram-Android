@@ -1,0 +1,392 @@
+package org.telegram.ui;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocalConfig;
+import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.Utilities;
+import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.HeaderCell;
+import org.telegram.ui.Cells.ShadowSectionCell;
+import org.telegram.ui.Cells.TextInfoPrivacyCell;
+import org.telegram.ui.Cells.TextSettingsCell;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Stars.HudgramLocalGifts;
+import org.telegram.ui.Stars.StarsController;
+
+/**
+ * Hudgram hidden settings: runtime local-server config, local stars, gift model archive access,
+ * Profile v2 toggle. Opened by long-pressing the version row in Settings (or from the debug menu).
+ */
+public class HudgramSettingsActivity extends BaseFragment {
+
+    private static final String PREFS = LocalConfig.PREFS;
+    private static final String KEY_PROFILE_V2 = "profile_v2_enabled";
+
+    public static final String KEY_PLUGINS_ENABLED = "extera_plugins_enabled";
+
+    private LinearLayout content;
+    private TextInfoPrivacyCell archiveInfo;
+    private TextInfoPrivacyCell starsInfo;
+
+    private interface TextCallback {
+        void onText(String value);
+    }
+
+    public static boolean isProfileV2Enabled(Context context) {
+        if (context == null) return false;
+        SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return sp.getBoolean(KEY_PROFILE_V2, false);
+    }
+
+    public static void setProfileV2Enabled(Context context, boolean enabled) {
+        if (context == null) return;
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_PROFILE_V2, enabled).apply();
+    }
+
+    @Override
+    public View createView(Context context) {
+        actionBar.setTitle("Hudgram — скрытые настройки");
+        actionBar.setBackButtonImage(R.drawable.ic_ab_back);
+        actionBar.setAllowOverlayTitle(false);
+        actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+            @Override
+            public void onItemClick(int id) {
+                if (id == -1) {
+                    finishFragment();
+                }
+            }
+        });
+
+        fragmentView = new FrameLayout(context);
+        FrameLayout frameLayout = (FrameLayout) fragmentView;
+        frameLayout.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray, resourceProvider));
+
+        ScrollView scrollView = new ScrollView(context);
+        scrollView.setFillViewport(true);
+        scrollView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray, resourceProvider));
+        frameLayout.addView(scrollView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+
+        content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        scrollView.addView(content, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        buildContent(context);
+        return fragmentView;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refresh();
+    }
+
+    private void buildContent(Context context) {
+        addHeader(context, "СЕРВЕР TEAMGRAM");
+        addRow(context, "Адрес сервера", v -> editServer());
+        addRow(context, "Код автологина", v -> editAutoCode());
+        addRow(context, "OTA URL", v -> editOtaUrl());
+        addInfo(context, "Адрес и порт применяются к активным подключениям сразу. Код автологина 12345 используется по умолчанию; пустое значение или «off» отключает автовход. Для теста у друга нужно указать публичный адрес вашего TCP-туннеля.");
+
+        addHeader(context, "ЗВЁЗДЫ И ПОДАРКИ");
+        addRow(context, "Локальный баланс звёзд", v -> editStars());
+        addRow(context, "Доступ ко всем файлам", v -> onStorageAccessRow());
+        addRow(context, "Архив моделей all-tgs.zip", v -> onArchiveRow());
+        archiveInfo = addInfo(context, "");
+        addInfo(context, "Модели апгрейдов читаются из Download/all-tgs.zip напрямую. Апгрейд доступен только при наличии реальной модели подарка — базовая модель больше не используется. На Android 11+ нужно выдать приложению доступ «Ко всем файлам».");
+
+        addHeader(context, "ИНТЕРФЕЙС");
+        addRow(context, "Профиль v2 (эксперимент)", v -> toggleProfileV2());
+        addRow(context, "Открыть профиль v2 (тест)", v -> openProfileV2Preview());
+        addInfo(context, "Профиль v2 сейчас в тестовом режиме: открывается отдельным экраном-превью. Основной профиль не заменяется автоматически, чтобы не ломать совместимость.");
+
+        addHeader(context, "ПЛАГИНЫ");
+        addRow(context, "Плагины exteraGram", v -> showPluginsInfo());
+        addInfo(context, "Совместимость с плагинами exteraGram подключается отдельно.");
+    }
+
+    private void refresh() {
+        if (content == null) return;
+        Context context = getContext();
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+
+        setRowValue("server", LocalConfig.getHost(context, 1) + ":" + LocalConfig.getPort(context, 1));
+        String code = LocalConfig.getAutoLoginCode(context);
+        setRowValue("autocode", TextUtils.isEmpty(code) ? "выключен" : code);
+        setRowValue("ota", LocalConfig.getOtaUrl(context));
+
+        long stars = 0;
+        try {
+            stars = StarsController.getInstance(currentAccount).getLocalStarsBonus();
+        } catch (Throwable ignore) {}
+        setRowValue("stars", stars + " ⭐");
+
+        boolean allFiles = HudgramLocalGifts.hasAllFilesAccess();
+        setRowValue("storage", allFiles ? "Разрешён" : "Нужно разрешить");
+
+        boolean archive = false;
+        try {
+            archive = HudgramLocalGifts.isGiftArchiveAvailable();
+        } catch (Throwable ignore) {}
+        if (archive) {
+            int folders = 0;
+            String path = null;
+            try {
+                folders = HudgramLocalGifts.getGiftArchiveFolderCount();
+                path = HudgramLocalGifts.getGiftArchivePath();
+            } catch (Throwable ignore) {}
+            setRowValue("archive", "найден · " + folders + " папок");
+            if (archiveInfo != null) {
+                archiveInfo.setText("Файл: " + (path != null ? path : "all-tgs.zip") + "\nМодели подарков загружаются из архива по мере открытия апгрейда.");
+            }
+        } else {
+            setRowValue("archive", allFiles ? "не найден" : "нет доступа");
+            if (archiveInfo != null) {
+                archiveInfo.setText("Ожидается /storage/emulated/0/Download/all-tgs.zip\n" +
+                        (allFiles ? "Файл не найден или повреждён." : "Выдайте доступ «Ко всем файлам», чтобы приложение могло читать архив в Download."));
+            }
+        }
+
+        boolean v2 = sp.getBoolean(KEY_PROFILE_V2, false);
+        setRowValue("profilev2", v2 ? "включён" : "выключен");
+    }
+
+    private final java.util.HashMap<String, TextSettingsCell> rows = new java.util.HashMap<>();
+
+    private TextSettingsCell addRow(Context context, String title, View.OnClickListener listener) {
+        TextSettingsCell cell = new TextSettingsCell(context, resourceProvider);
+        cell.setBackground(Theme.getSelectorDrawable(true));
+        cell.setTextAndValue(title, "", true);
+        cell.setOnClickListener(listener);
+        content.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        rows.put(rowKey(title), cell);
+        return cell;
+    }
+
+    private static String rowKey(String title) {
+        if (title.startsWith("Адрес")) return "server";
+        if (title.startsWith("Код")) return "autocode";
+        if (title.startsWith("OTA")) return "ota";
+        if (title.startsWith("Локальный")) return "stars";
+        if (title.startsWith("Доступ")) return "storage";
+        if (title.startsWith("Архив")) return "archive";
+        if (title.startsWith("Профиль v2 (эксперимент)")) return "profilev2";
+        if (title.startsWith("Открыть профиль")) return "profilev2test";
+        return title;
+    }
+
+    private void setRowValue(String key, String value) {
+        TextSettingsCell cell = rows.get(key);
+        if (cell == null) return;
+        CharSequence title = cell.getTextView().getText();
+        cell.setTextAndValue(title, value == null ? "" : value, true);
+    }
+
+    private void addHeader(Context context, String title) {
+        ShadowSectionCell section = new ShadowSectionCell(context, resourceProvider);
+        content.addView(section, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        HeaderCell header = new HeaderCell(context, resourceProvider);
+        header.setText(title);
+        content.addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+    }
+
+    private TextInfoPrivacyCell addInfo(Context context, String text) {
+        TextInfoPrivacyCell info = new TextInfoPrivacyCell(context, resourceProvider);
+        info.setText(text);
+        content.addView(info, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        return info;
+    }
+
+    private void editServer() {
+        final Context context = getContext();
+        if (context == null) return;
+        String host = LocalConfig.getHost(context, 1);
+        int port = LocalConfig.getPort(context, 1);
+        showInputDialog("Адрес сервера (host:port)", host + ":" + port, InputType.TYPE_CLASS_TEXT, value -> {
+            String input = value == null ? "" : value.trim();
+            if (TextUtils.isEmpty(input)) return;
+            String newHost = input;
+            int newPort = LocalConfig.DEFAULT_PORT;
+            int colon = input.lastIndexOf(':');
+            if (colon > 0 && colon < input.length() - 1) {
+                newHost = input.substring(0, colon).trim();
+                try {
+                    newPort = Integer.parseInt(input.substring(colon + 1).trim());
+                } catch (Throwable ignore) {
+                    newPort = LocalConfig.DEFAULT_PORT;
+                }
+            }
+            if (TextUtils.isEmpty(newHost) || newPort <= 0 || newPort > 65535) {
+                toast("Некорректный адрес");
+                return;
+            }
+            SharedPreferences.Editor e = LocalConfig.prefs(context).edit();
+            e.putString("host", newHost);
+            e.putInt("port", newPort);
+            for (int dc = 1; dc <= 5; dc++) {
+                e.remove("dc" + dc + "_host");
+                e.remove("dc" + dc + "_port");
+            }
+            e.apply();
+            LocalConfig.applyToActiveConnections(context);
+            toast("Сервер: " + newHost + ":" + newPort);
+            refresh();
+        });
+    }
+
+    private void editAutoCode() {
+        final Context context = getContext();
+        if (context == null) return;
+        showInputDialog("Код автологина (off — выключить)", LocalConfig.getAutoLoginCode(context), InputType.TYPE_CLASS_TEXT, value -> {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("auto_code", value == null ? "" : value.trim()).apply();
+            refresh();
+        });
+    }
+
+    private void editOtaUrl() {
+        final Context context = getContext();
+        if (context == null) return;
+        showInputDialog("OTA URL", LocalConfig.getOtaUrl(context), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI, value -> {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("ota_url", value == null ? "" : value.trim()).apply();
+            refresh();
+        });
+    }
+
+    private void editStars() {
+        final Context context = getContext();
+        if (context == null) return;
+        long current = 0;
+        try {
+            current = StarsController.getInstance(currentAccount).getLocalStarsBonus();
+        } catch (Throwable ignore) {}
+        showInputDialog("Локальный баланс звёзд (сейчас " + current + ")", "", InputType.TYPE_CLASS_NUMBER, value -> {
+            long target;
+            try {
+                target = Long.parseLong(value.trim());
+            } catch (Throwable ignore) {
+                toast("Введите число");
+                return;
+            }
+            if (target < 0) target = 0;
+            try {
+                StarsController c = StarsController.getInstance(currentAccount);
+                c.addLocalStarsBonus(target - c.getLocalStarsBonus());
+            } catch (Throwable ignore) {}
+            refresh();
+        });
+    }
+
+    private void onStorageAccessRow() {
+        if (HudgramLocalGifts.hasAllFilesAccess()) {
+            refresh();
+            toast("Доступ уже разрешён");
+        } else {
+            Activity activity = getParentActivity();
+            if (activity != null) {
+                toast("Включите «Разрешить управление всеми файлами» для Hudgram");
+                HudgramLocalGifts.requestGiftArchiveAccess(activity);
+            }
+        }
+    }
+
+    private void onArchiveRow() {
+        if (!HudgramLocalGifts.hasAllFilesAccess()) {
+            onStorageAccessRow();
+            return;
+        }
+        refresh();
+        if (HudgramLocalGifts.isGiftArchiveAvailable()) {
+            toast("Архив найден: " + HudgramLocalGifts.getGiftArchiveFolderCount() + " папок");
+        } else {
+            toast("all-tgs.zip не найден в Download");
+        }
+    }
+
+    private void toggleProfileV2() {
+        Context context = getContext();
+        if (context == null) return;
+        boolean enabled = !isProfileV2Enabled(context);
+        setProfileV2Enabled(context, enabled);
+        toast(enabled ? "Флаг Profile v2 включён" : "Флаг Profile v2 выключен");
+        refresh();
+    }
+
+    private void openProfileV2Preview() {
+        try {
+            long selfId = getUserConfig().getClientUserId();
+            presentFragment(ProfileActivity2.of(selfId));
+        } catch (Throwable t) {
+            toast("Не удалось открыть Profile v2: " + t.getMessage());
+        }
+    }
+
+    private void showPluginsInfo() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourceProvider);
+        builder.setTitle("Плагины exteraGram");
+        builder.setMessage("Загрузчик плагинов exteraGram пока не перенесён.\n\n" +
+                "Это отдельная крупная интеграция (Python/Chaquopy, hook-API, загрузка .py-плагинов и правки UI). " +
+                "В этой сборке сначала закрепляем: подарки из all-tgs.zip, скрытые настройки и тестовый Profile v2.");
+        builder.setPositiveButton("OK", null);
+        showDialog(builder.create());
+    }
+
+    private void showInputDialog(String title, String initial, int inputType, TextCallback callback) {
+        Activity activity = getParentActivity();
+        if (activity == null) return;
+        final EditText editText = new EditText(activity);
+        editText.setSingleLine(true);
+        editText.setInputType(inputType);
+        editText.setText(initial == null ? "" : initial);
+        if (!TextUtils.isEmpty(initial)) editText.setSelection(editText.length());
+        editText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        editText.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
+        editText.setHintTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteHintText, resourceProvider));
+        editText.setBackground(null);
+        FrameLayout container = new FrameLayout(activity);
+        int pad = AndroidUtilities.dp(21);
+        container.setPadding(pad, AndroidUtilities.dp(8), pad, 0);
+        container.addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, resourceProvider);
+        builder.setTitle(title);
+        builder.setView(container);
+        builder.setPositiveButton("Сохранить", (dialog, which) -> callback.onText(editText.getText().toString()));
+        builder.setNegativeButton("Отмена", null);
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        editText.requestFocus();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+    }
+
+    private void toast(String text) {
+        try {
+            Activity activity = getParentActivity();
+            if (activity != null) {
+                Toast.makeText(activity, text, Toast.LENGTH_SHORT).show();
+            }
+        } catch (Throwable ignore) {}
+    }
+}
