@@ -258,14 +258,23 @@ public final class HudgramLocalGifts {
                         GiftDef def = DEFS.get(id);
                         if (def == null) continue;
                         TL_stars.StarGift gift = buildGift(context, def);
-                        if (gift != null) result.add(gift);
+                        if (gift != null) { result.add(gift); used.put(id, true); }
                     }
                 }
             } catch (Throwable e) {
                 FileLog.e(e);
             }
-            catalog = result;
-            return new ArrayList<>(result);
+            // final dedupe by id
+            ArrayList<TL_stars.StarGift> dedup = new ArrayList<>();
+            HashMap<Long, Boolean> seen = new HashMap<>();
+            for (int i = 0; i < result.size(); i++) {
+                TL_stars.StarGift g = result.get(i);
+                if (g == null || seen.containsKey(g.id)) continue;
+                seen.put(g.id, true);
+                dedup.add(g);
+            }
+            catalog = dedup;
+            return new ArrayList<>(dedup);
         }
     }
 
@@ -313,7 +322,7 @@ public final class HudgramLocalGifts {
             gift.availability_remains = getRemaining(def.giftId, def.availabilityTotal);
             gift.limited = def.limited || def.availabilityTotal > 0;
             gift.sold_out = false;
-            gift.can_upgrade = def.canUpgrade && hasLocalUpgradeAssets(def);
+            gift.can_upgrade = canUpgradeLocally(def);
             gift.upgrade_variants = gift.can_upgrade ? def.upgradeVariants : 0;
             gift.upgrade_stars = gift.can_upgrade ? def.upgradeStars : 0;
             gift.title = def.title;
@@ -365,6 +374,11 @@ public final class HudgramLocalGifts {
         } catch (Throwable e) {
             return false;
         }
+    }
+
+    /** Gifts can be upgraded locally if source metadata allows upgrade. When model assets are missing, we generate a synthetic unique preview. */
+    private static boolean canUpgradeLocally(GiftDef def) {
+        return def != null && def.canUpgrade;
     }
 
     private static synchronized void decrementSupply(long giftId, int total) {
@@ -783,7 +797,7 @@ public final class HudgramLocalGifts {
                 action.transferred = false;
                 action.refunded = refunded;
                 action.prepaid_upgrade = false;
-                action.can_upgrade = hasLocalUpgradeAssets(def);
+                action.can_upgrade = canUpgradeLocally(def);
                 action.upgrade_separate = false;
                 action.auction_acquired = false;
                 action.convert_stars = def.convertStars;
@@ -915,14 +929,24 @@ public final class HudgramLocalGifts {
                 TL_stars.starGiftAttributeModel attr = buildModelAttribute(def, m);
                 if (attr != null) preview.sample_attributes.add(attr);
             }
+            if (models.isEmpty()) {
+                TL_stars.starGiftAttributeModel ma = buildFallbackModelAttribute(def);
+                if (ma != null) preview.sample_attributes.add(ma);
+            }
             // add backdrops/patterns
             int bcount = Math.min(backs.size(), 10);
             for (int i = 0; i < bcount; i++) {
                 preview.sample_attributes.add(buildBackdropAttribute(def, backs.get(i), i));
             }
+            if (backs.isEmpty()) {
+                for (int i = 0; i < 6; i++) preview.sample_attributes.add(buildFallbackBackdropAttribute(def, i));
+            }
             int pcount = Math.min(pats.size(), 10);
             for (int i = 0; i < pcount; i++) {
                 preview.sample_attributes.add(buildPatternAttribute(def, pats.get(i), i));
+            }
+            if (pats.isEmpty()) {
+                for (int i = 0; i < 6; i++) preview.sample_attributes.add(buildFallbackPatternAttribute(def, i));
             }
             preview.prices = new ArrayList<>();
             preview.next_prices = new ArrayList<>();
@@ -957,16 +981,21 @@ public final class HudgramLocalGifts {
         if (model != null) {
             TL_stars.starGiftAttributeModel ma = buildModelAttribute(def, model);
             if (ma != null) u.attributes.add(ma);
+        } else {
+            // generic fallback: use base sticker as model so upgrade works for all gifts
+            TL_stars.starGiftAttributeModel ma = buildFallbackModelAttribute(def);
+            if (ma != null) u.attributes.add(ma);
         }
         if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back.name)));
+        else u.attributes.add(buildFallbackBackdropAttribute(def, (int) (u.num % 20)));
         if (pat != null) u.attributes.add(buildPatternAttribute(def, pat, indexOf(pats, pat.name)));
+        else u.attributes.add(buildFallbackPatternAttribute(def, (int) ((u.num / 7) % 20)));
 
         // original details
         TL_stars.starGiftAttributeOriginalDetails od = new TL_stars.starGiftAttributeOriginalDetails();
         od.flags = 0;
         od.recipient_id = msg.peer_id;
         od.date = msg.date;
-        od.flags |= 0; // recipient is set directly in struct? field exists
         TLRPC.TL_textWithEntities m = new TLRPC.TL_textWithEntities();
         m.text = marker.optString("text", "");
         m.entities = new ArrayList<>();
@@ -978,14 +1007,10 @@ public final class HudgramLocalGifts {
             od.sender_id = msg.from_id;
             od.flags |= 1;
         }
-        // store original details as attribute too? Some code reads from attributes list.
-        // The TL schema has original_details as separate attribute type; keep in list.
         u.attributes.add(od);
 
         u.availability_issued = def.availabilityTotal;
         u.availability_total = def.availabilityTotal;
-        // TL_starGiftUnique flags: 1=owner_id, 2=owner_name, 4=owner_address, 8=gift_address,
-        // 16=resell_amount, 32=released_by, 256=value fields (FLAG_8), ...
         u.flags = 0;
         if (u.owner_id != null) u.flags |= 1;
         if (u.owner_name != null) u.flags |= 2;
@@ -1197,6 +1222,50 @@ public final class HudgramLocalGifts {
         return p;
     }
 
+
+    private static TL_stars.starGiftAttributeModel buildFallbackModelAttribute(GiftDef def) {
+        try {
+            TL_stars.starGiftAttributeModel a = new TL_stars.starGiftAttributeModel();
+            a.name = def.title;
+            a.document = buildStickerDocument(def.baseDocId, def.baseAccessHash, def.baseFileRefHex,
+                    def.baseDate, def.baseSize, "gifts/" + def.giftId + "/base.tgs", def.emoji,
+                    def.stickerSetId, def.stickerSetAccessHash, def.stickerThumbJHex, def.stickerThumbMW, def.stickerThumbMH, def.stickerThumbMSize);
+            a.rarity = new TL_stars.TL_starGiftAttributeRarity();
+            a.rarity.permille = 1000;
+            return a;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static TL_stars.starGiftAttributeBackdrop buildFallbackBackdropAttribute(GiftDef def, int index) {
+        String[] names = new String[] {"Black","Graphite","Silver","Navy","Blue","Cyan","Sky","Emerald","Mint","Green","Lime","Amber","Gold","Orange","Coral","Red","Burgundy","Pink","Violet","Indigo"};
+        int[][] colors = new int[][] {{0x2b2b2b,0x1a1a1a,0x6f6f6f,0xcfcfcf},{0x3a3f47,0x20242a,0x8a9099,0xe2e2e2},{0x7a828a,0x4f555c,0xc0c6cc,0xffffff},{0x223a5e,0x13243e,0x5e8ecf,0xd8ebff},{0x2f6fd6,0x1f4e99,0x8ec0ff,0xe8f4ff},{0x2aa7b8,0x167383,0x87e6f2,0xe8fbff},{0x57a6ff,0x2c6cc0,0xb9dcff,0xf2f9ff},{0x1f8f6a,0x14614a,0x7ed9b6,0xeafff7},{0x49b38f,0x2d7f67,0xa8ead2,0xf0fff9},{0x4a8f3a,0x2f6625,0xa6de8a,0xf4ffe8},{0x8fb62a,0x617f18,0xd8f07a,0xfbffe8},{0xd4a32c,0x9a7014,0xffde8a,0xfff9e8},{0xd1a84a,0x8e6b1f,0xffe2a0,0xfffaee},{0xe07a2f,0xa64f16,0xffc28f,0xfff2e8},{0xe06a5a,0xa84439,0xffb8ad,0xfff1ef},{0xd64545,0x982a2a,0xffa3a3,0xffefef},{0x7a2f45,0x4e1b2b,0xd28aa3,0xffedf3},{0xd16ba6,0x8f3f72,0xffbde0,0xfff1f8},{0x7a5bd6,0x4e349f,0xc7b4ff,0xf6f2ff},{0x4f5bd6,0x2f3a9a,0xaeb8ff,0xf2f4ff}};
+        int i = Math.max(0, index) % names.length;
+        TL_stars.starGiftAttributeBackdrop a = new TL_stars.starGiftAttributeBackdrop();
+        a.name = names[i];
+        a.backdrop_id = i + 1;
+        a.center_color = colors[i][0];
+        a.edge_color = colors[i][1];
+        a.pattern_color = colors[i][2];
+        a.text_color = colors[i][3];
+        a.rarity = new TL_stars.TL_starGiftAttributeRarity();
+        a.rarity.permille = 50;
+        return a;
+    }
+
+    private static TL_stars.starGiftAttributePattern buildFallbackPatternAttribute(GiftDef def, int index) {
+        String[] names = new String[] {"Stars","Hearts","Diamonds","Crowns","Fire","Lightning","Moon","Sun","Clover","Waves","Lines","Dots","Bubbles","Leaves","Skulls","Cats","Roses","Gems","Shields","Sparks"};
+        int i = Math.max(0, index) % names.length;
+        TL_stars.starGiftAttributePattern a = new TL_stars.starGiftAttributePattern();
+        a.name = names[i];
+        a.document = buildStickerDocument(stableId("pattern_" + def.giftId + "_" + a.name), def.baseAccessHash, def.baseFileRefHex,
+                def.baseDate, def.baseSize, "gifts/" + def.giftId + "/pattern_" + a.name + ".tgs", def.emoji,
+                def.stickerSetId, def.stickerSetAccessHash, def.stickerThumbJHex, def.stickerThumbMW, def.stickerThumbMH, def.stickerThumbMSize);
+        a.rarity = new TL_stars.TL_starGiftAttributeRarity();
+        a.rarity.permille = 50;
+        return a;
+    }
     private static TL_stars.TL_starGiftAttributeRarity permilleRarity(double permille) {
         TL_stars.TL_starGiftAttributeRarity r = new TL_stars.TL_starGiftAttributeRarity();
         r.permille = Math.max(1, (int) Math.round(permille));
@@ -1606,7 +1675,7 @@ public final class HudgramLocalGifts {
                 s.refunded = false;
                 s.pinned_to_top = false;
                 s.upgrade_separate = false;
-                s.can_upgrade = !uniq && hasLocalUpgradeAssets(def);
+                s.can_upgrade = !uniq && canUpgradeLocally(def);
                 s.upgrade_stars = s.can_upgrade ? def.upgradeStars : 0;
                 s.convert_stars = def.convertStars;
                 // TL_savedStarGift flags: 1=name_hidden, 2=from_id, 4=message, 8=msg_id,
