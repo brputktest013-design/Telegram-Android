@@ -3840,6 +3840,7 @@ public class StarsController {
                 pinned.add(gift);
             }
             gift.pinned_to_top = pin;
+            try { if (gift.msg_id != 0) HudgramLocalGifts.markPinned(dialogId, gift.msg_id, pin); } catch (Throwable ignore) {}
             gifts.removeAll(pinned);
             if (sort_by_date && !isCollection) {
                 Collections.sort(gifts, (a, b) -> b.date - a.date);

@@ -5565,6 +5565,23 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             }
         }
         final boolean finalUpdatedInList = updatedInList;
+        // Hudgram local gift: no server save call
+        if ((savedStarGift != null && savedStarGift.msg_id != 0 && HudgramLocalGifts.getLocalGiftCount(getDialogId()) >= 0 && HudgramLocalGifts.isLocalGift(savedStarGift.gift)) || (messageObject != null && messageObject.messageOwner != null && HudgramLocalGifts.isLocalGiftAction(messageObject.messageOwner.action))) {
+            try { if (savedStarGift != null) HudgramLocalGifts.markSaved(getDialogId(), savedStarGift.msg_id, !unsave); } catch (Throwable ignore) {}
+            try { if (messageObject != null && messageObject.messageOwner != null) HudgramLocalGifts.markSaved(getDialogId(), messageObject.getId(), !unsave); } catch (Throwable ignore) {}
+            if (savedStarGift != null) savedStarGift.unsaved = unsave;
+            button.setLoading(false);
+            dismiss();
+            final long did = getDialogId();
+            StarsController.getInstance(currentAccount).invalidateProfileGifts(did);
+            if (did >= 0) {
+                BulletinFactory.of(LaunchActivity.getSafeLastFragment())
+                    .createEmojiBulletin(sticker, LocaleController.getString(unsave ? R.string.Gift2MadePrivateTitle : R.string.Gift2MadePublicTitle), AndroidUtilities.replaceSingleTag(LocaleController.getString(unsave ? R.string.Gift2MadePrivate : R.string.Gift2MadePublic), () -> {}))
+                    .ignoreDetach()
+                    .show();
+            }
+            return;
+        }
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
             final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
             if (lastFragment == null) return;

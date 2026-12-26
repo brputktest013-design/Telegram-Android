@@ -121,6 +121,14 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Открыть профиль v2 (тест)", v -> openProfileV2Preview());
         addInfo(context, "Профиль v2 сейчас в тестовом режиме: открывается отдельным экраном-превью. Основной профиль не заменяется автоматически, чтобы не ломать совместимость.");
 
+        addHeader(context, "ПРОФИЛЬ / АККАУНТ");
+        addRow(context, "Сменить номер", v -> openChangeNumber());
+        addRow(context, "Верификация: галочка", v -> toggleSelfFlag("hudgram_verified", "verified"));
+        addRow(context, "Верификация: major", v -> toggleSelfFlag("hudgram_major", "premium"));
+        addRow(context, "Верификация: hold", v -> toggleSelfFlag("hudgram_hold", "verified"));
+        addRow(context, "Выдать NFT username", v -> grantNftUsername());
+        addInfo(context, "Локальные флаги профиля (для теста/Hudgram). Некоторые требуют перезапуска профиля/приложения.");
+
         addHeader(context, "ПЛАГИНЫ");
         addRow(context, "Плагины exteraGram", v -> showPluginsInfo());
         addInfo(context, "Совместимость с плагинами exteraGram подключается отдельно.");
@@ -171,6 +179,13 @@ public class HudgramSettingsActivity extends BaseFragment {
 
         boolean v2 = sp.getBoolean(KEY_PROFILE_V2, true);
         setRowValue("profilev2", v2 ? "включён" : "выключен");
+        setRowValue("changenumber", "открыть");
+        setRowValue("ver_verified", sp.getBoolean("hudgram_verified", false) ? "включено" : "выключено");
+        setRowValue("ver_major", sp.getBoolean("hudgram_major", false) ? "включено" : "выключено");
+        setRowValue("ver_hold", sp.getBoolean("hudgram_hold", false) ? "включено" : "выключено");
+        String nft = sp.getString("hudgram_nft_username", "");
+        long nftPrice = sp.getLong("hudgram_nft_username_price", 0);
+        setRowValue("nftusername", TextUtils.isEmpty(nft) ? "не задан" : ("@" + nft + " · " + nftPrice + " ⭐"));
     }
 
     private final java.util.HashMap<String, TextSettingsCell> rows = new java.util.HashMap<>();
@@ -194,6 +209,11 @@ public class HudgramSettingsActivity extends BaseFragment {
         if (title.startsWith("Архив")) return "archive";
         if (title.startsWith("Профиль v2 (эксперимент)")) return "profilev2";
         if (title.startsWith("Открыть профиль")) return "profilev2test";
+        if (title.startsWith("Сменить номер")) return "changenumber";
+        if (title.startsWith("Верификация: галочка")) return "ver_verified";
+        if (title.startsWith("Верификация: major")) return "ver_major";
+        if (title.startsWith("Верификация: hold")) return "ver_hold";
+        if (title.startsWith("Выдать NFT username")) return "nftusername";
         return title;
     }
 
@@ -340,6 +360,70 @@ public class HudgramSettingsActivity extends BaseFragment {
         } catch (Throwable t) {
             toast("Не удалось открыть Profile v2: " + t.getMessage());
         }
+    }
+
+    private void openChangeNumber() {
+        try {
+            presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANGE_PHONE_NUMBER));
+        } catch (Throwable t) {
+            toast("Не удалось открыть смену номера: " + t.getMessage());
+        }
+    }
+
+    private void toggleSelfFlag(String prefKey, String field) {
+        final Context context = getContext();
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean enabled = !sp.getBoolean(prefKey, false);
+        sp.edit().putBoolean(prefKey, enabled).apply();
+        try {
+            org.telegram.tgnet.TLRPC.User user = getUserConfig().getCurrentUser();
+            if (user != null) {
+                if ("verified".equals(field)) user.verified = enabled;
+                if ("premium".equals(field)) user.premium = enabled;
+                getMessagesController().putUser(user, true);
+                getUserConfig().saveConfig(true);
+            }
+        } catch (Throwable ignore) {}
+        toast((enabled ? "Включено: " : "Выключено: ") + prefKey);
+        refresh();
+    }
+
+    private void grantNftUsername() {
+        final Context context = getContext();
+        if (context == null) return;
+        showInputDialog("NFT username (без @)", "", InputType.TYPE_CLASS_TEXT, value -> {
+            String username = value == null ? "" : value.trim().replace("@", "");
+            if (TextUtils.isEmpty(username)) {
+                toast("Пустой username");
+                return;
+            }
+            showInputDialog("Цена в граммах (stars)", "1000", InputType.TYPE_CLASS_NUMBER, priceStr -> {
+                long price = 1000;
+                try { price = Long.parseLong(priceStr.trim()); } catch (Throwable ignore) {}
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                        .edit()
+                        .putString("hudgram_nft_username", username)
+                        .putLong("hudgram_nft_username_price", price)
+                        .apply();
+                try {
+                    org.telegram.tgnet.TLRPC.User user = getUserConfig().getCurrentUser();
+                    if (user != null) {
+                        user.username = username;
+                        user.usernames = new java.util.ArrayList<>();
+                        org.telegram.tgnet.TLRPC.TL_username u = new org.telegram.tgnet.TLRPC.TL_username();
+                        u.username = username;
+                        u.active = true;
+                        u.editable = true;
+                        user.usernames.add(u);
+                        getMessagesController().putUser(user, true);
+                        getUserConfig().saveConfig(true);
+                    }
+                } catch (Throwable ignore) {}
+                toast("NFT username @" + username + " · " + price + " ⭐ (локально)");
+                refresh();
+            });
+        });
     }
 
     private void showPluginsInfo() {

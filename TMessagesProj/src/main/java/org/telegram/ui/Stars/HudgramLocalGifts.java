@@ -1564,6 +1564,25 @@ public final class HudgramLocalGifts {
         }
     }
 
+    private static NameRarity defaultBackdrop() {
+        NameRarity n = new NameRarity();
+        n.name = "Hudgram";
+        n.rarityPermille = 10;
+        n.backdropId = 1;
+        n.centerColor = 0xFF6F7BEA;
+        n.edgeColor = 0xFF2E3A8C;
+        n.patternColor = 0xFFB8C2FF;
+        n.textColor = 0xFFFFFFFF;
+        return n;
+    }
+
+    private static NameRarity defaultPattern() {
+        NameRarity n = new NameRarity();
+        n.name = "Hudgram";
+        n.rarityPermille = 10;
+        return n;
+    }
+
     private static TL_stars.starGiftAttributeBackdrop buildBackdropAttribute(GiftDef def, NameRarity nr, int index) {
         TL_stars.starGiftAttributeBackdrop b = new TL_stars.starGiftAttributeBackdrop();
         b.name = nr.name;
@@ -1948,7 +1967,36 @@ public final class HudgramLocalGifts {
         try {
             JSONObject patch = new JSONObject();
             patch.put("saved", saved);
+            patch.put("unsaved", !saved);
             putStateOverride(dialogId, msgId, patch);
+            JSONObject root = registry();
+            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
+            if (list != null) {
+                JSONObject o = list.optJSONObject(String.valueOf(msgId));
+                if (o != null) {
+                    o.put("unsaved", !saved);
+                    saveRegistry();
+                }
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    public static synchronized void markPinned(long dialogId, int msgId, boolean pinned) {
+        try {
+            JSONObject patch = new JSONObject();
+            patch.put("pinned", pinned);
+            putStateOverride(dialogId, msgId, patch);
+            JSONObject root = registry();
+            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
+            if (list != null) {
+                JSONObject o = list.optJSONObject(String.valueOf(msgId));
+                if (o != null) {
+                    o.put("pinned", pinned);
+                    saveRegistry();
+                }
+            }
         } catch (Throwable e) {
             FileLog.e(e);
         }
@@ -2058,9 +2106,18 @@ public final class HudgramLocalGifts {
                 s.date = date;
                 s.msg_id = msgId;
                 s.name_hidden = anon;
-                s.unsaved = false;
+                JSONObject ovState = states().optJSONObject(dialogId + "_" + msgId);
+                if (ovState == null) ovState = states().optJSONObject("0_" + msgId);
+                boolean pinned = o.optBoolean("pinned", false);
+                boolean unsaved = o.optBoolean("unsaved", false);
+                if (ovState != null) {
+                    if (ovState.has("pinned")) pinned = ovState.optBoolean("pinned", pinned);
+                    if (ovState.has("saved")) unsaved = !ovState.optBoolean("saved", !unsaved);
+                    if (ovState.has("unsaved")) unsaved = ovState.optBoolean("unsaved", unsaved);
+                }
+                s.unsaved = unsaved;
                 s.refunded = false;
-                s.pinned_to_top = false;
+                s.pinned_to_top = pinned;
                 s.upgrade_separate = false;
                 s.can_upgrade = !uniq && canUpgradeLocally(def);
                 s.upgrade_stars = s.can_upgrade ? def.upgradeStars : 0;
@@ -2113,8 +2170,10 @@ public final class HudgramLocalGifts {
                         TL_stars.starGiftAttributeModel ma = buildModelAttribute(def, model);
                         if (ma != null) u.attributes.add(ma);
                     }
-                    if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back.name)));
-                    if (pat != null) u.attributes.add(buildPatternAttribute(def, pat, indexOf(pats, pat.name)));
+                    if (back == null) back = defaultBackdrop();
+                    if (pat == null) pat = defaultPattern();
+                    if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back != null ? back.name : "")));
+                    if (pat != null) u.attributes.add(buildPatternAttribute(def, pat, indexOf(pats, pat != null ? pat.name : "")));
                     s.gift = u;
                 } else {
                     TL_stars.StarGift g = findGift(def.giftId);
@@ -2126,6 +2185,17 @@ public final class HudgramLocalGifts {
                     s.message.text = text;
                     s.message.entities = new ArrayList<>();
                     s.flags |= 4;
+                }
+                long resaleStars = o.optLong("resale_stars", 0);
+                if (ovState != null && ovState.has("resale_stars")) resaleStars = ovState.optLong("resale_stars", resaleStars);
+                if (resaleStars > 0 && uniq) {
+                    s.flags |= 256;
+                    s.resell_amount = new ArrayList<>();
+                    TL_stars.TL_starsAmount sa = new TL_stars.TL_starsAmount();
+                    sa.amount = resaleStars;
+                    sa.nanos = 0;
+                    s.resell_amount.add(sa);
+                    s.resell_stars = resaleStars;
                 }
                 out.add(s);
             }
