@@ -1230,8 +1230,9 @@ public final class HudgramLocalGifts {
             a.document = buildStickerDocument(def.baseDocId, def.baseAccessHash, def.baseFileRefHex,
                     def.baseDate, def.baseSize, "gifts/" + def.giftId + "/base.tgs", def.emoji,
                     def.stickerSetId, def.stickerSetAccessHash, def.stickerThumbJHex, def.stickerThumbMW, def.stickerThumbMH, def.stickerThumbMSize);
-            a.rarity = new TL_stars.TL_starGiftAttributeRarity();
-            a.rarity.permille = 1000;
+            TL_stars.TL_starGiftAttributeRarity r = new TL_stars.TL_starGiftAttributeRarity();
+            r.permille = 1000;
+            a.rarity = r;
             return a;
         } catch (Throwable e) {
             return null;
@@ -1249,8 +1250,9 @@ public final class HudgramLocalGifts {
         a.edge_color = colors[i][1];
         a.pattern_color = colors[i][2];
         a.text_color = colors[i][3];
-        a.rarity = new TL_stars.TL_starGiftAttributeRarity();
-        a.rarity.permille = 50;
+        TL_stars.TL_starGiftAttributeRarity r = new TL_stars.TL_starGiftAttributeRarity();
+        r.permille = 50;
+        a.rarity = r;
         return a;
     }
 
@@ -1262,8 +1264,9 @@ public final class HudgramLocalGifts {
         a.document = buildStickerDocument(stableId("pattern_" + def.giftId + "_" + a.name), def.baseAccessHash, def.baseFileRefHex,
                 def.baseDate, def.baseSize, "gifts/" + def.giftId + "/pattern_" + a.name + ".tgs", def.emoji,
                 def.stickerSetId, def.stickerSetAccessHash, def.stickerThumbJHex, def.stickerThumbMW, def.stickerThumbMH, def.stickerThumbMSize);
-        a.rarity = new TL_stars.TL_starGiftAttributeRarity();
-        a.rarity.permille = 50;
+        TL_stars.TL_starGiftAttributeRarity r = new TL_stars.TL_starGiftAttributeRarity();
+        r.permille = 50;
+        a.rarity = r;
         return a;
     }
     private static TL_stars.TL_starGiftAttributeRarity permilleRarity(double permille) {
