@@ -2257,53 +2257,24 @@ public class StarsController {
         if (giftsLoading || giftsLoaded && (System.currentTimeMillis() - giftsRemoteTime) < 1000 * 60) return;
         giftsLoading = true;
 
-        if (!giftsCacheLoaded) {
-            getStarGiftsCached((giftsCached, hash, time, users, chats) -> {
-                MessagesController.getInstance(currentAccount).putUsers(users, true);
-                MessagesController.getInstance(currentAccount).putChats(chats, true);
+        // Hudgram: the local Teamgram server has no stars.getStarGifts catalog,
+        // so feed the native GiftSheet with the embedded .tgs gifts instead.
+        final ArrayList<TL_stars.StarGift> localGifts = HudgramLocalGifts.getCatalog(ApplicationLoader.applicationContext);
+        gifts.clear();
+        gifts.addAll(localGifts);
+        birthdaySortedGifts.clear();
+        birthdaySortedGifts.addAll(gifts);
+        Collections.sort(birthdaySortedGifts, Comparator.comparingInt((TL_stars.StarGift a) -> (a.sold_out ? 1 : 0)).thenComparingInt((TL_stars.StarGift a) -> (a.birthday ? -1 : 0)));
+        sortedGifts.clear();
+        sortedGifts.addAll(gifts);
+        Collections.sort(sortedGifts, Comparator.comparingInt((TL_stars.StarGift a) -> (a.sold_out ? 1 : 0)));
 
-                giftsCacheLoaded = true;
-                gifts.clear();
-                gifts.addAll(giftsCached);
-                birthdaySortedGifts.clear();
-                birthdaySortedGifts.addAll(gifts);
-                Collections.sort(birthdaySortedGifts, Comparator.comparingInt((TL_stars.StarGift a) -> (a.sold_out ? 1 : 0)).thenComparingInt((TL_stars.StarGift a) -> (a.birthday ? -1 : 0)));
-                sortedGifts.clear();
-                sortedGifts.addAll(gifts);
-                Collections.sort(sortedGifts, Comparator.comparingInt((TL_stars.StarGift a) -> (a.sold_out ? 1 : 0)));
-                giftsHash = hash;
-                giftsRemoteTime = time;
-                giftsLoading = false;
-                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starGiftsLoaded);
-
-                loadStarGifts();
-            });
-        } else {
-            getStarGiftsRemote(giftsHash, giftsRemote -> {
-                giftsLoading = false;
-                giftsLoaded = true;
-                if (giftsRemote instanceof TL_stars.TL_starGifts) {
-                    final TL_stars.TL_starGifts res = (TL_stars.TL_starGifts) giftsRemote;
-                    MessagesController.getInstance(currentAccount).putUsers(res.users, false);
-                    MessagesController.getInstance(currentAccount).putChats(res.chats, false);
-                    MessagesStorage.getInstance(currentAccount).putUsersAndChats(res.users, res.chats, true, true);
-                    gifts.clear();
-                    gifts.addAll(res.gifts);
-                    birthdaySortedGifts.clear();
-                    birthdaySortedGifts.addAll(gifts);
-                    Collections.sort(birthdaySortedGifts, Comparator.comparingInt((TL_stars.StarGift a) -> (a.sold_out ? 1 : 0)).thenComparingInt((TL_stars.StarGift a) -> (a.birthday ? -1 : 0)));
-                    sortedGifts.clear();
-                    sortedGifts.addAll(gifts);
-                    Collections.sort(sortedGifts, Comparator.comparingInt((TL_stars.StarGift a) -> (a.sold_out ? 1 : 0)));
-                    giftsHash = res.hash;
-                    giftsRemoteTime = System.currentTimeMillis();
-                    NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starGiftsLoaded);
-                    saveStarGiftsCached(res.gifts, giftsHash, giftsRemoteTime);
-                } else if (giftsRemote instanceof TL_stars.TL_starGiftsNotModified) {
-                    saveStarGiftsCached(gifts, giftsHash, giftsRemoteTime = System.currentTimeMillis());
-                }
-            });
-        }
+        giftsHash = 0;
+        giftsRemoteTime = System.currentTimeMillis();
+        giftsCacheLoaded = true;
+        giftsLoaded = true;
+        giftsLoading = false;
+        NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starGiftsLoaded);
     }
 
     public void makeStarGiftSoldOut(TL_stars.StarGift starGift) {
@@ -2639,6 +2610,11 @@ public class StarsController {
         final Theme.ResourcesProvider resourcesProvider = getResourceProvider();
 
         if (gift == null || context == null) {
+            return;
+        }
+
+        if (HudgramLocalGifts.isLocalGift(gift)) {
+            HudgramLocalGifts.sendGift(currentAccount, gift, dialogId, anonymous, text, whenDone);
             return;
         }
 

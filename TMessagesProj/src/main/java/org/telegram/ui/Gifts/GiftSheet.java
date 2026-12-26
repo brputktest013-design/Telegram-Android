@@ -920,18 +920,15 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
 
     public void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         boolean pushedTopView = false;
-        if (!self && dialogId >= 0 && !(userSettings != null && userSettings.disallow_premium_gifts)) {
+        // Hudgram: local Teamgram has no Premium gift options; don't show an
+        // endless flicker block above the embedded local Star gifts.
+        if (!self && dialogId >= 0 && !(userSettings != null && userSettings.disallow_premium_gifts)
+                && premiumTiers != null && !premiumTiers.isEmpty()) {
             items.add(UItem.asCustom(topView));
             pushedTopView = true;
             items.add(UItem.asCustom(premiumHeaderView));
-            if (premiumTiers != null && !premiumTiers.isEmpty()) {
-                for (GiftPremiumBottomSheet.GiftTier tier : premiumTiers) {
-                    items.add(GiftCell.Factory.asPremiumGift(tier));
-                }
-            } else {
-                items.add(UItem.asFlicker(1, FlickerLoadingView.STAR_GIFT).setSpanCount(1));
-                items.add(UItem.asFlicker(2, FlickerLoadingView.STAR_GIFT).setSpanCount(1));
-                items.add(UItem.asFlicker(3, FlickerLoadingView.STAR_GIFT).setSpanCount(1));
+            for (GiftPremiumBottomSheet.GiftTier tier : premiumTiers) {
+                items.add(GiftCell.Factory.asPremiumGift(tier));
             }
         }
 

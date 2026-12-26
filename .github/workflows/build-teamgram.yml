@@ -51,6 +51,7 @@ jobs:
             go build -tags=jsoniter -trimpath -ldflags="-s -w" -o "$GITHUB_WORKSPACE/dist/$name" "$pkg"
           }
           build bff         ./app/bff/bff/cmd/bff
+          build biz         ./app/service/biz/biz/cmd/biz
           build session     ./app/interface/session/cmd/session
           build gnetway     ./app/interface/gnetway/cmd/gnetway
           ls -lh "$GITHUB_WORKSPACE/dist"
