@@ -369,17 +369,36 @@ public final class HudgramLocalGifts {
         if (specialFolder(def.giftId) != null) return true;
         try {
             Context context = ApplicationLoader.applicationContext;
-            if (context == null) return false;
-            String[] files = context.getAssets().list(def.modelsDir);
-            return files != null && files.length > 0;
-        } catch (Throwable e) {
-            return false;
-        }
+            if (context != null) {
+                String[] files = context.getAssets().list(def.modelsDir);
+                if (files != null) {
+                    for (String f : files) {
+                        if (f != null && f.endsWith(".tgs")) return true;
+                    }
+                }
+            }
+        } catch (Throwable ignore) {}
+        try {
+            String[] roots = new String[] {
+                "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
+                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
+            };
+            for (String root : roots) {
+                File dir = new File(root);
+                File[] files = dir.exists() && dir.isDirectory() ? dir.listFiles() : null;
+                if (files == null) continue;
+                for (File f : files) {
+                    if (f != null && f.getName().endsWith(".tgs")) return true;
+                }
+            }
+        } catch (Throwable ignore) {}
+        return false;
     }
 
-    /** Gifts can be upgraded locally if source metadata allows upgrade. When model assets are missing, we generate a synthetic unique preview. */
+    /** Gifts can be upgraded locally only when Telegram metadata allows upgrade AND real unique model assets exist.
+     *  Never fall back to the base sticker as the upgraded model. */
     private static boolean canUpgradeLocally(GiftDef def) {
-        return def != null && def.canUpgrade;
+        return def != null && def.canUpgrade && hasLocalUpgradeAssets(def);
     }
 
     private static synchronized void decrementSupply(long giftId, int total) {
@@ -598,7 +617,7 @@ public final class HudgramLocalGifts {
             if (whenDone != null) whenDone.run(false, "LOCAL_GIFT_NOT_FOUND");
             return;
         }
-        if (upgraded && !hasLocalUpgradeAssets(def)) upgraded = false;
+        if (upgraded && !canUpgradeLocally(def)) upgraded = false;
         final long price = (long) def.stars + (upgraded ? (long) def.upgradeStars : 0L);
         if (!deductLocalStars(currentAccount, price)) {
             if (whenDone != null) whenDone.run(false, "BALANCE_TOO_LOW");
@@ -957,8 +976,9 @@ public final class HudgramLocalGifts {
             g.title = def.title;
             g.slug = def.slug;
             g.limited = def.limited || def.availabilityTotal > 0;
-            g.can_upgrade = def.canUpgrade;
-            g.upgrade_variants = def.upgradeVariants;
+            g.can_upgrade = canUpgradeLocally(def);
+            g.upgrade_variants = g.can_upgrade ? def.upgradeVariants : 0;
+            g.upgrade_stars = g.can_upgrade ? def.upgradeStars : 0;
             g.availability_total = def.availabilityTotal;
             g.availability_remains = getRemaining(def.giftId, def.availabilityTotal);
             g.flags = 0;
@@ -975,7 +995,7 @@ public final class HudgramLocalGifts {
     public static TL_stars.starGiftUpgradePreview getUpgradePreview(long giftId) {
         ensureDefs();
         GiftDef def = DEFS.get(giftId);
-        if (def == null) return null;
+        if (def == null || !canUpgradeLocally(def)) return null;
         try {
             TL_stars.starGiftUpgradePreview preview = new TL_stars.starGiftUpgradePreview();
             preview.sample_attributes = new ArrayList<>();
@@ -990,10 +1010,6 @@ public final class HudgramLocalGifts {
                 ModelDef m = models.get((i * Math.max(1, models.size() / Math.max(1, count))) % models.size());
                 TL_stars.starGiftAttributeModel attr = buildModelAttribute(def, m);
                 if (attr != null) preview.sample_attributes.add(attr);
-            }
-            if (models.isEmpty()) {
-                TL_stars.starGiftAttributeModel ma = buildFallbackModelAttribute(def);
-                if (ma != null) preview.sample_attributes.add(ma);
             }
             // add backdrops/patterns
             int bcount = Math.min(backs.size(), 10);
@@ -1042,10 +1058,6 @@ public final class HudgramLocalGifts {
         u.attributes = new ArrayList<>();
         if (model != null) {
             TL_stars.starGiftAttributeModel ma = buildModelAttribute(def, model);
-            if (ma != null) u.attributes.add(ma);
-        } else {
-            // generic fallback: use base sticker as model so upgrade works for all gifts
-            TL_stars.starGiftAttributeModel ma = buildFallbackModelAttribute(def);
             if (ma != null) u.attributes.add(ma);
         }
         if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back.name)));
@@ -1314,22 +1326,6 @@ public final class HudgramLocalGifts {
         return p;
     }
 
-
-    private static TL_stars.starGiftAttributeModel buildFallbackModelAttribute(GiftDef def) {
-        try {
-            TL_stars.starGiftAttributeModel a = new TL_stars.starGiftAttributeModel();
-            a.name = def.title;
-            a.document = buildStickerDocument(def.baseDocId, def.baseAccessHash, def.baseFileRefHex,
-                    def.baseDate, def.baseSize, "gifts/" + def.giftId + "/base.tgs", def.emoji,
-                    def.stickerSetId, def.stickerSetAccessHash, def.stickerThumbJHex, def.stickerThumbMW, def.stickerThumbMH, def.stickerThumbMSize);
-            TL_stars.TL_starGiftAttributeRarity r = new TL_stars.TL_starGiftAttributeRarity();
-            r.permille = 1000;
-            a.rarity = r;
-            return a;
-        } catch (Throwable e) {
-            return null;
-        }
-    }
 
     private static TL_stars.starGiftAttributeBackdrop buildFallbackBackdropAttribute(GiftDef def, int index) {
         String[] names = new String[] {"Black","Graphite","Silver","Navy","Blue","Cyan","Sky","Emerald","Mint","Green","Lime","Amber","Gold","Orange","Coral","Red","Burgundy","Pink","Violet","Indigo"};
