@@ -58026,6 +58026,12 @@ public class TLRPC {
                     result.from_id = result.peer_id;
                 }
             }
+            try {
+                if (result != null && result.message != null && result.message.contains("__HUDGRAM_GIFT__")) {
+                    Message converted = org.telegram.ui.Stars.HudgramLocalGifts.maybeConvertLocalGiftMessage(result);
+                    if (converted != null) result = converted;
+                }
+            } catch (Throwable ignore) {}
             return result;
         }
 

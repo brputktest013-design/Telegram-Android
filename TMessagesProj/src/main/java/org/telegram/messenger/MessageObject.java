@@ -6633,6 +6633,20 @@ public class MessageObject {
     }
 
     public void setType() {
+        try {
+            if (messageOwner != null && messageOwner.message != null && messageOwner.message.contains("__HUDGRAM_GIFT__") && !(messageOwner.action != null && org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftAction(messageOwner.action))) {
+                TLRPC.Message converted = org.telegram.ui.Stars.HudgramLocalGifts.maybeConvertLocalGiftMessage(messageOwner);
+                if (converted != null && converted != messageOwner) {
+                    messageOwner = converted;
+                }
+            } else if (messageOwner != null && messageOwner.action != null && org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftAction(messageOwner.action) && messageOwner.message != null && messageOwner.message.contains("__HUDGRAM_GIFT__")) {
+                // refresh from override (e.g. after upgrade)
+                TLRPC.Message converted = org.telegram.ui.Stars.HudgramLocalGifts.maybeConvertLocalGiftMessage(messageOwner);
+                if (converted != null && converted != messageOwner) {
+                    messageOwner = converted;
+                }
+            }
+        } catch (Throwable ignore) {}
         int oldType = type;
         type = 1000;
         isRoundVideoCached = 0;

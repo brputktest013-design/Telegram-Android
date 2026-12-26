@@ -6179,9 +6179,6 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         long stars;
         String prepaid_upgrade_hash;
         final TL_stars.InputSavedStarGift inputStarGift = getInputStarGift();
-        if (inputStarGift == null) {
-            return;
-        }
         if (messageObject != null) {
             TLRPC.MessageAction action = messageObject.messageOwner.action;
             if (action instanceof TLRPC.TL_messageActionStarGift) {
@@ -6197,11 +6194,60 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             return;
         }
 
-        if (stars <= 0 && upgrade_form == null) {
+        if (stars <= 0 && upgrade_form == null && !(messageObject != null && messageObject.messageOwner != null && org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftAction(messageObject.messageOwner.action))) {
             return;
         }
 
         button.setLoading(true);
+
+        long localGiftId = 0;
+        if (messageObject != null && messageObject.messageOwner != null) {
+            localGiftId = org.telegram.ui.Stars.HudgramLocalGifts.getActionGiftId(messageObject.messageOwner.action);
+        } else if (savedStarGift != null && savedStarGift.gift != null) {
+            localGiftId = savedStarGift.gift.id;
+        }
+        if (org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftId(localGiftId)) {
+            final long _localGiftId = localGiftId;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (stars > 0 && !org.telegram.ui.Stars.HudgramLocalGifts.canAffordLocal(currentAccount, org.telegram.ui.Stars.HudgramLocalGifts.findGift(_localGiftId), false)) {
+                    // check raw stars bonus
+                }
+                // deduct upgrade stars
+                if (stars > 0) {
+                    long bonus = StarsController.getInstance(currentAccount).getLocalStarsBonus();
+                    if (bonus < stars) {
+                        button.setLoading(false);
+                        getBulletinFactory().createSimpleBulletin(R.raw.error, formatString(R.string.UnknownErrorCode, "BALANCE_TOO_LOW")).ignoreDetach().show();
+                        return;
+                    }
+                    StarsController.getInstance(currentAccount).addLocalStarsBonus(-stars);
+                }
+                if (messageObject != null && messageObject.messageOwner != null) {
+                    org.telegram.ui.Stars.HudgramLocalGifts.markUpgraded(messageObject.getDialogId(), messageObject.getId(), _localGiftId);
+                    TLRPC.Message converted = org.telegram.ui.Stars.HudgramLocalGifts.maybeConvertLocalGiftMessage(messageObject.messageOwner);
+                    if (converted != null) {
+                        messageObject.messageOwner = converted;
+                        messageObject.setType();
+                    }
+                } else if (savedStarGift != null) {
+                    // no persisted message to update; just mark local
+                }
+                upgradedOnce = true;
+                upgrade_form = null;
+                button.setLoading(false);
+                // refresh current sheet
+                if (messageObject != null) {
+                    set(messageObject, giftsList);
+                } else if (savedStarGift != null) {
+                    set(savedStarGift, giftsList);
+                }
+                switchPage(PAGE_INFO, true);
+                BulletinFactory.of(StarGiftSheet.this.getContainer(), resourcesProvider)
+                        .createSimpleBulletin(R.raw.stars_send, getString(R.string.Gift2UpgradeTitle), getString(R.string.Gift2UpgradeText))
+                        .show(true);
+            });
+            return;
+        }
         if (stars > 0) {
             final TL_stars.upgradeStarGift req = new TL_stars.upgradeStarGift();
             req.keep_original_details = checkbox.isChecked();

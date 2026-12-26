@@ -2614,7 +2614,20 @@ public class StarsController {
         }
 
         if (HudgramLocalGifts.isLocalGift(gift)) {
-            HudgramLocalGifts.sendGift(currentAccount, gift, dialogId, anonymous, text, whenDone);
+            if (!HudgramLocalGifts.canAffordLocal(currentAccount, gift, upgraded)) {
+                final long needed = (long) gift.stars + (upgraded ? (long) gift.upgrade_stars : 0L);
+                AndroidUtilities.runOnUIThread(() -> {
+                    BaseFragment fragment = LaunchActivity.getSafeLastFragment();
+                    if (fragment != null) {
+                        BulletinFactory.of(fragment).createSimpleBulletin(R.raw.error, LocaleController.formatString(R.string.UnknownErrorCode, "BALANCE_TOO_LOW")).show();
+                    }
+                });
+                if (whenDone != null) {
+                    whenDone.run(false, "BALANCE_TOO_LOW");
+                }
+                return;
+            }
+            HudgramLocalGifts.sendGift(currentAccount, gift, dialogId, anonymous, upgraded, text, whenDone);
             return;
         }
 
@@ -3924,6 +3937,11 @@ public class StarsController {
 
     public void getStarGiftPreview(long gift_id, Utilities.Callback<TL_stars.starGiftUpgradePreview> got) {
         if (got == null) return;
+        if (HudgramLocalGifts.isLocalGiftId(gift_id)) {
+            TL_stars.starGiftUpgradePreview preview = HudgramLocalGifts.getUpgradePreview(gift_id);
+            AndroidUtilities.runOnUIThread(() -> got.run(preview));
+            return;
+        }
         TL_stars.starGiftUpgradePreview cached = giftPreviews.get(gift_id);
         if (cached != null) {
             got.run(cached);
