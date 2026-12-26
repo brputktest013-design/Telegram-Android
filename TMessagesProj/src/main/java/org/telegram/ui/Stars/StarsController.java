@@ -3847,7 +3847,7 @@ public class StarsController {
             }
             gifts.addAll(0, pinned);
             NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starUserGiftsLoaded, dialogId, GiftsList.this);
-            sendPinnedOrder();
+            try { sendPinnedOrder(); } catch (Throwable ignore) {}
             return hitLimit;
         }
 

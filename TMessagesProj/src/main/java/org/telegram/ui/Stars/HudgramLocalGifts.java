@@ -216,9 +216,7 @@ public final class HudgramLocalGifts {
     }
 
     private static String specialFolder(long giftId) {
-        if (giftId == 5837059369300132790L) return "scared_cat";
-        if (giftId == 5936013938331222567L) return "plush_pepe";
-        if (giftId == 5915521180483191380L) return "durovs_cap";
+        // Disabled: treat these as normal gifts so upgrades/models work from tg_gifts_latest/all-tgs.zip
         return null;
     }
 
@@ -336,6 +334,9 @@ public final class HudgramLocalGifts {
             }
             if (baseBytes == null || baseBytes.length == 0) {
                 baseBytes = readAsset(context, "gifts/base_by_id/" + def.baseDocId + ".tgs");
+            }
+            if (baseBytes == null || baseBytes.length == 0) {
+                baseBytes = readAsset(context, "gifts/" + def.slug + "/base.tgs");
             }
             if (baseBytes == null || baseBytes.length == 0) return null;
             copyToDirs(docDir, cacheDir, def.baseDocId, baseBytes);

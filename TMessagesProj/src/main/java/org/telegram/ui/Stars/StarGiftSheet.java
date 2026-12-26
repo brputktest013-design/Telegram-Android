@@ -5784,7 +5784,14 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         boolean hasMessage;
         String prepaid_upgrade_hash;
         final TL_stars.InputSavedStarGift inputStarGift = getInputStarGift();
-        if (inputStarGift == null) return;
+        // local gifts: allow upgrade flow without server input
+        // (inputStarGift may be null for local saved gifts)
+        boolean __localUpgrade = false;
+        try {
+            if (savedStarGift != null && savedStarGift.gift != null) __localUpgrade = org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftId(savedStarGift.gift.id);
+            if (!__localUpgrade && messageObject != null && messageObject.messageOwner != null) __localUpgrade = org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftAction(messageObject.messageOwner.action);
+        } catch (Throwable ignore) {}
+        if (inputStarGift == null && !__localUpgrade) return;
         final boolean isForChannel, was_prepaid_by_not_gift_sender;
         if (messageObject != null) {
             TLRPC.MessageAction _action = messageObject.messageOwner.action;
@@ -6211,19 +6218,21 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             return;
         }
 
-        if (stars <= 0 && upgrade_form == null && !(messageObject != null && messageObject.messageOwner != null && org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftAction(messageObject.messageOwner.action))) {
-            return;
-        }
-
-        button.setLoading(true);
-
         long localGiftId = 0;
         if (messageObject != null && messageObject.messageOwner != null) {
             localGiftId = org.telegram.ui.Stars.HudgramLocalGifts.getActionGiftId(messageObject.messageOwner.action);
         } else if (savedStarGift != null && savedStarGift.gift != null) {
             localGiftId = savedStarGift.gift.id;
         }
-        if (org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftId(localGiftId)) {
+        final boolean isLocalGift = org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftId(localGiftId);
+
+        if (stars <= 0 && upgrade_form == null && !(messageObject != null && messageObject.messageOwner != null && org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftAction(messageObject.messageOwner.action)) && !isLocalGift) {
+            return;
+        }
+
+        button.setLoading(true);
+
+        if (isLocalGift) {
             final long _localGiftId = localGiftId;
             AndroidUtilities.runOnUIThread(() -> {
                 if (stars > 0) {
@@ -6255,10 +6264,25 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                         set(messageObject, giftsList);
                         switchPage(PAGE_INFO, true);
                     }
-                } else {
-                    if (savedStarGift != null) {
-                        // local saved gift without message: just mark locally
+                } else if (savedStarGift != null) {
+                    final long did = getDialogId();
+                    final int msgId = savedStarGift.msg_id;
+                    org.telegram.ui.Stars.HudgramLocalGifts.markUpgraded(did, msgId, _localGiftId);
+                    savedStarGift.can_upgrade = false;
+                    savedStarGift.upgrade_stars = 0;
+                    // rebuild local unique gift for display
+                    org.telegram.tgnet.tl.TL_stars.StarGift uniq = org.telegram.ui.Stars.HudgramLocalGifts.buildLocalUniqueGift(_localGiftId, did, msgId, savedStarGift.name_hidden ? "" : null);
+                    if (uniq != null) {
+                        savedStarGift.gift = uniq;
+                        savedStarGift.saved_id = 0;
                     }
+                    upgradedOnce = true;
+                    upgrade_form = null;
+                    StarsController.getInstance(currentAccount).invalidateProfileGifts(did);
+                    button.setLoading(false);
+                    set(savedStarGift, giftsList);
+                    switchPage(PAGE_INFO, true);
+                } else {
                     upgradedOnce = true;
                     upgrade_form = null;
                     button.setLoading(false);
