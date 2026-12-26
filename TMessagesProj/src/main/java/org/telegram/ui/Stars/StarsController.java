@@ -3689,6 +3689,27 @@ public class StarsController {
                 } else {
                     endReached = true;
                 }
+                try {
+                    if (craftingGiftId == 0) {
+                        long did = dialogId;
+                        if (did == 0) did = UserConfig.getInstance(currentAccount).getClientUserId();
+                        java.util.ArrayList<TL_stars.SavedStarGift> local = HudgramLocalGifts.getLocalSavedGifts(did);
+                        if (local != null && !local.isEmpty()) {
+                            for (int li = 0; li < local.size(); li++) {
+                                TL_stars.SavedStarGift sg = local.get(li);
+                                boolean exists = false;
+                                for (int gi = 0; gi < gifts.size(); gi++) {
+                                    TL_stars.SavedStarGift eg = gifts.get(gi);
+                                    if (eg != null && sg != null && eg.msg_id != 0 && eg.msg_id == sg.msg_id) { exists = true; break; }
+                                }
+                                if (!exists) {
+                                    gifts.add(0, sg);
+                                    totalCount++;
+                                }
+                            }
+                        }
+                    }
+                } catch (Throwable ignore) {}
                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starUserGiftsLoaded, dialogId, GiftsList.this);
             }));
         }

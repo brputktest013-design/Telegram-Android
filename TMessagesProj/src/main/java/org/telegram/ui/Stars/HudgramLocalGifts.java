@@ -28,7 +28,6 @@ import org.telegram.ui.LaunchActivity;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -39,14 +38,8 @@ import java.util.Locale;
 import java.util.Random;
 
 /**
- * Hudgram local gifts: 3 real Telegram gifts (Scared Cat, Plush Pepe, Durov's Cap)
- * with real metadata/prices and bundled base+upgrade model .tgs assets.
- *
- * Teamgram CE has no star-gifts API, so this class:
- * - exposes a native catalog for GiftSheet/SendGiftSheet
- * - deducts local stars bonus on purchase/upgrade
- * - sends a marker message and converts it to native TL_messageActionStarGift locally
- * - stores local upgrade/result state in SharedPreferences
+ * Hudgram local gifts: full Telegram gifts catalog from bundled assets.
+ * Special full-upgrade support for Scared Cat, Plush Pepe, Durov's Cap.
  */
 public final class HudgramLocalGifts {
 
@@ -55,15 +48,18 @@ public final class HudgramLocalGifts {
 
     private static final String PREFS = "hudgram_local_gifts";
     private static final String KEY_STATES = "states_v1";
+    private static final String KEY_REGISTRY = "registry_v1";
+    private static final String KEY_SUPPLY = "supply_v1";
 
     private static final int LOCAL_DC_ID = 2;
-    private static final long GIFT_ID_BASE = 8_100_000_000_000L; // local unique ids namespace
+    private static final long GIFT_ID_BASE = 8_100_000_000_000L;
     private static final Object LOCK = new Object();
 
     private static ArrayList<TL_stars.StarGift> catalog;
     private static final HashMap<Long, GiftDef> DEFS = new HashMap<>();
     private static final HashMap<String, GiftDef> DEFS_BY_SLUG = new HashMap<>();
     private static JSONObject states;
+    private static JSONObject supply;
 
     private static final class GiftDef {
         final String slug;
@@ -79,7 +75,8 @@ public final class HudgramLocalGifts {
         final int convertStars;
         final int upgradeStars;
         final int availabilityTotal;
-        final int upgradeVariants;
+        final boolean limited;
+        final boolean canUpgrade;
         final String baseAsset;
         final String modelsDir;
         final String modelsConfigAsset;
@@ -96,97 +93,103 @@ public final class HudgramLocalGifts {
                 long giftId, long baseDocId, long baseAccessHash, String baseFileRefHex,
                 int baseDate, int baseSize,
                 int stars, int convertStars, int upgradeStars,
-                int availabilityTotal, int upgradeVariants,
+                int availabilityTotal, boolean limited, boolean canUpgrade,
                 String baseAsset, String modelsDir,
                 String modelsConfigAsset, String backdropsConfigAsset, String patternsConfigAsset,
                 long stickerSetId, long stickerSetAccessHash,
                 String stickerThumbJHex, int stickerThumbMW, int stickerThumbMH, int stickerThumbMSize) {
-            this.slug = slug;
-            this.title = title;
-            this.emoji = emoji;
-            this.giftId = giftId;
-            this.baseDocId = baseDocId;
-            this.baseAccessHash = baseAccessHash;
-            this.baseFileRefHex = baseFileRefHex;
-            this.baseDate = baseDate;
-            this.baseSize = baseSize;
-            this.stars = stars;
-            this.convertStars = convertStars;
-            this.upgradeStars = upgradeStars;
-            this.availabilityTotal = availabilityTotal;
-            this.upgradeVariants = upgradeVariants;
-            this.baseAsset = baseAsset;
-            this.modelsDir = modelsDir;
-            this.modelsConfigAsset = modelsConfigAsset;
-            this.backdropsConfigAsset = backdropsConfigAsset;
-            this.patternsConfigAsset = patternsConfigAsset;
-            this.stickerSetId = stickerSetId;
-            this.stickerSetAccessHash = stickerSetAccessHash;
-            this.stickerThumbJHex = stickerThumbJHex;
-            this.stickerThumbMW = stickerThumbMW;
-            this.stickerThumbMH = stickerThumbMH;
-            this.stickerThumbMSize = stickerThumbMSize;
+            this.slug = slug; this.title = title; this.emoji = emoji;
+            this.giftId = giftId; this.baseDocId = baseDocId; this.baseAccessHash = baseAccessHash; this.baseFileRefHex = baseFileRefHex;
+            this.baseDate = baseDate; this.baseSize = baseSize;
+            this.stars = stars; this.convertStars = convertStars; this.upgradeStars = upgradeStars;
+            this.availabilityTotal = availabilityTotal; this.limited = limited; this.canUpgrade = canUpgrade;
+            this.baseAsset = baseAsset; this.modelsDir = modelsDir;
+            this.modelsConfigAsset = modelsConfigAsset; this.backdropsConfigAsset = backdropsConfigAsset; this.patternsConfigAsset = patternsConfigAsset;
+            this.stickerSetId = stickerSetId; this.stickerSetAccessHash = stickerSetAccessHash;
+            this.stickerThumbJHex = stickerThumbJHex; this.stickerThumbMW = stickerThumbMW; this.stickerThumbMH = stickerThumbMH; this.stickerThumbMSize = stickerThumbMSize;
         }
     }
 
     private static void ensureDefs() {
         if (!DEFS.isEmpty()) return;
-        addDef(new GiftDef(
-                "scared_cat", "Scared Cat", "🐈\u200D⬛",
-                5837059369300132790L,
-                5256041592271157291L, 7749863609909875759L,
-                "006a3c2eabea67c2f20a9a9ce58e9c2c8176bfb4dd",
-                1696441780, 21216,
-                25, 21, 25,
-                20000, 414000,
-                "gifts/scared_cat/base.tgs",
-                "gifts/scared_cat/models",
-                "gifts/scared_cat/models_config.json",
-                "gifts/scared_cat/backdrops_config.json",
-                "gifts/scared_cat/patterns_config.json",
-                1471004892762996745L, -2583086733850276833L,
-                "2903b209dc618150574e64824d435d4569818042554354498b46b84f8703478e698d6e43434b854f86598355514d02654e0548445fa062a652a6498d025c8f0544854e835483528061465b5b81448748874b8351437449460881424183418541884191429a429b82bc5fbc47804f82554343424749474d804b874e885684524472494607814356435a44644847025848067d495648718147018247884b895284524f6e44470683488a589557a484b4b68905b382808f6391679e75880548018e044803bc428b07a38e008809868f8b9d8fad81848190828da065784c045152038a4fa262b5559b9448b545870784afa688049c8d0547a36eb5738605448a458c04488f00459e428705688705",
-                128, 128, 4762
-        ));
-        addDef(new GiftDef(
-                "durovs_cap", "Durov’s Cap", "🧢",
-                5915521180483191380L,
-                5330191715850541636L, 3921228561330411875L,
-                "006a3c2eab453edd50181c80073b72f1790ee45d01",
-                1732185654, 21731,
-                1000, 850, 25,
-                5000, 653400,
-                "gifts/durovs_cap/base.tgs",
-                "gifts/durovs_cap/models",
-                "gifts/durovs_cap/models_config.json",
-                "gifts/durovs_cap/backdrops_config.json",
-                "gifts/durovs_cap/patterns_config.json",
-                7173162320003092L, -356929825587291897L,
-                "1d07a903dc66924d0048054f04470955857a86084904bb5a48526b447a9254af6387026e834188418945994a04a05100900252008d41924ca24a8a818a878e8d84859a85a08690849f8bad94bba888008e00af940449907246768048874d94549c579a76af4809b1",
-                128, 128, 3054
-        ));
-        addDef(new GiftDef(
-                "plush_pepe", "Plush Pepe", "🐸",
-                5936013938331222567L,
-                5334887566804016544L, 9014431218948152118L,
-                "006a3c2eab799652389b3c26f0f90fa37f2a036c26",
-                1732356079, 14800,
-                2000, 1700, 25,
-                3000, 840000,
-                "gifts/plush_pepe/base.tgs",
-                "gifts/plush_pepe/models",
-                "gifts/plush_pepe/models_config.json",
-                "gifts/plush_pepe/backdrops_config.json",
-                "gifts/plush_pepe/patterns_config.json",
-                7173162320003092L, -356929825587291897L,
-                "0a01b208dc6b84470772460648098e73b84dbe4f84414248454b6b6f554704584d03815a4f6f504702425d8c71954701844a8056836085539766aa6d9a4aaa868604868880a06687075a9f89a3a2b5b88a8c949294a481944ba545b8869247ad47ad85838b8191829a86b79bb4b842985aa05ea942864195429b8084468a438d86869f83a7868b84988aa48d8281924801b67c9a90848805478a0643874d94559558844800594a0761464255495b464e87569965a04683524657465041638773884f81664573424f845187047a8708",
-                128, 128, 6402
-        ));
+        synchronized (LOCK) {
+            if (!DEFS.isEmpty()) return;
+            try {
+                Context context = ApplicationLoader.applicationContext;
+                byte[] b = readAsset(context, "gifts/catalog.json");
+                if (b != null) {
+                    JSONArray arr = new JSONArray(new String(b, StandardCharsets.UTF_8));
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject g = arr.optJSONObject(i);
+                        if (g == null) continue;
+                        JSONObject st = g.optJSONObject("sticker");
+                        if (st == null) continue;
+                        long giftId = g.optLong("id");
+                        long stickerId = st.optLong("id");
+                        if (giftId == 0 || stickerId == 0) continue;
+                        String slug = g.optString("slug", "");
+                        String title = g.optString("title", slug);
+                        String baseAsset = "gifts/base_by_id/" + stickerId + ".tgs";
+                        String modelsDir = "gifts/" + slugify(title, slug) + "/models";
+                        String modelCfg = "gifts/" + slugify(title, slug) + "/models_config.json";
+                        String backCfg = "gifts/" + slugify(title, slug) + "/backdrops_config.json";
+                        String patCfg = "gifts/" + slugify(title, slug) + "/patterns_config.json";
+                        // prefer explicit folders for the 3 main gifts
+                        String special = specialFolder(giftId);
+                        if (special != null) {
+                            modelsDir = "gifts/" + special + "/models";
+                            modelCfg = "gifts/" + special + "/models_config.json";
+                            backCfg = "gifts/" + special + "/backdrops_config.json";
+                            patCfg = "gifts/" + special + "/patterns_config.json";
+                        }
+                        GiftDef def = new GiftDef(
+                                !TextUtils.isEmpty(slug) ? slug : slugify(title, String.valueOf(giftId)),
+                                title,
+                                st.optString("alt", "🎁"),
+                                giftId,
+                                stickerId,
+                                st.optLong("access_hash", 0),
+                                st.optString("file_reference", ""),
+                                st.optInt("date", 0),
+                                st.optInt("size", 0),
+                                g.optInt("stars", 0),
+                                g.optInt("convert_stars", 0),
+                                g.optInt("upgrade_stars", 0),
+                                g.optInt("availability_total", 0),
+                                g.optBoolean("limited", false),
+                                g.optInt("upgrade_variants", 0) > 0 || g.optBoolean("can_upgrade", false),
+                                baseAsset,
+                                modelsDir, modelCfg, backCfg, patCfg,
+                                st.optLong("set_id", 0),
+                                st.optLong("set_access_hash", 0),
+                                st.optString("thumb_j", ""),
+                                st.optInt("thumb_m_w", 128), st.optInt("thumb_m_h", 128), st.optInt("thumb_m_size", 0)
+                        );
+                        DEFS.put(def.giftId, def);
+                        DEFS_BY_SLUG.put(def.slug, def);
+                        DEFS_BY_SLUG.put(slugify(def.title, def.slug), def);
+                    }
+                }
+            } catch (Throwable e) {
+                FileLog.e(e);
+            }
+        }
     }
 
-    private static void addDef(GiftDef def) {
-        DEFS.put(def.giftId, def);
-        DEFS_BY_SLUG.put(def.slug, def);
+    private static String specialFolder(long giftId) {
+        if (giftId == 5837059369300132790L) return "scared_cat";
+        if (giftId == 5936013938331222567L) return "plush_pepe";
+        if (giftId == 5915521180483191380L) return "durovs_cap";
+        return null;
+    }
+
+    private static String slugify(String title, String fallback) {
+        String s = !TextUtils.isEmpty(title) ? title : fallback;
+        if (s == null) s = "";
+        s = s.toLowerCase(Locale.US).replace("’", "").replace("'", "").replace("&", "and");
+        s = s.replaceAll("[^a-z0-9]+", "_");
+        s = s.replaceAll("^_+|_+$", "");
+        return s.length() == 0 ? fallback : s;
     }
 
     private HudgramLocalGifts() {
@@ -227,16 +230,34 @@ public final class HudgramLocalGifts {
                 catalog = result;
                 return result;
             }
-            // Fixed order: Scared Cat, Plush Pepe, Durov's Cap
-            GiftDef[] order = new GiftDef[] { DEFS.get(5837059369300132790L), DEFS.get(5936013938331222567L), DEFS.get(5915521180483191380L) };
-            for (GiftDef def : order) {
-                if (def == null) continue;
-                try {
-                    TL_stars.StarGift gift = buildGift(context, def);
-                    if (gift != null) result.add(gift);
-                } catch (Throwable e) {
-                    FileLog.e(e);
+            // put the 3 requested first
+            long[] first = new long[] {5837059369300132790L, 5936013938331222567L, 5915521180483191380L};
+            HashMap<Long, Boolean> used = new HashMap<>();
+            for (long id : first) {
+                GiftDef def = DEFS.get(id);
+                if (def != null) {
+                    TL_stars.StarGift g = buildGift(context, def);
+                    if (g != null) { result.add(g); used.put(id, true); }
                 }
+            }
+            // then all others from catalog order
+            try {
+                byte[] b = readAsset(context, "gifts/catalog.json");
+                if (b != null) {
+                    JSONArray arr = new JSONArray(new String(b, StandardCharsets.UTF_8));
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject g = arr.optJSONObject(i);
+                        if (g == null) continue;
+                        long id = g.optLong("id");
+                        if (id == 0 || used.containsKey(id)) continue;
+                        GiftDef def = DEFS.get(id);
+                        if (def == null) continue;
+                        TL_stars.StarGift gift = buildGift(context, def);
+                        if (gift != null) result.add(gift);
+                    }
+                }
+            } catch (Throwable e) {
+                FileLog.e(e);
             }
             catalog = result;
             return new ArrayList<>(result);
@@ -244,175 +265,99 @@ public final class HudgramLocalGifts {
     }
 
     public static TL_stars.StarGift findGift(long giftId) {
-        ArrayList<TL_stars.StarGift> list = getCatalog(ApplicationLoader.applicationContext);
-        for (int i = 0; i < list.size(); i++) {
-            TL_stars.StarGift g = list.get(i);
-            if (g != null && g.id == giftId) return g;
-        }
-        return null;
+        ensureDefs();
+        GiftDef def = DEFS.get(giftId);
+        if (def == null) return null;
+        return buildGift(ApplicationLoader.applicationContext, def);
     }
 
-    private static TL_stars.StarGift buildGift(Context context, GiftDef def) throws Exception {
-        File docDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_DOCUMENT);
-        File cacheDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE);
-        if (docDir != null && !docDir.exists()) docDir.mkdirs();
-        if (cacheDir != null && !cacheDir.exists()) cacheDir.mkdirs();
-
-        byte[] baseBytes = readAsset(context, def.baseAsset);
-        if (baseBytes == null || baseBytes.length == 0) return null;
-        copyToDirs(docDir, cacheDir, def.baseDocId, baseBytes);
-
-        TLRPC.TL_document sticker = buildStickerDocument(def.baseDocId, def.baseAccessHash, def.baseFileRefHex,
-                def.baseDate, baseBytes.length, "gifts/" + def.slug + "/base.tgs", def.emoji,
-                def.stickerSetId, def.stickerSetAccessHash,
-                def.stickerThumbJHex, def.stickerThumbMW, def.stickerThumbMH, def.stickerThumbMSize);
-
-        final TL_stars.TL_starGift gift = new TL_stars.TL_starGift();
-        gift.id = def.giftId;
-        gift.gift_id = def.giftId;
-        gift.sticker = sticker;
-        gift.stars = def.stars;
-        gift.convert_stars = def.convertStars;
-        gift.upgrade_stars = def.upgradeStars;
-        gift.availability_remains = def.availabilityTotal;
-        gift.availability_total = def.availabilityTotal;
-        gift.flags |= 1; // limited
-        gift.limited = true;
-        gift.sold_out = false;
-        gift.availability_remains = def.availabilityTotal;
-        gift.flags |= 2; // sold_out? no - don't set sold_out; remains is set via field
-        // availability flags in TL: flags has bits for remains/total etc; safest to set fields used by code
-        gift.flags |= 4; // availability_total
-        gift.flags |= 8; // availability_remains
-        gift.flags |= 256; // can_upgrade
-        gift.can_upgrade = true;
-        gift.title = def.title;
-        gift.slug = def.slug;
-        gift.flags |= 128; // title
-        gift.flags |= 512; // slug
-
-        // attributes for base gift: at least backdrop? not required; models/patterns/backdrops are for unique/upgrades.
-        return gift;
-    }
-
-    private static TLRPC.TL_document buildStickerDocument(long docId, long accessHash, String fileRefHex,
-                                                          int date, int size, String fileName,
-                                                          String emoji, long setId, long setAccessHash,
-                                                          String thumbJHex, int thumbW, int thumbH, int thumbSize) {
-        final TLRPC.TL_document document = new TLRPC.TL_document();
-        document.flags = 0;
-        document.id = docId;
-        document.access_hash = accessHash;
-        document.file_reference = hexToBytes(fileRefHex);
-        document.date = date;
-        document.file_name = fileName;
-        document.file_name_fixed = fileName;
-        document.mime_type = "application/x-tgsticker";
-        document.size = size;
-        document.dc_id = LOCAL_DC_ID;
-
-        // thumbs
-        byte[] j = hexToBytes(thumbJHex);
-        if (j != null && j.length > 0) {
-            try {
-                TLRPC.TL_photoStrippedSize stripped = new TLRPC.TL_photoStrippedSize();
-                stripped.type = "j";
-                stripped.bytes = j;
-                document.thumbs.add(stripped);
-                document.flags |= 1;
-            } catch (Throwable ignore) {}
-        }
+    private static TL_stars.StarGift buildGift(Context context, GiftDef def) {
         try {
-            TLRPC.TL_photoSize thumb = new TLRPC.TL_photoSize();
-            thumb.type = "m";
-            thumb.w = thumbW;
-            thumb.h = thumbH;
-            thumb.size = thumbSize;
-            thumb.location = new TLRPC.TL_fileLocationUnavailable();
-            document.thumbs.add(thumb);
-            document.flags |= 1;
-        } catch (Throwable ignore) {}
+            if (context == null) context = ApplicationLoader.applicationContext;
+            if (context == null) return null;
+            File docDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_DOCUMENT);
+            File cacheDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE);
+            if (docDir != null && !docDir.exists()) docDir.mkdirs();
+            if (cacheDir != null && !cacheDir.exists()) cacheDir.mkdirs();
 
-        TLRPC.TL_documentAttributeSticker stickerAttr = new TLRPC.TL_documentAttributeSticker();
-        stickerAttr.alt = emoji;
-        stickerAttr.stickerset = new TLRPC.TL_inputStickerSetID();
-        ((TLRPC.TL_inputStickerSetID) stickerAttr.stickerset).id = setId;
-        ((TLRPC.TL_inputStickerSetID) stickerAttr.stickerset).access_hash = setAccessHash;
-        document.attributes.add(stickerAttr);
-
-        TLRPC.TL_documentAttributeImageSize sizeAttr = new TLRPC.TL_documentAttributeImageSize();
-        sizeAttr.w = 512;
-        sizeAttr.h = 512;
-        document.attributes.add(sizeAttr);
-
-        TLRPC.TL_documentAttributeFilename fn = new TLRPC.TL_documentAttributeFilename();
-        fn.file_name = "AnimatedSticker.tgs";
-        document.attributes.add(fn);
-
-        return document;
-    }
-
-    private static void copyToDirs(File docDir, File cacheDir, long docId, byte[] data) {
-        if (data == null) return;
-        writeIfNeeded(docDir, LOCAL_DC_ID + "_" + docId + ".tgs", data);
-        writeIfNeeded(cacheDir, LOCAL_DC_ID + "_" + docId + ".tgs", data);
-    }
-
-    private static void writeIfNeeded(File dir, String name, byte[] data) {
-        if (dir == null) return;
-        try {
-            if (!dir.exists()) dir.mkdirs();
-            File f = new File(dir, name);
-            if (f.exists() && f.length() == data.length) return;
-            FileOutputStream fos = new FileOutputStream(f);
-            try {
-                fos.write(data);
-            } finally {
-                fos.close();
+            byte[] baseBytes = readAsset(context, def.baseAsset);
+            if (baseBytes == null || baseBytes.length == 0) {
+                // fallback to special base
+                String special = specialFolder(def.giftId);
+                if (special != null) baseBytes = readAsset(context, "gifts/" + special + "/base.tgs");
             }
+            if (baseBytes == null || baseBytes.length == 0) return null;
+            copyToDirs(docDir, cacheDir, def.baseDocId, baseBytes);
+
+            TLRPC.TL_document sticker = buildStickerDocument(def.baseDocId, def.baseAccessHash, def.baseFileRefHex,
+                    def.baseDate, baseBytes.length, "gifts/" + def.giftId + "/base.tgs", def.emoji,
+                    def.stickerSetId, def.stickerSetAccessHash,
+                    def.stickerThumbJHex, def.stickerThumbMW, def.stickerThumbMH, def.stickerThumbMSize);
+
+            final TL_stars.TL_starGift gift = new TL_stars.TL_starGift();
+            gift.id = def.giftId;
+            gift.gift_id = def.giftId;
+            gift.sticker = sticker;
+            gift.stars = def.stars;
+            gift.convert_stars = def.convertStars;
+            gift.upgrade_stars = def.upgradeStars;
+            gift.availability_total = def.availabilityTotal;
+            gift.availability_remains = getRemaining(def.giftId, def.availabilityTotal);
+            gift.limited = def.limited || def.availabilityTotal > 0;
+            gift.sold_out = false;
+            gift.can_upgrade = def.canUpgrade && hasLocalUpgradeAssets(def);
+            gift.title = def.title;
+            gift.slug = def.slug;
+            gift.flags |= 1; // limited
+            gift.flags |= 4; // availability_total
+            gift.flags |= 8; // availability_remains
+            if (gift.can_upgrade) gift.flags |= 256;
+            gift.flags |= 128; // title
+            if (!TextUtils.isEmpty(gift.slug)) gift.flags |= 512;
+            return gift;
         } catch (Throwable e) {
             FileLog.e(e);
-        }
-    }
-
-    private static byte[] readAsset(Context context, String name) {
-        try {
-            InputStream is = context.getAssets().open(name);
-            try {
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                byte[] buf = new byte[16384];
-                int r;
-                while ((r = is.read(buf)) != -1) baos.write(buf, 0, r);
-                return baos.toByteArray();
-            } finally {
-                is.close();
-            }
-        } catch (Throwable e) {
             return null;
         }
     }
 
-    private static byte[] readAll(InputStream is) throws Exception {
+    private static synchronized int getRemaining(long giftId, int total) {
         try {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            int r;
-            while ((r = is.read(buf)) != -1) baos.write(buf, 0, r);
-            return baos.toByteArray();
-        } finally {
-            is.close();
+            if (supply == null) {
+                SharedPreferences p = prefs();
+                String s = p != null ? p.getString(KEY_SUPPLY, null) : null;
+                supply = !TextUtils.isEmpty(s) ? new JSONObject(s) : new JSONObject();
+            }
+            if (supply.has(String.valueOf(giftId))) {
+                return Math.max(0, supply.optInt(String.valueOf(giftId), total));
+            }
+        } catch (Throwable ignore) {}
+        return total;
+    }
+
+    private static boolean hasLocalUpgradeAssets(GiftDef def) {
+        if (def == null) return false;
+        if (specialFolder(def.giftId) != null) return true;
+        try {
+            Context context = ApplicationLoader.applicationContext;
+            if (context == null) return false;
+            String[] files = context.getAssets().list(def.modelsDir);
+            return files != null && files.length > 0;
+        } catch (Throwable e) {
+            return false;
         }
     }
 
-    private static byte[] hexToBytes(String hex) {
-        if (TextUtils.isEmpty(hex)) return new byte[0];
-        int len = hex.length();
-        byte[] data = new byte[len / 2];
-        for (int i = 0; i + 1 < len; i += 2) {
-            data[i / 2] = (byte) ((Character.digit(hex.charAt(i), 16) << 4)
-                    + Character.digit(hex.charAt(i + 1), 16));
-        }
-        return data;
+    private static synchronized void decrementSupply(long giftId, int total) {
+        try {
+            int rem = getRemaining(giftId, total);
+            if (rem > 0) rem--;
+            supply.put(String.valueOf(giftId), rem);
+            SharedPreferences p = prefs();
+            if (p != null) p.edit().putString(KEY_SUPPLY, supply.toString()).apply();
+            // invalidate catalog so UI sees new remain
+            catalog = null;
+        } catch (Throwable ignore) {}
     }
 
     // --------------------- purchase / send ---------------------
@@ -451,8 +396,9 @@ public final class HudgramLocalGifts {
             return;
         }
 
-        // Save pending local state by dialog; actual msgId assigned later, but marker carries enough info.
-        // We also store a "pending" record so deserializer can enrich if needed.
+        decrementSupply(def.giftId, def.availabilityTotal);
+        try { StarsController.getInstance(currentAccount).invalidateStarGifts(); } catch (Throwable ignore) {}
+
         if (whenDone != null) {
             whenDone.run(true, null);
         }
@@ -629,6 +575,8 @@ public final class HudgramLocalGifts {
             final boolean refunded = obj.optBoolean("refunded", false);
             final boolean converted = obj.optBoolean("converted", false);
             final String userText = obj.optString("text", "");
+
+            try { registerGiftMessageFromMessage(msg, obj); } catch (Throwable ignore) {}
 
             TLRPC.TL_messageService service = new TLRPC.TL_messageService();
             copyMessageBase(msg, service);
@@ -1145,6 +1093,61 @@ public final class HudgramLocalGifts {
         }
     }
 
+    private static JSONObject registry;
+    private static synchronized JSONObject registry() {
+        if (registry != null) return registry;
+        try {
+            SharedPreferences p = prefs();
+            String s = p != null ? p.getString(KEY_REGISTRY, null) : null;
+            registry = !TextUtils.isEmpty(s) ? new JSONObject(s) : new JSONObject();
+        } catch (Throwable e) {
+            registry = new JSONObject();
+        }
+        return registry;
+    }
+    private static synchronized void saveRegistry() {
+        try {
+            SharedPreferences p = prefs();
+            if (p != null) p.edit().putString(KEY_REGISTRY, registry().toString()).apply();
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    public static synchronized void registerGiftMessage(long dialogId, int msgId, long giftId, boolean uniq, boolean anon, String text, int date) {
+        if (dialogId == 0 || msgId == 0 || giftId == 0) return;
+        try {
+            JSONObject root = registry();
+            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
+            if (list == null) list = new JSONObject();
+            String key = String.valueOf(msgId);
+            JSONObject o = list.optJSONObject(key);
+            if (o == null) o = new JSONObject();
+            o.put("giftId", giftId);
+            o.put("uniq", uniq || o.optBoolean("uniq", false));
+            o.put("anon", anon);
+            if (!TextUtils.isEmpty(text)) o.put("text", text);
+            if (date != 0) o.put("date", date);
+            list.put(key, o);
+            root.put(String.valueOf(dialogId), list);
+            saveRegistry();
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    public static synchronized void registerGiftMessageFromMessage(TLRPC.Message msg, JSONObject marker) {
+        if (msg == null || marker == null) return;
+        long did = msg.dialog_id;
+        if (did == 0 && msg.peer_id != null) {
+            if (msg.peer_id.channel_id != 0) did = -msg.peer_id.channel_id;
+            else if (msg.peer_id.chat_id != 0) did = -msg.peer_id.chat_id;
+            else did = msg.peer_id.user_id;
+        }
+        boolean uniq = marker.optBoolean("uniq", marker.optBoolean("upgraded", false));
+        registerGiftMessage(did, msg.id, marker.optLong("giftId"), uniq, marker.optBoolean("anon", false), marker.optString("text", ""), msg.date);
+    }
+
     private static String stateKey(TLRPC.Message msg) {
         if (msg == null) return null;
         long did = msg.dialog_id;
@@ -1263,6 +1266,19 @@ public final class HudgramLocalGifts {
                 patch.put("sel", sel);
             }
             putStateOverride(dialogId, msgId, patch);
+
+            // update registry
+            JSONObject root = registry();
+            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
+            if (list == null) list = new JSONObject();
+            JSONObject o = list.optJSONObject(String.valueOf(msgId));
+            if (o == null) o = new JSONObject();
+            o.put("giftId", giftId);
+            o.put("uniq", true);
+            o.put("upgraded", true);
+            list.put(String.valueOf(msgId), o);
+            root.put(String.valueOf(dialogId), list);
+            saveRegistry();
         } catch (Throwable e) {
             FileLog.e(e);
         }
@@ -1286,5 +1302,101 @@ public final class HudgramLocalGifts {
         } catch (Throwable e) {
             FileLog.e(e);
         }
+    }
+
+    public static ArrayList<TL_stars.SavedStarGift> getLocalSavedGifts(long dialogId) {
+        ArrayList<TL_stars.SavedStarGift> out = new ArrayList<>();
+        try {
+            ensureDefs();
+            JSONObject root = registry();
+            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
+            if (list == null) return out;
+            java.util.Iterator<String> keys = list.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                JSONObject o = list.optJSONObject(k);
+                if (o == null) continue;
+                long giftId = o.optLong("giftId");
+                GiftDef def = DEFS.get(giftId);
+                if (def == null) continue;
+                int msgId = Utilities.parseInt(k);
+                boolean uniq = o.optBoolean("uniq", false);
+                boolean anon = o.optBoolean("anon", false);
+                String text = o.optString("text", "");
+                int date = o.optInt("date", (int) (System.currentTimeMillis() / 1000));
+
+                TL_stars.TL_savedStarGift s = new TL_stars.TL_savedStarGift();
+                s.date = date;
+                s.flags |= 1; // date? actually check flags
+                s.msg_id = msgId;
+                s.flags |= 8; // msg_id
+                s.name_hidden = anon;
+                if (anon) s.flags |= 32;
+                s.unsaved = false;
+                s.refunded = false;
+                s.pinned_to_top = false;
+                s.can_upgrade = !uniq;
+                if (s.can_upgrade) s.flags |= 256;
+                s.upgrade_stars = def.upgradeStars;
+                s.convert_stars = def.convertStars;
+                s.flags |= 1024; // upgrade_stars? varies; safe to set
+                s.flags |= 2048;
+
+                if (uniq) {
+                    TL_stars.TL_starGiftUnique u = new TL_stars.TL_starGiftUnique();
+                    u.id = def.giftId;
+                    u.gift_id = def.giftId;
+                    u.title = def.title;
+                    u.slug = def.slug;
+                    u.num = 1 + (Math.abs((dialogId + "_" + msgId).hashCode()) % Math.max(1, def.availabilityTotal));
+                    u.flags |= 1; u.flags |= 2; u.flags |= 4;
+                    u.availability_issued = def.availabilityTotal;
+                    u.availability_total = def.availabilityTotal;
+                    u.flags |= 16; u.flags |= 32;
+                    // attributes
+                    u.attributes = new ArrayList<>();
+                    ArrayList<ModelDef> models = loadModels(def);
+                    ArrayList<NameRarity> backs = loadNameRarities(def.backdropsConfigAsset);
+                    ArrayList<NameRarity> pats = loadNameRarities(def.patternsConfigAsset);
+                    JSONObject sel = null;
+                    JSONObject ov = states().optJSONObject(dialogId + "_" + msgId);
+                    if (ov != null) sel = ov.optJSONObject("sel");
+                    if (sel == null) {
+                        // try generic
+                        JSONObject ov2 = states().optJSONObject("0_" + msgId);
+                        if (ov2 != null) sel = ov2.optJSONObject("sel");
+                    }
+                    if (sel == null) sel = pickUpgradeSelection(def, dialogId * 1000L + msgId);
+                    ModelDef model = pickModel(models, sel.optString("model"));
+                    NameRarity back = pickNameRarity(backs, sel.optString("backdrop"));
+                    NameRarity pat = pickNameRarity(pats, sel.optString("pattern"));
+                    if (model != null) {
+                        TL_stars.starGiftAttributeModel ma = buildModelAttribute(def, model);
+                        if (ma != null) u.attributes.add(ma);
+                    }
+                    if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back.name)));
+                    if (pat != null) u.attributes.add(buildPatternAttribute(def, pat, indexOf(pats, pat.name)));
+                    s.gift = u;
+                } else {
+                    TL_stars.StarGift g = findGift(def.giftId);
+                    if (g == null) g = buildGiftFallback(def);
+                    s.gift = g;
+                }
+                if (!TextUtils.isEmpty(text)) {
+                    s.message = new TLRPC.TL_textWithEntities();
+                    s.message.text = text;
+                    s.message.entities = new ArrayList<>();
+                    s.flags |= 4;
+                }
+                out.add(s);
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+        // newest first
+        try {
+            java.util.Collections.sort(out, (a, b) -> Integer.compare(b.date, a.date));
+        } catch (Throwable ignore) {}
+        return out;
     }
 }
