@@ -396,6 +396,23 @@ public class HudgramSettingsActivity extends BaseFragment {
     private void setVerificationMode(String mode) {
         final Context context = getContext();
         if (context == null) return;
+        if ("off".equals(mode)) {
+            applyVerificationMode(mode, 0);
+            return;
+        }
+        // For exact look: allow setting custom emoji status document id (collectible/status icon before name).
+        String current = String.valueOf(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("hudgram_verification_emoji_" + mode, 0));
+        showInputDialog("ID эмодзи-статуса для " + mode + " (0 = без)", current, InputType.TYPE_CLASS_NUMBER, value -> {
+            long docId = 0;
+            try { docId = Long.parseLong(value.trim()); } catch (Throwable ignore) {}
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("hudgram_verification_emoji_" + mode, docId).apply();
+            applyVerificationMode(mode, docId);
+        });
+    }
+
+    private void applyVerificationMode(String mode, long emojiDocumentId) {
+        final Context context = getContext();
+        if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         sp.edit().putString("hudgram_verification_mode", mode).apply();
         try {
@@ -403,11 +420,17 @@ public class HudgramSettingsActivity extends BaseFragment {
             if (user != null) {
                 if ("off".equals(mode)) {
                     user.verified = false;
+                    user.emoji_status = new org.telegram.tgnet.TLRPC.TL_emojiStatusEmpty();
                 } else {
                     user.verified = true;
-                }
-                if ("major".equals(mode) || "hold".equals(mode)) {
                     user.premium = true;
+                    if (emojiDocumentId != 0) {
+                        org.telegram.tgnet.TLRPC.TL_emojiStatus status = new org.telegram.tgnet.TLRPC.TL_emojiStatus();
+                        status.document_id = emojiDocumentId;
+                        status.flags |= 1;
+                        status.until = 0;
+                        user.emoji_status = status;
+                    }
                 }
                 getMessagesController().putUser(user, true);
                 getUserConfig().saveConfig(true);
