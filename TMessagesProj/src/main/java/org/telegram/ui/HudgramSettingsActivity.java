@@ -123,9 +123,10 @@ public class HudgramSettingsActivity extends BaseFragment {
 
         addHeader(context, "ПРОФИЛЬ / АККАУНТ");
         addRow(context, "Сменить номер", v -> openChangeNumber());
-        addRow(context, "Верификация: галочка", v -> toggleSelfFlag("hudgram_verified", "verified"));
-        addRow(context, "Верификация: major", v -> toggleSelfFlag("hudgram_major", "premium"));
-        addRow(context, "Верификация: hold", v -> toggleSelfFlag("hudgram_hold", "verified"));
+        addRow(context, "Верификация: Владелец Telegram", v -> setVerificationMode("owner"));
+        addRow(context, "Верификация: Major", v -> setVerificationMode("major"));
+        addRow(context, "Верификация: Hold", v -> setVerificationMode("hold"));
+        addRow(context, "Верификация: Выкл", v -> setVerificationMode("off"));
         addRow(context, "Выдать NFT username", v -> grantNftUsername());
         addInfo(context, "Локальные флаги профиля (для теста/Hudgram). Некоторые требуют перезапуска профиля/приложения.");
 
@@ -180,9 +181,11 @@ public class HudgramSettingsActivity extends BaseFragment {
         boolean v2 = sp.getBoolean(KEY_PROFILE_V2, true);
         setRowValue("profilev2", v2 ? "включён" : "выключен");
         setRowValue("changenumber", "открыть");
-        setRowValue("ver_verified", sp.getBoolean("hudgram_verified", false) ? "включено" : "выключено");
-        setRowValue("ver_major", sp.getBoolean("hudgram_major", false) ? "включено" : "выключено");
-        setRowValue("ver_hold", sp.getBoolean("hudgram_hold", false) ? "включено" : "выключено");
+        String vmode = sp.getString("hudgram_verification_mode", "off");
+        setRowValue("ver_owner", "owner".equals(vmode) ? "выбрано" : "");
+        setRowValue("ver_major", "major".equals(vmode) ? "выбрано" : "");
+        setRowValue("ver_hold", "hold".equals(vmode) ? "выбрано" : "");
+        setRowValue("ver_off", "off".equals(vmode) ? "выбрано" : "");
         String nft = sp.getString("hudgram_nft_username", "");
         long nftPrice = sp.getLong("hudgram_nft_username_price", 0);
         setRowValue("nftusername", TextUtils.isEmpty(nft) ? "не задан" : ("@" + nft + " · " + nftPrice + " ⭐"));
@@ -210,9 +213,10 @@ public class HudgramSettingsActivity extends BaseFragment {
         if (title.startsWith("Профиль v2 (эксперимент)")) return "profilev2";
         if (title.startsWith("Открыть профиль")) return "profilev2test";
         if (title.startsWith("Сменить номер")) return "changenumber";
-        if (title.startsWith("Верификация: галочка")) return "ver_verified";
-        if (title.startsWith("Верификация: major")) return "ver_major";
-        if (title.startsWith("Верификация: hold")) return "ver_hold";
+        if (title.startsWith("Верификация: Владелец Telegram")) return "ver_owner";
+        if (title.startsWith("Верификация: Major")) return "ver_major";
+        if (title.startsWith("Верификация: Hold")) return "ver_hold";
+        if (title.startsWith("Верификация: Выкл")) return "ver_off";
         if (title.startsWith("Выдать NFT username")) return "nftusername";
         return title;
     }
@@ -386,6 +390,31 @@ public class HudgramSettingsActivity extends BaseFragment {
             }
         } catch (Throwable ignore) {}
         toast((enabled ? "Включено: " : "Выключено: ") + prefKey);
+        refresh();
+    }
+
+    private void setVerificationMode(String mode) {
+        final Context context = getContext();
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        sp.edit().putString("hudgram_verification_mode", mode).apply();
+        try {
+            org.telegram.tgnet.TLRPC.User user = getUserConfig().getCurrentUser();
+            if (user != null) {
+                if ("off".equals(mode)) {
+                    user.verified = false;
+                } else {
+                    user.verified = true;
+                }
+                if ("major".equals(mode) || "hold".equals(mode)) {
+                    user.premium = true;
+                }
+                getMessagesController().putUser(user, true);
+                getUserConfig().saveConfig(true);
+                getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, org.telegram.messenger.MessagesController.UPDATE_MASK_NAME);
+            }
+        } catch (Throwable ignore) {}
+        toast("Верификация: " + mode);
         refresh();
     }
 
