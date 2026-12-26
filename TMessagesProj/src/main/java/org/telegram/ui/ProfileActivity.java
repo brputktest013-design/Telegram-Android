@@ -2146,6 +2146,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 getMediaDataController().loadBotInfo(user.id, user.id, true, classGuid);
             }
             userInfo = getMessagesController().getUserFull(userId);
+            org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(userInfo, userId);
             getMessagesController().loadFullUser(getMessagesController().getUser(userId), classGuid, true);
             participantsMap = null;
 
@@ -2203,6 +2204,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (chatInfo == null) {
                 chatInfo = getMessagesStorage().loadChatInfo(chatId, false, null, false, false);
             }
+            org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(chatInfo, -chatId);
 
             updateExceptions();
         } else {
@@ -9131,6 +9133,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                     chatInfo = chatFull;
                 }
+                org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(chatInfo, getDialogId());
                 if (sharedMediaLayout != null) {
                     sharedMediaLayout.setChatInfo(chatInfo);
                 }
@@ -9174,6 +9177,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 final boolean loadChannelParticipants = chatInfo == null && chatFull instanceof TLRPC.TL_channelFull;
                 chatInfo = chatFull;
+                org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(chatInfo, getDialogId());
                 if (mergeDialogId == 0 && chatInfo.migrated_from_chat_id != 0) {
                     mergeDialogId = -chatInfo.migrated_from_chat_id;
                     getMediaDataController().getMediaCount(mergeDialogId, topicId, MediaDataController.MEDIA_PHOTOVIDEO, classGuid, true);
@@ -9232,6 +9236,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             final long uid = (Long) args[0];
             if (uid == userId) {
                 userInfo = (TLRPC.UserFull) args[1];
+                org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(userInfo, getDialogId());
                 if (ratingView != null) {
                     ratingView.set(userInfo.stars_rating);
                 }
@@ -9387,6 +9392,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
         } else if (id == NotificationCenter.starUserGiftsLoaded) {
             final long dialogId = (long) args[0];
+            org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(userInfo, getDialogId());
+            org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(chatInfo, getDialogId());
             if (dialogId == getDialogId() && !isSettings()) {
                 if (sharedMediaRow < 0) {
                     updateRowsIds();
@@ -10321,6 +10328,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     public void setChatInfo(TLRPC.ChatFull value) {
         chatInfo = value;
+        org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(chatInfo, getDialogId());
         if (chatInfo != null && chatInfo.migrated_from_chat_id != 0 && mergeDialogId == 0) {
             mergeDialogId = -chatInfo.migrated_from_chat_id;
             getMediaDataController().getMediaCounts(mergeDialogId, topicId, classGuid);
@@ -10360,6 +10368,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             ProfileBirthdayEffect.BirthdayEffectFetcher birthdayAssetsFetcher
     ) {
         userInfo = value;
+        org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(userInfo, getDialogId());
         if (ratingView != null) {
             ratingView.set(userInfo.stars_rating);
         }

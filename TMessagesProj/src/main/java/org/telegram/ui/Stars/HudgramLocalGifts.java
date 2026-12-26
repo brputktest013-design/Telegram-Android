@@ -75,6 +75,7 @@ public final class HudgramLocalGifts {
         final int convertStars;
         final int upgradeStars;
         final int availabilityTotal;
+        final int upgradeVariants;
         final boolean limited;
         final boolean canUpgrade;
         final String baseAsset;
@@ -93,7 +94,7 @@ public final class HudgramLocalGifts {
                 long giftId, long baseDocId, long baseAccessHash, String baseFileRefHex,
                 int baseDate, int baseSize,
                 int stars, int convertStars, int upgradeStars,
-                int availabilityTotal, boolean limited, boolean canUpgrade,
+                int availabilityTotal, int upgradeVariants, boolean limited, boolean canUpgrade,
                 String baseAsset, String modelsDir,
                 String modelsConfigAsset, String backdropsConfigAsset, String patternsConfigAsset,
                 long stickerSetId, long stickerSetAccessHash,
@@ -102,7 +103,7 @@ public final class HudgramLocalGifts {
             this.giftId = giftId; this.baseDocId = baseDocId; this.baseAccessHash = baseAccessHash; this.baseFileRefHex = baseFileRefHex;
             this.baseDate = baseDate; this.baseSize = baseSize;
             this.stars = stars; this.convertStars = convertStars; this.upgradeStars = upgradeStars;
-            this.availabilityTotal = availabilityTotal; this.limited = limited; this.canUpgrade = canUpgrade;
+            this.availabilityTotal = availabilityTotal; this.upgradeVariants = upgradeVariants; this.limited = limited; this.canUpgrade = canUpgrade;
             this.baseAsset = baseAsset; this.modelsDir = modelsDir;
             this.modelsConfigAsset = modelsConfigAsset; this.backdropsConfigAsset = backdropsConfigAsset; this.patternsConfigAsset = patternsConfigAsset;
             this.stickerSetId = stickerSetId; this.stickerSetAccessHash = stickerSetAccessHash;
@@ -128,8 +129,11 @@ public final class HudgramLocalGifts {
                         long stickerId = st.optLong("id");
                         if (giftId == 0 || stickerId == 0) continue;
                         String slug = g.optString("slug", "");
-                        String title = g.optString("title", slug);
-                        String baseAsset = "gifts/base_by_id/" + stickerId + ".tgs";
+                        String title = g.optString("title", "");
+                        if (TextUtils.isEmpty(title)) title = !TextUtils.isEmpty(slug) ? prettify(slug) : ("Gift " + giftId);
+                        if (TextUtils.isEmpty(slug)) slug = slugify(title, "gift_" + giftId);
+                        // assets/gifts/base_by_id files are named by gift id (from tgs/by_id), not sticker document id
+                        String baseAsset = "gifts/base_by_id/" + giftId + ".tgs";
                         String modelsDir = "gifts/" + slugify(title, slug) + "/models";
                         String modelCfg = "gifts/" + slugify(title, slug) + "/models_config.json";
                         String backCfg = "gifts/" + slugify(title, slug) + "/backdrops_config.json";
@@ -156,6 +160,7 @@ public final class HudgramLocalGifts {
                                 g.optInt("convert_stars", 0),
                                 g.optInt("upgrade_stars", 0),
                                 g.optInt("availability_total", 0),
+                                g.optInt("upgrade_variants", 0),
                                 g.optBoolean("limited", false),
                                 g.optInt("upgrade_variants", 0) > 0 || g.optBoolean("can_upgrade", false),
                                 baseAsset,
@@ -282,9 +287,12 @@ public final class HudgramLocalGifts {
 
             byte[] baseBytes = readAsset(context, def.baseAsset);
             if (baseBytes == null || baseBytes.length == 0) {
-                // fallback to special base
+                // fallback to special base or sticker-id naming
                 String special = specialFolder(def.giftId);
                 if (special != null) baseBytes = readAsset(context, "gifts/" + special + "/base.tgs");
+            }
+            if (baseBytes == null || baseBytes.length == 0) {
+                baseBytes = readAsset(context, "gifts/base_by_id/" + def.baseDocId + ".tgs");
             }
             if (baseBytes == null || baseBytes.length == 0) return null;
             copyToDirs(docDir, cacheDir, def.baseDocId, baseBytes);
@@ -306,14 +314,25 @@ public final class HudgramLocalGifts {
             gift.limited = def.limited || def.availabilityTotal > 0;
             gift.sold_out = false;
             gift.can_upgrade = def.canUpgrade && hasLocalUpgradeAssets(def);
+            gift.upgrade_variants = gift.can_upgrade ? def.upgradeVariants : 0;
+            gift.upgrade_stars = gift.can_upgrade ? def.upgradeStars : 0;
             gift.title = def.title;
             gift.slug = def.slug;
-            gift.flags |= 1; // limited
-            gift.flags |= 4; // availability_total
-            gift.flags |= 8; // availability_remains
-            if (gift.can_upgrade) gift.flags |= 256;
-            gift.flags |= 128; // title
-            if (!TextUtils.isEmpty(gift.slug)) gift.flags |= 512;
+            // TL_starGift flag bits: 1=limited, 2=sold_out, 4=birthday, 8=can_upgrade,
+            // 32=title, 64=released_by, 128=require_premium, 256=limited_per_user,
+            // 512=locked_until_date, 1024=peer_color_available, 2048=auction, 4096=upgrade_variants
+            gift.flags = 0;
+            if (gift.limited) gift.flags |= 1;
+            if (gift.sold_out) gift.flags |= 2;
+            if (gift.birthday) gift.flags |= 4;
+            if (gift.can_upgrade) gift.flags |= 8;
+            if (!TextUtils.isEmpty(gift.title)) gift.flags |= 32;
+            if (gift.released_by != null) gift.flags |= 64;
+            if (gift.require_premium) gift.flags |= 128;
+            if (gift.limited_per_user) gift.flags |= 256;
+            if (gift.peer_color_available) gift.flags |= 1024;
+            if (gift.auction) gift.flags |= 2048;
+            if (gift.upgrade_variants > 0) gift.flags |= 4096;
             return gift;
         } catch (Throwable e) {
             FileLog.e(e);
@@ -355,9 +374,136 @@ public final class HudgramLocalGifts {
             supply.put(String.valueOf(giftId), rem);
             SharedPreferences p = prefs();
             if (p != null) p.edit().putString(KEY_SUPPLY, supply.toString()).apply();
-            // invalidate catalog so UI sees new remain
-            catalog = null;
+            // update cached catalog entries in place so UI sees new remain without full rebuild
+            if (catalog != null) {
+                for (int i = 0; i < catalog.size(); i++) {
+                    TL_stars.StarGift g = catalog.get(i);
+                    if (g != null && g.id == giftId) {
+                        g.availability_remains = rem;
+                    }
+                }
+            }
         } catch (Throwable ignore) {}
+    }
+
+    private static TLRPC.TL_document buildStickerDocument(long docId, long accessHash, String fileRefHex,
+                                                          int date, int size, String fileName,
+                                                          String emoji, long setId, long setAccessHash,
+                                                          String thumbJHex, int thumbW, int thumbH, int thumbSize) {
+        final TLRPC.TL_document document = new TLRPC.TL_document();
+        document.flags = 0;
+        document.id = docId;
+        document.access_hash = accessHash;
+        document.file_reference = hexToBytes(fileRefHex);
+        document.date = date;
+        document.file_name = fileName;
+        document.file_name_fixed = fileName;
+        document.mime_type = "application/x-tgsticker";
+        document.size = size;
+        document.dc_id = LOCAL_DC_ID;
+
+        // thumbs
+        byte[] j = hexToBytes(thumbJHex);
+        if (j != null && j.length > 0) {
+            try {
+                TLRPC.TL_photoStrippedSize stripped = new TLRPC.TL_photoStrippedSize();
+                stripped.type = "j";
+                stripped.bytes = j;
+                document.thumbs.add(stripped);
+                document.flags |= 1;
+            } catch (Throwable ignore) {}
+        }
+        try {
+            TLRPC.TL_photoSize thumb = new TLRPC.TL_photoSize();
+            thumb.type = "m";
+            thumb.w = thumbW;
+            thumb.h = thumbH;
+            thumb.size = thumbSize;
+            thumb.location = new TLRPC.TL_fileLocationUnavailable();
+            document.thumbs.add(thumb);
+            document.flags |= 1;
+        } catch (Throwable ignore) {}
+
+        TLRPC.TL_documentAttributeSticker stickerAttr = new TLRPC.TL_documentAttributeSticker();
+        stickerAttr.alt = emoji;
+        stickerAttr.stickerset = new TLRPC.TL_inputStickerSetID();
+        ((TLRPC.TL_inputStickerSetID) stickerAttr.stickerset).id = setId;
+        ((TLRPC.TL_inputStickerSetID) stickerAttr.stickerset).access_hash = setAccessHash;
+        document.attributes.add(stickerAttr);
+
+        TLRPC.TL_documentAttributeImageSize sizeAttr = new TLRPC.TL_documentAttributeImageSize();
+        sizeAttr.w = 512;
+        sizeAttr.h = 512;
+        document.attributes.add(sizeAttr);
+
+        TLRPC.TL_documentAttributeFilename fn = new TLRPC.TL_documentAttributeFilename();
+        fn.file_name = "AnimatedSticker.tgs";
+        document.attributes.add(fn);
+
+        return document;
+    }
+
+    private static void copyToDirs(File docDir, File cacheDir, long docId, byte[] data) {
+        if (data == null) return;
+        writeIfNeeded(docDir, LOCAL_DC_ID + "_" + docId + ".tgs", data);
+        writeIfNeeded(cacheDir, LOCAL_DC_ID + "_" + docId + ".tgs", data);
+    }
+
+    private static void writeIfNeeded(File dir, String name, byte[] data) {
+        if (dir == null) return;
+        try {
+            if (!dir.exists()) dir.mkdirs();
+            File f = new File(dir, name);
+            if (f.exists() && f.length() == data.length) return;
+            FileOutputStream fos = new FileOutputStream(f);
+            try {
+                fos.write(data);
+            } finally {
+                fos.close();
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    private static byte[] readAsset(Context context, String name) {
+        try {
+            InputStream is = context.getAssets().open(name);
+            try {
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int r;
+                while ((r = is.read(buf)) != -1) baos.write(buf, 0, r);
+                return baos.toByteArray();
+            } finally {
+                is.close();
+            }
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static byte[] readAll(InputStream is) throws Exception {
+        try {
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int r;
+            while ((r = is.read(buf)) != -1) baos.write(buf, 0, r);
+            return baos.toByteArray();
+        } finally {
+            is.close();
+        }
+    }
+
+    private static byte[] hexToBytes(String hex) {
+        if (TextUtils.isEmpty(hex)) return new byte[0];
+        int len = hex.length();
+        byte[] data = new byte[len / 2];
+        for (int i = 0; i + 1 < len; i += 2) {
+            data[i / 2] = (byte) ((Character.digit(hex.charAt(i), 16) << 4)
+                    + Character.digit(hex.charAt(i + 1), 16));
+        }
+        return data;
     }
 
     // --------------------- purchase / send ---------------------
@@ -376,6 +522,7 @@ public final class HudgramLocalGifts {
             if (whenDone != null) whenDone.run(false, "LOCAL_GIFT_NOT_FOUND");
             return;
         }
+        if (upgraded && !hasLocalUpgradeAssets(def)) upgraded = false;
         final long price = (long) def.stars + (upgraded ? (long) def.upgradeStars : 0L);
         if (!deductLocalStars(currentAccount, price)) {
             if (whenDone != null) whenDone.run(false, "BALANCE_TOO_LOW");
@@ -397,7 +544,10 @@ public final class HudgramLocalGifts {
         }
 
         decrementSupply(def.giftId, def.availabilityTotal);
-        try { StarsController.getInstance(currentAccount).invalidateStarGifts(); } catch (Throwable ignore) {}
+        try {
+            StarsController.getInstance(currentAccount).invalidateStarGifts();
+            StarsController.getInstance(currentAccount).invalidateProfileGifts(dialogId);
+        } catch (Throwable ignore) {}
 
         if (whenDone != null) {
             whenDone.run(true, null);
@@ -571,7 +721,7 @@ public final class HudgramLocalGifts {
 
             final boolean uniq = obj.optBoolean("uniq", obj.optBoolean("upgraded", false));
             final boolean anon = obj.optBoolean("anon", false);
-            final boolean saved = obj.optBoolean("saved", false);
+            final boolean saved = obj.optBoolean("saved", true);
             final boolean refunded = obj.optBoolean("refunded", false);
             final boolean converted = obj.optBoolean("converted", false);
             final String userText = obj.optString("text", "");
@@ -595,21 +745,31 @@ public final class HudgramLocalGifts {
                 action.name_hidden = anon;
                 if (msg.from_id != null) {
                     action.from_id = msg.from_id;
-                    action.flags |= 1;
                 }
                 if (msg.peer_id != null) {
                     action.peer = msg.peer_id;
-                    action.flags |= 2;
                 }
                 if (!TextUtils.isEmpty(userText)) {
                     action.message = new TLRPC.TL_textWithEntities();
                     action.message.text = userText;
                     action.message.entities = new ArrayList<>();
-                    action.flags |= 32;
                 }
+                // TL_messageActionStarGiftUnique flags: 1=upgrade, 2=transferred, 4=saved,
+                // 32=refunded, 64=from_id, 128=peer, 2048=prepaid_upgrade, 8192=assigned,
+                // 16384=from_offer, 65536=craft, 131072=name_hidden, 262144=message
+                action.flags = 0;
+                if (action.upgrade) action.flags |= 1;
+                if (action.transferred) action.flags |= 2;
                 if (action.saved) action.flags |= 4;
-                if (action.refunded) action.flags |= 8;
-                if (action.upgrade) action.flags |= 512;
+                if (action.refunded) action.flags |= 32;
+                if (action.from_id != null) action.flags |= 64;
+                if (action.peer != null) action.flags |= 128;
+                if (action.prepaid_upgrade) action.flags |= 2048;
+                if (action.assigned) action.flags |= 8192;
+                if (action.from_offer) action.flags |= 16384;
+                if (action.craft) action.flags |= 65536;
+                if (action.name_hidden) action.flags |= 131072;
+                if (action.message != null) action.flags |= 262144;
                 // can_export_at / transfer/craft/resell fields left 0
                 service.action = action;
             } else {
@@ -623,11 +783,11 @@ public final class HudgramLocalGifts {
                 action.transferred = false;
                 action.refunded = refunded;
                 action.prepaid_upgrade = false;
-                action.can_upgrade = true;
+                action.can_upgrade = hasLocalUpgradeAssets(def);
                 action.upgrade_separate = false;
                 action.auction_acquired = false;
                 action.convert_stars = def.convertStars;
-                action.upgrade_stars = def.upgradeStars;
+                action.upgrade_stars = action.can_upgrade ? def.upgradeStars : 0;
                 if (msg.from_id != null) {
                     action.from_id = msg.from_id;
                 }
@@ -638,15 +798,26 @@ public final class HudgramLocalGifts {
                     action.message = new TLRPC.TL_textWithEntities();
                     action.message.text = userText;
                     action.message.entities = new ArrayList<>();
-                    action.flags |= 2;
                 }
-                action.flags |= 4; // convert_stars
-                // saved/converted/name_hidden/refunded/can_upgrade flags
+                // TL_messageActionStarGift flags: 1=name_hidden, 2=message, 4=saved,
+                // 8=converted, 16=convert_stars, 32=upgraded(+upgrade_msg_id),
+                // 64=transferred, 256=upgrade_stars, 512=refunded, 1024=can_upgrade,
+                // 2048=from_id, 4096=peer(+saved_id), 8192=prepaid_upgrade, 65536=upgrade_separate
+                action.flags = 0;
                 if (action.name_hidden) action.flags |= 1;
-                if (action.saved) action.flags |= 32;
-                if (action.converted) action.flags |= 64;
+                if (action.message != null) action.flags |= 2;
+                if (action.saved) action.flags |= 4;
+                if (action.converted) action.flags |= 8;
+                if (action.convert_stars > 0) action.flags |= 16;
+                if (action.upgraded) action.flags |= 32;
+                if (action.transferred) action.flags |= 64;
+                if (action.upgrade_stars > 0) action.flags |= 256;
+                if (action.refunded) action.flags |= 512;
                 if (action.can_upgrade) action.flags |= 1024;
-                if (action.upgrade_stars > 0) action.flags |= 16;
+                if (action.from_id != null) action.flags |= 2048;
+                if (action.peer != null) action.flags |= 4096;
+                if (action.prepaid_upgrade) action.flags |= 8192;
+                if (action.upgrade_separate) action.flags |= 65536;
                 service.action = action;
             }
             // keep marker hidden in message field so override/refresh can still detect it
@@ -703,15 +874,22 @@ public final class HudgramLocalGifts {
         } catch (Throwable e) {
             TL_stars.TL_starGift g = new TL_stars.TL_starGift();
             g.id = def.giftId;
+            g.gift_id = def.giftId;
             g.stars = def.stars;
             g.convert_stars = def.convertStars;
             g.upgrade_stars = def.upgradeStars;
             g.title = def.title;
             g.slug = def.slug;
-            g.limited = true;
-            g.can_upgrade = true;
+            g.limited = def.limited || def.availabilityTotal > 0;
+            g.can_upgrade = def.canUpgrade;
+            g.upgrade_variants = def.upgradeVariants;
             g.availability_total = def.availabilityTotal;
-            g.availability_remains = def.availabilityTotal;
+            g.availability_remains = getRemaining(def.giftId, def.availabilityTotal);
+            g.flags = 0;
+            if (g.limited) g.flags |= 1;
+            if (g.can_upgrade) g.flags |= 8;
+            if (!TextUtils.isEmpty(g.title)) g.flags |= 32;
+            if (g.upgrade_variants > 0) g.flags |= 4096;
             return g;
         }
     }
@@ -762,9 +940,7 @@ public final class HudgramLocalGifts {
         u.title = def.title;
         u.slug = def.slug;
         u.num = 1 + (Math.abs((msg.dialog_id + "_" + msg.id).hashCode()) % Math.max(1, def.availabilityTotal));
-        u.flags |= 1; // num
-        u.flags |= 2; // title
-        u.flags |= 4; // slug
+        u.owner_id = makePeer(getRecipientDialogId(msg));
 
         JSONObject sel = marker.optJSONObject("sel");
         if (sel == null) sel = pickUpgradeSelection(def, msg.date * 1000L + msg.id);
@@ -808,8 +984,15 @@ public final class HudgramLocalGifts {
 
         u.availability_issued = def.availabilityTotal;
         u.availability_total = def.availabilityTotal;
-        u.flags |= 16;
-        u.flags |= 32;
+        // TL_starGiftUnique flags: 1=owner_id, 2=owner_name, 4=owner_address, 8=gift_address,
+        // 16=resell_amount, 32=released_by, 256=value fields (FLAG_8), ...
+        u.flags = 0;
+        if (u.owner_id != null) u.flags |= 1;
+        if (u.owner_name != null) u.flags |= 2;
+        if (u.owner_address != null) u.flags |= 4;
+        if (u.gift_address != null) u.flags |= 8;
+        if (u.resell_amount != null && !u.resell_amount.isEmpty()) u.flags |= 16;
+        if (u.released_by != null) u.flags |= 32;
         return u;
     }
 
@@ -1115,6 +1298,10 @@ public final class HudgramLocalGifts {
     }
 
     public static synchronized void registerGiftMessage(long dialogId, int msgId, long giftId, boolean uniq, boolean anon, String text, int date) {
+        registerGiftMessage(dialogId, msgId, giftId, uniq, anon, text, date, 0);
+    }
+
+    public static synchronized void registerGiftMessage(long dialogId, int msgId, long giftId, boolean uniq, boolean anon, String text, int date, long fromDialogId) {
         if (dialogId == 0 || msgId == 0 || giftId == 0) return;
         try {
             JSONObject root = registry();
@@ -1128,6 +1315,7 @@ public final class HudgramLocalGifts {
             o.put("anon", anon);
             if (!TextUtils.isEmpty(text)) o.put("text", text);
             if (date != 0) o.put("date", date);
+            if (fromDialogId != 0) o.put("fromId", fromDialogId);
             list.put(key, o);
             root.put(String.valueOf(dialogId), list);
             saveRegistry();
@@ -1136,16 +1324,38 @@ public final class HudgramLocalGifts {
         }
     }
 
+    /** Dialog id of the actual gift recipient (profile where the gift should be shown). */
+    private static long getRecipientDialogId(TLRPC.Message msg) {
+        if (msg == null) return 0;
+        long peerDialogId = DialogObject.getPeerDialogId(msg.peer_id);
+        if (msg.peer_id != null && (msg.peer_id.channel_id != 0 || msg.peer_id.chat_id != 0)) {
+            // gift sent to a chat/channel belongs to that chat's profile
+            return peerDialogId;
+        }
+        if (msg.out) {
+            // outgoing private message: recipient is the peer user
+            if (peerDialogId != 0) return peerDialogId;
+            return msg.dialog_id;
+        }
+        // incoming private message: recipient is the current user
+        try {
+            long self = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
+            if (self != 0) return self;
+        } catch (Throwable ignore) {}
+        return msg.dialog_id;
+    }
+
     public static synchronized void registerGiftMessageFromMessage(TLRPC.Message msg, JSONObject marker) {
         if (msg == null || marker == null) return;
-        long did = msg.dialog_id;
-        if (did == 0 && msg.peer_id != null) {
-            if (msg.peer_id.channel_id != 0) did = -msg.peer_id.channel_id;
-            else if (msg.peer_id.chat_id != 0) did = -msg.peer_id.chat_id;
-            else did = msg.peer_id.user_id;
+        long did = getRecipientDialogId(msg);
+        if (did == 0) {
+            // final fallback: chat dialog
+            did = msg.dialog_id;
+            if (did == 0 && msg.peer_id != null) did = DialogObject.getPeerDialogId(msg.peer_id);
         }
         boolean uniq = marker.optBoolean("uniq", marker.optBoolean("upgraded", false));
-        registerGiftMessage(did, msg.id, marker.optLong("giftId"), uniq, marker.optBoolean("anon", false), marker.optString("text", ""), msg.date);
+        long fromId = msg.from_id != null ? DialogObject.getPeerDialogId(msg.from_id) : 0;
+        registerGiftMessage(did, msg.id, marker.optLong("giftId"), uniq, marker.optBoolean("anon", false), marker.optString("text", ""), msg.date, fromId);
     }
 
     private static String stateKey(TLRPC.Message msg) {
@@ -1267,17 +1477,35 @@ public final class HudgramLocalGifts {
             }
             putStateOverride(dialogId, msgId, patch);
 
-            // update registry
+            // update registry: recipient key may differ from message dialog id (e.g. incoming gift)
             JSONObject root = registry();
-            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
-            if (list == null) list = new JSONObject();
-            JSONObject o = list.optJSONObject(String.valueOf(msgId));
-            if (o == null) o = new JSONObject();
-            o.put("giftId", giftId);
-            o.put("uniq", true);
-            o.put("upgraded", true);
-            list.put(String.valueOf(msgId), o);
-            root.put(String.valueOf(dialogId), list);
+            boolean updated = false;
+            String key = String.valueOf(msgId);
+            java.util.Iterator<String> dlgKeys = root.keys();
+            while (dlgKeys.hasNext()) {
+                String dk = dlgKeys.next();
+                JSONObject list = root.optJSONObject(dk);
+                if (list == null) continue;
+                JSONObject o = list.optJSONObject(key);
+                if (o == null) continue;
+                long entryGiftId = o.optLong("giftId");
+                if (entryGiftId != 0 && giftId != 0 && entryGiftId != giftId) continue;
+                o.put("giftId", giftId);
+                o.put("uniq", true);
+                o.put("upgraded", true);
+                updated = true;
+            }
+            if (!updated) {
+                JSONObject list = root.optJSONObject(String.valueOf(dialogId));
+                if (list == null) list = new JSONObject();
+                JSONObject o = list.optJSONObject(key);
+                if (o == null) o = new JSONObject();
+                o.put("giftId", giftId);
+                o.put("uniq", true);
+                o.put("upgraded", true);
+                list.put(key, o);
+                root.put(String.valueOf(dialogId), list);
+            }
             saveRegistry();
         } catch (Throwable e) {
             FileLog.e(e);
@@ -1304,6 +1532,51 @@ public final class HudgramLocalGifts {
         }
     }
 
+    /** Number of local gifts stored for this profile dialog (user id > 0 or -chat id). */
+    public static synchronized int getLocalGiftCount(long dialogId) {
+        try {
+            ensureDefs();
+            JSONObject list = registry().optJSONObject(String.valueOf(dialogId));
+            if (list == null) return 0;
+            int count = 0;
+            java.util.Iterator<String> keys = list.keys();
+            while (keys.hasNext()) {
+                JSONObject o = list.optJSONObject(keys.next());
+                if (o == null) continue;
+                long giftId = o.optLong("giftId");
+                if (giftId != 0 && DEFS.containsKey(giftId)) count++;
+            }
+            return count;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    public static void applyLocalGiftCount(TLRPC.UserFull info, long dialogId) {
+        if (info == null) return;
+        int count = getLocalGiftCount(dialogId);
+        if (count > info.stargifts_count) info.stargifts_count = count;
+    }
+
+    public static void applyLocalGiftCount(TLRPC.ChatFull info, long dialogId) {
+        if (info == null) return;
+        int count = getLocalGiftCount(dialogId);
+        if (count > info.stargifts_count) info.stargifts_count = count;
+    }
+
+    private static TLRPC.Peer makePeer(long dialogId) {
+        if (dialogId > 0) {
+            TLRPC.TL_peerUser peer = new TLRPC.TL_peerUser();
+            peer.user_id = dialogId;
+            return peer;
+        } else if (dialogId < 0) {
+            TLRPC.TL_peerChannel peer = new TLRPC.TL_peerChannel();
+            peer.channel_id = -dialogId;
+            return peer;
+        }
+        return null;
+    }
+
     public static ArrayList<TL_stars.SavedStarGift> getLocalSavedGifts(long dialogId) {
         ArrayList<TL_stars.SavedStarGift> out = new ArrayList<>();
         try {
@@ -1327,20 +1600,29 @@ public final class HudgramLocalGifts {
 
                 TL_stars.TL_savedStarGift s = new TL_stars.TL_savedStarGift();
                 s.date = date;
-                s.flags |= 1; // date? actually check flags
                 s.msg_id = msgId;
-                s.flags |= 8; // msg_id
                 s.name_hidden = anon;
-                if (anon) s.flags |= 32;
                 s.unsaved = false;
                 s.refunded = false;
                 s.pinned_to_top = false;
-                s.can_upgrade = !uniq;
-                if (s.can_upgrade) s.flags |= 256;
-                s.upgrade_stars = def.upgradeStars;
+                s.upgrade_separate = false;
+                s.can_upgrade = !uniq && hasLocalUpgradeAssets(def);
+                s.upgrade_stars = s.can_upgrade ? def.upgradeStars : 0;
                 s.convert_stars = def.convertStars;
-                s.flags |= 1024; // upgrade_stars? varies; safe to set
-                s.flags |= 2048;
+                // TL_savedStarGift flags: 1=name_hidden, 2=from_id, 4=message, 8=msg_id,
+                // 16=convert_stars, 64=upgrade_stars, 1024=can_upgrade
+                s.flags = 0;
+                if (s.name_hidden) s.flags |= 1;
+                long fromId = o.optLong("fromId", 0);
+                if (fromId != 0) {
+                    s.from_id = makePeer(fromId);
+                    if (s.from_id != null) s.flags |= 2;
+                }
+                if (!TextUtils.isEmpty(text)) s.flags |= 4;
+                if (msgId != 0) s.flags |= 8;
+                if (s.convert_stars > 0) s.flags |= 16;
+                if (s.upgrade_stars > 0) s.flags |= 64;
+                if (s.can_upgrade) s.flags |= 1024;
 
                 if (uniq) {
                     TL_stars.TL_starGiftUnique u = new TL_stars.TL_starGiftUnique();
@@ -1349,10 +1631,11 @@ public final class HudgramLocalGifts {
                     u.title = def.title;
                     u.slug = def.slug;
                     u.num = 1 + (Math.abs((dialogId + "_" + msgId).hashCode()) % Math.max(1, def.availabilityTotal));
-                    u.flags |= 1; u.flags |= 2; u.flags |= 4;
                     u.availability_issued = def.availabilityTotal;
                     u.availability_total = def.availabilityTotal;
-                    u.flags |= 16; u.flags |= 32;
+                    u.owner_id = makePeer(dialogId);
+                    u.flags = 0;
+                    if (u.owner_id != null) u.flags |= 1;
                     // attributes
                     u.attributes = new ArrayList<>();
                     ArrayList<ModelDef> models = loadModels(def);

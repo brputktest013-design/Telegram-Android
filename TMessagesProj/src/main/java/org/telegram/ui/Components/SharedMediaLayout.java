@@ -6738,6 +6738,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
     public void setChatInfo(TLRPC.ChatFull chatInfo) {
         boolean stories_pinned_available = this.info != null && this.info.stories_pinned_available;
         info = chatInfo;
+        org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(info, dialog_id);
         if (info != null && info.migrated_from_chat_id != 0 && mergeDialogId == 0) {
             mergeDialogId = -info.migrated_from_chat_id;
             for (int a = 0; a < sharedMediaData.length; a++) {
@@ -6759,6 +6760,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
     public void setUserInfo(TLRPC.UserFull userInfo) {
         boolean stories_pinned_available = this.userInfo != null && this.userInfo.stories_pinned_available;
         this.userInfo = userInfo;
+        org.telegram.ui.Stars.HudgramLocalGifts.applyLocalGiftCount(this.userInfo, dialog_id);
         updateTabs(true);
         if (userInfo != null && (stories_pinned_available != userInfo.stories_pinned_available)) {
             scrollToPage(TAB_STORIES);
