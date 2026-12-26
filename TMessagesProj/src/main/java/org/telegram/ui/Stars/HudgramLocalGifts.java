@@ -1970,7 +1970,7 @@ public final class HudgramLocalGifts {
             if (oldMsg == null) return null;
             TLRPC.Message upgraded = maybeConvertLocalGiftMessage(oldMsg);
             if (upgraded == null) upgraded = oldMsg;
-            TLRPC.TL_updateNewMessage um = new TLRPC.TL_updateNewMessage();
+            org.telegram.tgnet.tl.TL_update.TL_updateNewMessage um = new org.telegram.tgnet.tl.TL_update.TL_updateNewMessage();
             um.message = upgraded;
             um.pts = 0;
             um.pts_count = 0;
