@@ -432,9 +432,8 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
         if (currentWallet.getAddress() != null) {
             setCardNumber(formatAddress(currentWallet.getAddress().toUpperCase()));
         }
-        if (currentWallet.isReady()) {
-            setWalletBalance(currentWallet, currentWallet.getBalance());
-        }
+        // Hudgram: always show local fallback balance (avoid blurred/empty card lines offline)
+        setWalletBalance(currentWallet, currentWallet.getBalance());
     }
 
     public void listen(int currentAccount, GramWallet wallet) {
