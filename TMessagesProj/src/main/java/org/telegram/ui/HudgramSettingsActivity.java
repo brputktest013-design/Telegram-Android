@@ -128,6 +128,7 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Верификация: Hold", v -> setVerificationMode("hold"));
         addRow(context, "Верификация: Выкл", v -> setVerificationMode("off"));
         addRow(context, "Выдать NFT username", v -> grantNftUsername());
+        addRow(context, "Открыть мой профиль (статус/эмодзи)", v -> openMyProfile());
         addInfo(context, "Локальные флаги профиля (для теста/Hudgram). Некоторые требуют перезапуска профиля/приложения.");
 
         addHeader(context, "ПЛАГИНЫ");
@@ -189,6 +190,7 @@ public class HudgramSettingsActivity extends BaseFragment {
         String nft = sp.getString("hudgram_nft_username", "");
         long nftPrice = sp.getLong("hudgram_nft_username_price", 0);
         setRowValue("nftusername", TextUtils.isEmpty(nft) ? "не задан" : ("@" + nft + " · " + nftPrice + " ⭐"));
+        setRowValue("myprofile", "открыть");
     }
 
     private final java.util.HashMap<String, TextSettingsCell> rows = new java.util.HashMap<>();
@@ -218,6 +220,7 @@ public class HudgramSettingsActivity extends BaseFragment {
         if (title.startsWith("Верификация: Hold")) return "ver_hold";
         if (title.startsWith("Верификация: Выкл")) return "ver_off";
         if (title.startsWith("Выдать NFT username")) return "nftusername";
+        if (title.startsWith("Открыть мой профиль")) return "myprofile";
         return title;
     }
 
@@ -439,6 +442,18 @@ public class HudgramSettingsActivity extends BaseFragment {
         } catch (Throwable ignore) {}
         toast("Верификация: " + mode);
         refresh();
+    }
+
+    private void openMyProfile() {
+        try {
+            long selfId = getUserConfig().getClientUserId();
+            android.os.Bundle args = new android.os.Bundle();
+            args.putLong("user_id", selfId);
+            args.putBoolean("my_profile", true);
+            presentFragment(new ProfileActivity(args));
+        } catch (Throwable t) {
+            toast("Не удалось открыть профиль: " + t.getMessage());
+        }
     }
 
     private void grantNftUsername() {
