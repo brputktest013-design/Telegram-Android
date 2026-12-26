@@ -66,12 +66,13 @@ public class HudgramSettingsActivity extends BaseFragment {
     }
 
     @Override
-    public static void applyLocalProfileOverrides(org.telegram.messenger.BaseController c) {
+    private void applyLocalProfileOverrides() {
         try {
-            android.content.Context ctx = org.telegram.messenger.ApplicationLoader.applicationContext;
-            if (ctx == null || c == null) return;
+            android.content.Context ctx = getContext();
+            if (ctx == null) ctx = org.telegram.messenger.ApplicationLoader.applicationContext;
+            if (ctx == null) return;
             android.content.SharedPreferences sp = ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
-            org.telegram.tgnet.TLRPC.User user = c.getUserConfig().getCurrentUser();
+            org.telegram.tgnet.TLRPC.User user = getUserConfig().getCurrentUser();
             if (user == null) return;
             boolean changed = false;
 
@@ -108,14 +109,14 @@ public class HudgramSettingsActivity extends BaseFragment {
             }
 
             if (changed) {
-                c.getMessagesController().putUser(user, true);
-                c.getUserConfig().saveConfig(true);
+                getMessagesController().putUser(user, true);
+                getUserConfig().saveConfig(true);
             }
         } catch (Throwable ignore) {}
     }
 
     public View createView(Context context) {
-        applyLocalProfileOverrides(this);
+        applyLocalProfileOverrides();
 
         actionBar.setTitle("Hudgram — скрытые настройки");
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);

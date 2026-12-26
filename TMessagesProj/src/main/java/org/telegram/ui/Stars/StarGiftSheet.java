@@ -6270,18 +6270,12 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     org.telegram.ui.Stars.HudgramLocalGifts.markUpgraded(did, msgId, _localGiftId);
                     savedStarGift.can_upgrade = false;
                     savedStarGift.upgrade_stars = 0;
-                    // rebuild local unique gift for display
-                    org.telegram.tgnet.tl.TL_stars.StarGift uniq = org.telegram.ui.Stars.HudgramLocalGifts.buildLocalUniqueGift(_localGiftId, did, msgId, savedStarGift.name_hidden ? "" : null);
-                    if (uniq != null) {
-                        savedStarGift.gift = uniq;
-                        savedStarGift.saved_id = 0;
-                    }
+                    savedStarGift.saved_id = 0;
                     upgradedOnce = true;
                     upgrade_form = null;
                     StarsController.getInstance(currentAccount).invalidateProfileGifts(did);
                     button.setLoading(false);
-                    set(savedStarGift, giftsList);
-                    switchPage(PAGE_INFO, true);
+                    dismiss();
                 } else {
                     upgradedOnce = true;
                     upgrade_form = null;
