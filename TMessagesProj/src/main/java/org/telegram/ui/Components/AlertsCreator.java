@@ -669,17 +669,8 @@ public class AlertsCreator {
     }
 
     public static AlertDialog showUpdateAppAlert(final Context context, final String text, boolean updateApp) {
-        if (context == null || text == null) {
-            return null;
-        }
-        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        builder.setTitle(LocaleController.getString(R.string.AppName));
-        builder.setMessage(text);
-        builder.setPositiveButton(LocaleController.getString(R.string.OK), null);
-        if (updateApp) {
-            builder.setNegativeButton(LocaleController.getString(R.string.UpdateApp), (dialog, which) -> Browser.openUrl(context, BuildVars.PLAYSTORE_APP_URL));
-        }
-        return builder.show();
+        // Hudgram: suppress Telegram update prompts in fork builds.
+        return null;
     }
 
     public static AlertDialog.Builder createLanguageAlert(LaunchActivity activity, final TLRPC.TL_langPackLanguage language) {
