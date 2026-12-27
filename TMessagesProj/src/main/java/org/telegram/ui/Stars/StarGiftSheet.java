@@ -914,21 +914,20 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             if (localCraft) {
                 final TL_stars.TL_starGiftUnique crafted = HudgramLocalGifts.craftLocal(currentAccount, dialogId, gifts);
                 if (crafted != null) {
-                    whenDone.run(crafted, () -> {
-                        nextButtonCrafting = true;
-                        // update local sheet state
+                    AndroidUtilities.runOnUIThread(() -> {
                         try {
-                            savedStarGift = null;
-                            messageObject = null;
-                            if (giftUnique != null) {
-                                // best-effort: show crafted info page
-                            }
+                            whenDone.run(crafted, null);
                         } catch (Throwable ignore) {}
-                        switchPage(PAGE_INFO, true);
-                        if (fireworksOverlay != null) fireworksOverlay.start(true);
+                        try {
+                            BulletinFactory.of(getContainer(), resourcesProvider).createSimpleBulletin(R.raw.star_reaction, getString(R.string.Gift2CraftedTitle), getString(R.string.Gift2CraftedText)).show(true);
+                        } catch (Throwable ignore) {}
+                        dismiss();
                     });
                 } else {
-                    onError.run();
+                    AndroidUtilities.runOnUIThread(() -> {
+                        try { onError.run(); } catch (Throwable ignore) {}
+                        try { BulletinFactory.of(getContainer(), resourcesProvider).showError("Не удалось скрафтить локально"); } catch (Throwable ignore) {}
+                    });
                 }
                 return;
             }
@@ -9073,18 +9072,26 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             GiftAuctionController.getInstance(currentAccount).requestAuctionUpgrades(gift_id, attrs -> {
                 if (giftId != gift_id) return;
                 previewAttributes = attrs;
+                if (previewAttributes == null && HudgramLocalGifts.isLocalGiftId(giftId)) {
+                    try {
+                        TL_stars.starGiftUpgradePreview preview = HudgramLocalGifts.getUpgradePreview(giftId);
+                        if (preview != null && preview.sample_attributes != null) previewAttributes = preview.sample_attributes;
+                    } catch (Throwable ignore) {}
+                }
                 variantsButton.animate()
-                    .alpha(attributesTwoLines ? 0.0f : previewAttributes != null ? 1.0f : 0.25f)
+                    .alpha(attributesTwoLines ? 0.0f : previewAttributes != null && !previewAttributes.isEmpty() ? 1.0f : 0.25f)
                     .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
                     .setDuration(420)
                     .start();
 
                 final ArrayList<TL_stars.starGiftAttributeModel> models = new ArrayList<>();
-                for (int i = 0; i < attrs.size(); ++i) {
-                    if (attrs.get(i) instanceof TL_stars.starGiftAttributeModel && !(attrs.get(i).rarity instanceof TL_stars.TL_starGiftAttributeRarity)) {
-                        models.add((TL_stars.starGiftAttributeModel) attrs.get(i));
+                if (previewAttributes != null) {
+                for (int i = 0; i < previewAttributes.size(); ++i) {
+                    if (previewAttributes.get(i) instanceof TL_stars.starGiftAttributeModel && !(previewAttributes.get(i).rarity instanceof TL_stars.TL_starGiftAttributeRarity)) {
+                        models.add((TL_stars.starGiftAttributeModel) previewAttributes.get(i));
                         if (models.size() >= 3) break;
                     }
+                }
                 }
                 final SpannableStringBuilder ssb = new SpannableStringBuilder();
                 for (TL_stars.starGiftAttributeModel model : models) {

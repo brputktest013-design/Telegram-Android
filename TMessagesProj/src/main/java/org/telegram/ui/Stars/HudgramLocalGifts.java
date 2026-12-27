@@ -169,6 +169,7 @@ public final class HudgramLocalGifts {
                         String slug = g.optString("slug", "");
                         String title = g.optString("title", "");
                         if (TextUtils.isEmpty(title)) title = !TextUtils.isEmpty(slug) ? prettify(slug) : ("Gift " + giftId);
+                        if ("digital_rain".equals(slug) || "redo".equals(slug) || "resistance_dog".equals(slug)) title = "Resistance Dog";
                         if (TextUtils.isEmpty(slug)) slug = slugify(title, "gift_" + giftId);
                         // assets/gifts/base_by_id files are named by gift id (from tgs/by_id), not sticker document id
                         String baseAsset = "gifts/base_by_id/" + giftId + ".tgs";
@@ -1518,14 +1519,68 @@ public final class HudgramLocalGifts {
         }
     }
 
+    private static final String KEY_NEXT_NUM = "next_num_v1";
+    private static JSONObject nextNum;
+
+    private static synchronized JSONObject nextNum() {
+        if (nextNum != null) return nextNum;
+        try {
+            SharedPreferences p = prefs();
+            String s = p != null ? p.getString(KEY_NEXT_NUM, null) : null;
+            nextNum = !TextUtils.isEmpty(s) ? new JSONObject(s) : new JSONObject();
+        } catch (Throwable e) {
+            nextNum = new JSONObject();
+        }
+        return nextNum;
+    }
+
+    private static synchronized void saveNextNum() {
+        try {
+            SharedPreferences p = prefs();
+            if (p != null) p.edit().putString(KEY_NEXT_NUM, nextNum().toString()).apply();
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    private static synchronized int allocateUniqueNum(long giftId, long dialogId, int msgId, int availabilityTotal) {
+        try {
+            JSONObject root = nextNum();
+            String k = String.valueOf(giftId);
+            // stable per-message mapping
+            String mk = k + "_" + dialogId + "_" + msgId;
+            if (root.has(mk)) {
+                int n = root.optInt(mk, 0);
+                if (n > 0) return n;
+            }
+            int n = Math.max(0, root.optInt(k, 0)) + 1;
+            root.put(k, n);
+            root.put(mk, n);
+            saveNextNum();
+            return n;
+        } catch (Throwable e) {
+            FileLog.e(e);
+            int total = Math.max(1, availabilityTotal);
+            return 1 + (Math.abs((dialogId + "_" + msgId).hashCode()) % total);
+        }
+    }
+
+    private static void applyLocalCraftChance(TL_stars.StarGift gift) {
+        if (gift == null) return;
+        // Hudgram: 1 gift = 23% craft chance
+        gift.craft_chance_permille = 230;
+        gift.flags |= 65536; // FLAG_16 craft_chance_permille
+    }
+
     private static TL_stars.TL_starGiftUnique buildUniqueGift(GiftDef def, JSONObject marker, TLRPC.Message msg) throws Exception {
         TL_stars.TL_starGiftUnique u = new TL_stars.TL_starGiftUnique();
         u.id = def.giftId; // keep same base id namespace for local lookup
         u.gift_id = def.giftId;
         u.title = def.title;
         u.slug = def.slug;
-        u.num = 1 + (Math.abs((msg.dialog_id + "_" + msg.id).hashCode()) % Math.max(1, def.availabilityTotal));
+        u.num = allocateUniqueNum(def.giftId, msg != null ? msg.dialog_id : 0, msg != null ? msg.id : 0, def.availabilityTotal);
         u.owner_id = makePeer(getRecipientDialogId(msg));
+        applyLocalCraftChance(u);
 
         JSONObject sel = marker.optJSONObject("sel");
         if (sel == null) sel = pickUpgradeSelection(def, msg.date * 1000L + msg.id);
@@ -2373,12 +2428,13 @@ public final class HudgramLocalGifts {
                     u.gift_id = def.giftId;
                     u.title = def.title;
                     u.slug = def.slug;
-                    u.num = 1 + (Math.abs((dialogId + "_" + msgId).hashCode()) % Math.max(1, def.availabilityTotal));
+                    u.num = allocateUniqueNum(def.giftId, dialogId, msgId, def.availabilityTotal);
                     u.availability_issued = def.availabilityTotal;
                     u.availability_total = def.availabilityTotal;
                     u.owner_id = makePeer(dialogId);
                     u.flags = 0;
                     if (u.owner_id != null) u.flags |= 1;
+                    applyLocalCraftChance(u);
                     // attributes
                     u.attributes = new ArrayList<>();
                     ArrayList<ModelDef> models = loadModels(def);
@@ -2404,6 +2460,11 @@ public final class HudgramLocalGifts {
                     if (pat == null) pat = defaultPattern();
                     if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back != null ? back.name : "")));
                     if (pat != null) u.attributes.add(buildPatternAttribute(def, pat, indexOf(pats, pat != null ? pat.name : "")));
+                    applyLocalCraftChance(u);
+                    if (ovState != null && ovState.optBoolean("crafted", false)) {
+                        u.crafted = true;
+                        u.flags |= 8192;
+                    }
                     s.gift = u;
                 } else {
                     TL_stars.StarGift g = findGift(def.giftId);
@@ -2455,7 +2516,7 @@ public final class HudgramLocalGifts {
             u.gift_id = base.gift_id;
             u.title = base.title;
             u.slug = "hudgram_craft_" + Math.abs(base.gift_id) + "_" + (System.currentTimeMillis() / 1000L);
-            u.num = base.num;
+            u.num = allocateUniqueNum(base.gift_id, dialogId, (int) (System.currentTimeMillis() % Integer.MAX_VALUE), base.availability_total > 0 ? base.availability_total : 1000);
             u.availability_issued = base.availability_issued;
             u.availability_total = base.availability_total;
             u.owner_id = makePeer(dialogId);
@@ -2492,21 +2553,27 @@ public final class HudgramLocalGifts {
 
             // persist as local saved gift so it appears in profile
             try {
-                JSONObject states = states();
-                long msgId = System.currentTimeMillis() % 1_000_000_000L;
-                String key = dialogId + "_" + msgId;
-                JSONObject o = new JSONObject();
-                o.put("gift_id", u.gift_id);
-                o.put("dialog_id", dialogId);
-                o.put("msg_id", msgId);
-                o.put("anonymous", false);
-                o.put("upgraded", true);
-                o.put("crafted", true);
-                o.put("date", (int)(System.currentTimeMillis() / 1000L));
-                o.put("slug", u.slug);
-                o.put("title", u.title);
-                states.put(key, o);
-                saveStates();
+                int msgId = (int) (System.currentTimeMillis() % 2_000_000_000L);
+                int date = (int) (System.currentTimeMillis() / 1000L);
+                registerGiftMessage(dialogId, msgId, u.gift_id, true, false, "", date, 0);
+                JSONObject patch = new JSONObject();
+                patch.put("uniq", true);
+                patch.put("upgraded", true);
+                patch.put("crafted", true);
+                patch.put("num", u.num);
+                // store selection/attrs minimally
+                JSONObject sel = new JSONObject();
+                // try to capture model/backdrop/pattern names
+                if (u.attributes != null) {
+                    for (int i = 0; i < u.attributes.size(); i++) {
+                        TL_stars.StarGiftAttribute a = u.attributes.get(i);
+                        if (a instanceof TL_stars.starGiftAttributeModel) sel.put("model", ((TL_stars.starGiftAttributeModel) a).name);
+                        else if (a instanceof TL_stars.starGiftAttributeBackdrop) sel.put("backdrop", ((TL_stars.starGiftAttributeBackdrop) a).name);
+                        else if (a instanceof TL_stars.starGiftAttributePattern) sel.put("pattern", ((TL_stars.starGiftAttributePattern) a).name);
+                    }
+                }
+                patch.put("sel", sel);
+                putStateOverride(dialogId, msgId, patch);
                 try {
                     StarsController.getInstance(currentAccount).invalidateProfileGifts(dialogId);
                     StarsController.getInstance(currentAccount).invalidateStarGifts();

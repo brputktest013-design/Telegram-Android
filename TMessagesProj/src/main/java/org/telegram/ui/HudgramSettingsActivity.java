@@ -132,6 +132,7 @@ public class HudgramSettingsActivity extends BaseFragment {
         addHeader(context, "ИНТЕРФЕЙС");
         addRow(context, "Профиль v2 (эксперимент)", v -> toggleProfileV2());
         addRow(context, "Открыть профиль v2 (тест)", v -> openProfileV2Preview());
+        addRow(context, "Чёрно-красная тема (HUDGRAM RED)", v -> applyHudgramRedTheme());
         addInfo(context, "Профиль v2 сейчас в тестовом режиме: открывается отдельным экраном-превью. Основной профиль не заменяется автоматически, чтобы не ломать совместимость.");
 
         addHeader(context, "ПРОФИЛЬ / АККАУНТ");
@@ -151,6 +152,91 @@ public class HudgramSettingsActivity extends BaseFragment {
         addInfo(context, "Совместимость с плагинами exteraGram подключается отдельно.");
     }
 
+
+    private void applyHudgramRedTheme() {
+        try {
+            android.content.Context ctx = getContext();
+            if (ctx == null) ctx = org.telegram.messenger.ApplicationLoader.applicationContext;
+            java.io.File dir = ctx.getFilesDir();
+            if (dir == null) dir = org.telegram.messenger.ApplicationLoader.getFilesDirFixed();
+            java.io.File file = new java.io.File(dir, "HudgramRed.attheme");
+            StringBuilder sb = new StringBuilder();
+            int black = 0xFF000000;
+            int dark = 0xFF0D0D0D;
+            int dark2 = 0xFF161616;
+            int dark3 = 0xFF1E1E1E;
+            int red = 0xFFE53935;
+            int redDark = 0xFFB71C1C;
+            int redLight = 0xFFFF5252;
+            int white = 0xFFFFFFFF;
+            int gray = 0xFF9E9E9E;
+            String[] keys = new String[] {
+                "actionBarDefault","actionBarDefaultSelector","actionBarDefaultSubmenuBackground","actionBarDefaultSubmenuItem",
+                "actionBarDefaultIcon","actionBarDefaultTitle","actionBarDefaultSubtitle","actionBarActionModeDefault","actionBarActionModeDefaultIcon","actionBarActionModeDefaultSelector",
+                "windowBackgroundWhite","windowBackgroundWhiteBlackText","windowBackgroundWhiteGrayText","windowBackgroundWhiteGrayText2","windowBackgroundWhiteGrayText3","windowBackgroundWhiteGrayText4","windowBackgroundWhiteGrayText5","windowBackgroundWhiteGrayText6","windowBackgroundWhiteGrayText8",
+                "windowBackgroundGray","windowBackgroundGrayShadow","windowBackgroundChecked",
+                "divider","graySection",
+                "chats_actionBackground","chats_actionPressedBackground","chats_unreadCounter","chats_unreadCounterMuted","chats_unreadCounterText","chats_name","chats_secretName","chats_secretIcon","chats_onlineCircle","chats_sentCheck","chats_sentClock","chats_sentReadCheck","chats_attachMessage","chats_actionMessage","chats_date","chats_nameMessage","chats_pinnedIcon","chats_menuBackground","chats_menuItemIcon","chats_menuItemText","chats_menuName",
+                "inappPlayerBackground","inappPlayerPlayPause","inappPlayerClose","inappPlayerTitle","inappPlayerPerformer",
+                "player_actionBar","player_actionBarSelector","player_actionBarTitle","player_actionBarSubtitle","player_background","player_button","player_buttonActive","player_progress","player_progressBackground","player_time",
+                "profile_actionBackground","profile_actionPressedBackground","profile_actionIcon","profile_verifiedBackground","profile_verifiedCheck","profile_title","profile_status","profile_creatorIcon",
+                "chat_inBubble","chat_inBubbleSelected","chat_outBubble","chat_outBubbleSelected","chat_outBubbleGradient","chat_outBubbleGradient2","chat_outBubbleGradient3","chat_messageTextIn","chat_messageTextOut","chat_messageLinkIn","chat_messageLinkOut","chat_inReplyLine","chat_outReplyLine","chat_inReplyNameText","chat_outReplyNameText","chat_inSentClock","chat_outSentClock","chat_inSentClockSelected","chat_outSentClockSelected","chat_outSentCheck","chat_outSentCheckRead","chat_fieldOverlayText","chat_messagePanelBackground","chat_messagePanelText","chat_messagePanelHint","chat_messagePanelSend","chat_messagePanelVoiceBackground","chat_topPanelBackground","chat_topPanelTitle","chat_topPanelLine","chat_topPanelMessage","chat_topPanelClose","chat_reportSpam","chat_inPreviewLine","chat_outPreviewLine","chat_secretTimerBackground","chat_secretTimerText","chat_attachActiveTab","chat_attachMediaBanBackground","chat_attachMediaBanText",
+                "featuredStickers_addButton","featuredStickers_addButtonPressed","featuredStickers_buttonText",
+                "switchTrack","switchTrackChecked","switchThumb","switchThumbChecked",
+                "dialogBackground","dialogBackgroundGray","dialogTextBlack","dialogTextGray","dialogTextGray2","dialogTextBlue","dialogTextBlue2","dialogTextBlue3","dialogTextBlue4","dialogTextRed","dialogTextRed2","dialogIcon","dialogInputField","dialogInputFieldActivated","dialogCheckboxSquareBackground","dialogCheckboxSquareCheck","dialogCheckboxSquareUnchecked","dialogCheckboxSquareDisabled","dialogRadioBackground","dialogRadioBackgroundChecked","dialogButton","dialogButtonSelector",
+                "chat_messagePanelVoiceLock","chat_recordedVoiceProgress","chat_recordedVoiceProgressInner","chat_recordVoiceCancel",
+                "avatar_backgroundRed","avatar_backgroundSaved","avatar_background2Red","avatar_nameInMessageRed","avatar_actionBarSelectorRed","avatar_actionBarIconRed","avatar_subtitleInProfileRed",
+                "chats_tabUnreadActiveBackground","chats_tabUnreadUnactiveBackground",
+                "checkbox","checkboxCheck","checkboxSquareBackground","checkboxSquareCheck","checkboxSquareUnchecked","checkboxSquareDisabled",
+                "radioBackground","radioBackgroundChecked",
+                "returnToCallBackground","returnToCallText",
+                "fastScrollActive","fastScrollInactive","fastScrollText",
+                "files_folderIcon","files_folderIconBackground","files_iconText"
+            };
+            int[] vals = new int[] {
+                black, dark2, dark2, white,
+                white, white, gray, dark, white, dark2,
+                black, white, gray, gray, gray, gray, gray, gray, gray,
+                dark, dark, dark3,
+                0xFF1A1A1A, dark2,
+                red, redDark, red, 0xFF444444, white, white, redLight, redLight, redLight, red, gray, red, gray, redLight, red, dark2, white, white, white,
+                dark, red, white, white, gray,
+                dark, dark2, white, gray, black, red, red, red, dark3, gray,
+                red, redDark, white, red, white, white, gray, white,
+                dark2, dark3, 0xFF2A0F0F, dark3, red, redDark, redDark, white, white, redLight, redLight, redLight, redLight, redLight, redLight, gray, gray, gray, gray, red, red, white, dark2, white, gray, red, redDark, dark, red, red, gray, white, 0xFF5A1A1A, red, red, redDark, white, red, 0x33E53935, white,
+                red, redDark, white,
+                0xFF444444, red, 0xFF444444, red,
+                dark2, dark2, white, gray, gray, red, red, red, red, redLight, redLight, white, dark3, red, red, white, 0xFF444444, 0xFF444444, red, red, red, dark2,
+                red, red, red, redLight,
+                red, red, red, red, red, red, red,
+                red, 0xFF444444,
+                red, white, red, white, 0xFF444444,
+                red, red,
+                redDark, white,
+                red, 0xFF444444, white,
+                red, dark2, white
+            };
+            for (int i = 0; i < keys.length && i < vals.length; i++) {
+                sb.append(keys[i]).append("=").append(vals[i]).append("\n");
+            }
+            sb.append("WLS=0\n");
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
+            fos.write(sb.toString().getBytes("UTF-8"));
+            fos.close();
+            Theme.ThemeInfo applied = Theme.applyThemeFile(file, "Hudgram Red", null, false);
+            if (applied != null) {
+                if (parentLayout != null) {
+                    Theme.turnOffAutoNight(getParentActivity(), this);
+                    parentLayout.rebuildAllFragmentViews(false, false);
+                }
+                Toast.makeText(ctx, "HUDGRAM RED применена", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(ctx, "Не удалось применить тему", Toast.LENGTH_SHORT).show();
+            }
+        } catch (Throwable e) {
+            Toast.makeText(getContext(), "Ошибка темы: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
     private void refresh() {
         if (content == null) return;
         Context context = getContext();
