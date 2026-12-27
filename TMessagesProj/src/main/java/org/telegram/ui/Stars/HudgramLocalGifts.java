@@ -1194,7 +1194,7 @@ public final class HudgramLocalGifts {
     public static boolean canAffordLocal(int currentAccount, TL_stars.StarGift gift, boolean upgrade) {
         GiftDef def = gift == null ? null : getDef(gift.id);
         if (def == null) return false;
-        long price = (long) def.stars + (upgrade ? (long) def.upgradeStars : 0L);
+        long price = (long) def.stars + (upgrade ? localUpgradeStars(def) : 0L);
         return StarsController.getInstance(currentAccount).getLocalStarsBonus() >= price;
     }
 
@@ -2041,9 +2041,25 @@ public final class HudgramLocalGifts {
         if (dialogId == 0 || msgId == 0 || giftId == 0) return;
         try {
             JSONObject root = registry();
-            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
-            if (list == null) list = new JSONObject();
             String key = String.valueOf(msgId);
+            // if this message is already registered in any dialog bucket, update it there (prevents duplicates)
+            JSONObject list = null;
+            String listKey = String.valueOf(dialogId);
+            java.util.Iterator<String> dlgKeys = root.keys();
+            while (dlgKeys.hasNext()) {
+                String dk = dlgKeys.next();
+                JSONObject l = root.optJSONObject(dk);
+                if (l != null && l.has(key)) {
+                    list = l;
+                    listKey = dk;
+                    break;
+                }
+            }
+            if (list == null) {
+                list = root.optJSONObject(String.valueOf(dialogId));
+                if (list == null) list = new JSONObject();
+                listKey = String.valueOf(dialogId);
+            }
             JSONObject o = list.optJSONObject(key);
             if (o == null) o = new JSONObject();
             o.put("giftId", giftId);
@@ -2053,7 +2069,7 @@ public final class HudgramLocalGifts {
             if (date != 0) o.put("date", date);
             if (fromDialogId != 0) o.put("fromId", fromDialogId);
             list.put(key, o);
-            root.put(String.valueOf(dialogId), list);
+            root.put(listKey, list);
             saveRegistry();
         } catch (Throwable e) {
             FileLog.e(e);
@@ -2232,15 +2248,8 @@ public final class HudgramLocalGifts {
                 updated = true;
             }
             if (!updated) {
-                JSONObject list = root.optJSONObject(String.valueOf(dialogId));
-                if (list == null) list = new JSONObject();
-                JSONObject o = list.optJSONObject(key);
-                if (o == null) o = new JSONObject();
-                o.put("giftId", giftId);
-                o.put("uniq", true);
-                o.put("upgraded", true);
-                list.put(key, o);
-                root.put(String.valueOf(dialogId), list);
+                // do not create a duplicate registry entry in a wrong dialog bucket
+                // try to locate by scanning for same gift without msg id? skip creation
             }
             saveRegistry();
         } catch (Throwable e) {
@@ -2405,7 +2414,7 @@ public final class HudgramLocalGifts {
                 s.pinned_to_top = pinned;
                 s.upgrade_separate = false;
                 s.can_upgrade = !uniq && canUpgradeLocally(def);
-                s.upgrade_stars = s.can_upgrade ? def.upgradeStars : 0;
+                s.upgrade_stars = s.can_upgrade ? (int) localUpgradeStars(def) : 0;
                 s.convert_stars = def.convertStars;
                 // TL_savedStarGift flags: 1=name_hidden, 2=from_id, 4=message, 8=msg_id,
                 // 16=convert_stars, 64=upgrade_stars, 1024=can_upgrade
