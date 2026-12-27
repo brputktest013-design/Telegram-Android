@@ -162,6 +162,108 @@ public final class LocalConfig {
         }
     }
 
+    /**
+     * Applies local "Hudgram" profile overrides (visual phone, local/NFT username, verification)
+     * stored in {@link #PREFS}. Safe to call repeatedly: server syncs keep calling it and the
+     * stored values win over the real account data.
+     *
+     * @return true when any field was changed.
+     */
+    public static boolean applyLocalProfileOverrides(Context context, org.telegram.tgnet.TLRPC.User user) {
+        if (user == null) {
+            return false;
+        }
+        if (context == null) {
+            context = ApplicationLoader.applicationContext;
+        }
+        if (context == null) {
+            return false;
+        }
+        boolean changed = false;
+        try {
+            SharedPreferences sp = prefs(context);
+
+            String phone = sp.getString("hudgram_visual_phone", "");
+            if (!TextUtils.isEmpty(phone)) {
+                String raw = phone.startsWith("+") ? phone.substring(1) : phone;
+                if (!raw.equals(user.phone)) {
+                    user.phone = raw;
+                    changed = true;
+                }
+            }
+
+            String username = sp.getString("hudgram_local_username", "");
+            if (!TextUtils.isEmpty(username)) {
+                if (!username.equals(user.username)) {
+                    user.username = username;
+                    changed = true;
+                }
+                if ((user.flags & 8) == 0) { // FLAG_3: username is present
+                    user.flags |= 8;
+                    changed = true;
+                }
+                if (user.usernames == null) {
+                    user.usernames = new java.util.ArrayList<>();
+                }
+                boolean has = false;
+                for (int i = 0; i < user.usernames.size(); i++) {
+                    org.telegram.tgnet.TLRPC.TL_username u = user.usernames.get(i);
+                    if (u != null && username.equals(u.username)) {
+                        has = true;
+                        if (!u.active) {
+                            u.active = true;
+                            changed = true;
+                        }
+                    }
+                }
+                if (!has) {
+                    org.telegram.tgnet.TLRPC.TL_username u = new org.telegram.tgnet.TLRPC.TL_username();
+                    u.username = username;
+                    u.active = true;
+                    u.editable = true;
+                    user.usernames.clear();
+                    user.usernames.add(u);
+                    changed = true;
+                }
+                if ((user.flags2 & 1) == 0) { // FLAG_0 of flags2: usernames vector
+                    user.flags2 |= 1;
+                    changed = true;
+                }
+            }
+
+            String vmode = sp.getString("hudgram_verification_mode", "off");
+            if (!TextUtils.isEmpty(vmode) && !"off".equals(vmode)) {
+                if (!user.verified) {
+                    user.verified = true;
+                    user.flags |= (1 << 17);
+                    changed = true;
+                }
+                if (("major".equals(vmode) || "hold".equals(vmode)) && !user.premium) {
+                    user.premium = true;
+                    user.flags |= (1 << 28);
+                    changed = true;
+                }
+                long emojiId = sp.getLong("hudgram_verification_emoji_" + vmode, 0);
+                if (emojiId != 0) {
+                    boolean already = user.emoji_status instanceof org.telegram.tgnet.TLRPC.TL_emojiStatus
+                            && ((org.telegram.tgnet.TLRPC.TL_emojiStatus) user.emoji_status).document_id == emojiId;
+                    if (!already) {
+                        org.telegram.tgnet.TLRPC.TL_emojiStatus status = new org.telegram.tgnet.TLRPC.TL_emojiStatus();
+                        status.document_id = emojiId;
+                        status.flags |= 1;
+                        status.until = 0;
+                        user.emoji_status = status;
+                        user.flags |= (1 << 30);
+                        changed = true;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+        return changed;
+    }
+
     /** Called from ConnectionsManager.init() right after native_init. */
     public static void applyToConnections(int account, ConnectionsManager manager) {
         Context context = ApplicationLoader.applicationContext;

@@ -164,6 +164,10 @@ public class ProfileActivity2 extends BaseFragment implements
             encryptedChat = getMessagesController().getEncryptedChat(DialogObject.getEncryptedChatId(dialogId));
         } else if (DialogObject.isUserDialog(dialogId)) {
             user = getMessagesController().getUser(dialogId);
+            // Hudgram: local profile overrides (username/phone/verification) for the current account
+            if (user != null && user.id == selfId) {
+                org.telegram.messenger.LocalConfig.applyLocalProfileOverrides(getContext(), user);
+            }
 
             userInfo = getMessagesController().getUserFull(dialogId);
             getMessagesController().loadFullUser(user, classGuid, true);

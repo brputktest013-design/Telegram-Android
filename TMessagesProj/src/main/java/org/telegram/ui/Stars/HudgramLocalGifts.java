@@ -75,6 +75,11 @@ public final class HudgramLocalGifts {
             "/sdcard/Download/all-tgs.zip",
             "/sdcard/Download/alltgs.zip"
     };
+    // Second gifts folder (base.tgs + config.json + models + previews per slug).
+    private static final String[] LATEST_GIFTS_ROOTS = new String[] {
+            "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts",
+            "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts"
+    };
     private static ZipFile giftZip;
     private static String giftZipPath;
     private static long giftZipSize = -1;
@@ -212,6 +217,141 @@ public final class HudgramLocalGifts {
             } catch (Throwable e) {
                 FileLog.e(e);
             }
+            try {
+                ensureExternalGiftDefsLocked();
+            } catch (Throwable e) {
+                FileLog.e(e);
+            }
+        }
+    }
+
+    /** Folder name inside tg_gifts_latest may differ from the catalog slug. */
+    private static String externalFolderForSlug(String slug) {
+        if (slug == null) return "";
+        if ("b_day_candle".equals(slug) || "bday_candle".equals(slug)) return "bday_candle";
+        if ("jack_in_the_box".equals(slug) || "jackinthebox".equals(slug)) return "jackinthebox";
+        return slug;
+    }
+
+    private static byte[] readFileBytes(File f) {
+        if (f == null || !f.isFile()) return null;
+        try {
+            InputStream is = new java.io.FileInputStream(f);
+            try {
+                return readAll(is);
+            } finally {
+                try { is.close(); } catch (Throwable ignore) {}
+            }
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
+    private static String readExternalGiftTitle(File dir, String folder) {
+        try {
+            byte[] b = readFileBytes(new File(dir, "info.json"));
+            if (b != null) {
+                JSONObject o = new JSONObject(new String(b, StandardCharsets.UTF_8));
+                String t = o.optString("display_name", "");
+                if (TextUtils.isEmpty(t)) t = o.optString("title", "");
+                t = t.replaceAll("\\s*\\([^)]*\\)\\s*$", "").trim();
+                if (!TextUtils.isEmpty(t)) return t;
+            }
+        } catch (Throwable ignore) {}
+        return prettify(folder);
+    }
+
+    private static int countExternalGiftModels(File dir) {
+        try {
+            byte[] b = readFileBytes(new File(dir, "config.json"));
+            if (b != null) {
+                JSONArray arr = new JSONArray(new String(b, StandardCharsets.UTF_8));
+                int n = 0;
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o != null && !TextUtils.isEmpty(o.optString("tgs_path", ""))) n++;
+                }
+                if (n > 0) return n;
+            }
+        } catch (Throwable ignore) {}
+        try {
+            File[] files = new File(dir, "models").listFiles();
+            if (files != null) {
+                int n = 0;
+                for (File f : files) {
+                    if (f != null && f.getName().endsWith(".tgs")) n++;
+                }
+                return n;
+            }
+        } catch (Throwable ignore) {}
+        return 0;
+    }
+
+    /**
+     * Registers gifts from the external "tg_gifts_latest" folder that are not part of the
+     * official 149-gift catalog (quarantine/extra folders, e.g. fine_pen, lucky_locket,
+     * mirage_lamp, myth_mask). They use base.tgs as sticker and config.json/models as upgrade set.
+     */
+    private static void ensureExternalGiftDefsLocked() {
+        java.util.HashSet<String> knownFolders = new java.util.HashSet<>();
+        for (GiftDef d : DEFS.values()) {
+            knownFolders.add(externalFolderForSlug(d.slug));
+        }
+        for (String root : LATEST_GIFTS_ROOTS) {
+            try {
+                File rootDir = new File(root);
+                if (!rootDir.isDirectory()) continue;
+                File[] dirs = rootDir.listFiles();
+                if (dirs == null) continue;
+                Arrays.sort(dirs, (a, b) -> a.getName().compareTo(b.getName()));
+                for (File dir : dirs) {
+                    if (dir == null || !dir.isDirectory()) continue;
+                    String folder = dir.getName();
+                    if (TextUtils.isEmpty(folder) || knownFolders.contains(folder)) continue;
+                    File base = new File(dir, "base.tgs");
+                    if (!base.isFile() || base.length() <= 0) continue;
+                    long giftId = stableId("hudgram_external_gift/" + folder);
+                    if (DEFS.containsKey(giftId)) continue;
+                    String title = readExternalGiftTitle(dir, folder);
+                    int models = countExternalGiftModels(dir);
+                    boolean canUpgrade = models > 0;
+                    GiftDef def = new GiftDef(
+                            folder,
+                            title,
+                            "🎁",
+                            giftId,
+                            stableId("hudgram_external_gift/" + folder + "/base"),
+                            0L,
+                            "",
+                            0,
+                            0,
+                            100,
+                            90,
+                            25,
+                            1000,
+                            canUpgrade ? models : 0,
+                            true,
+                            canUpgrade,
+                            "gifts/" + folder + "/base.tgs",
+                            "gifts/" + folder + "/models",
+                            "gifts/" + folder + "/models_config.json",
+                            "gifts/" + folder + "/backdrops_config.json",
+                            "gifts/" + folder + "/patterns_config.json",
+                            0L,
+                            0L,
+                            "",
+                            128,
+                            128,
+                            0
+                    );
+                    DEFS.put(giftId, def);
+                    DEFS_BY_SLUG.put(folder, def);
+                    DEFS_BY_SLUG.put(slugify(title, folder), def);
+                    knownFolders.add(folder);
+                }
+            } catch (Throwable e) {
+                FileLog.e(e);
+            }
         }
     }
 
@@ -291,6 +431,23 @@ public final class HudgramLocalGifts {
                         if (def == null) continue;
                         TL_stars.StarGift gift = buildGift(context, def);
                         if (gift != null) { result.add(gift); used.put(id, true); }
+                    }
+                }
+            } catch (Throwable e) {
+                FileLog.e(e);
+            }
+            // external-folder gifts (tg_gifts_latest) not present in the official catalog
+            try {
+                ArrayList<GiftDef> extra = new ArrayList<>();
+                for (GiftDef def : DEFS.values()) {
+                    if (!used.containsKey(def.giftId)) extra.add(def);
+                }
+                extra.sort((a, b) -> a.slug.compareTo(b.slug));
+                for (GiftDef def : extra) {
+                    TL_stars.StarGift gift = buildGift(context, def);
+                    if (gift != null) {
+                        result.add(gift);
+                        used.put(def.giftId, true);
                     }
                 }
             } catch (Throwable e) {
@@ -413,11 +570,12 @@ public final class HudgramLocalGifts {
             }
         } catch (Throwable ignore) {}
         try {
+            String latestFolder = externalFolderForSlug(def.slug);
             String[] roots = new String[] {
-                "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
-                "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
-                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug,
-                "/storage/emulated/0/Download/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
+                "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + latestFolder + "/models",
+                "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + latestFolder + "/models",
+                "/storage/emulated/0/Download/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug,
+                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
             };
             for (String root : roots) {
                 File dir = new File(root);
@@ -584,9 +742,34 @@ public final class HudgramLocalGifts {
         }
     }
 
+    private static byte[] readGiftArchiveByPath(String zipPath) {
+        if (TextUtils.isEmpty(zipPath)) return null;
+        synchronized (ZIP_LOCK) {
+            ZipFile zf = ensureGiftZipLocked(ApplicationLoader.applicationContext);
+            if (zf == null) return null;
+            try {
+                ZipEntry entry = zf.getEntry(zipPath);
+                if (entry == null) return null;
+                InputStream is = zf.getInputStream(entry);
+                try {
+                    return readAll(is);
+                } finally {
+                    try { is.close(); } catch (Throwable ignore) {}
+                }
+            } catch (Throwable ignore) {
+                return null;
+            }
+        }
+    }
+
     private static byte[] readGiftArchiveAsset(String name) {
         if (name == null || !name.startsWith("gifts/")) return null;
         String rest = name.substring("gifts/".length());
+        if (rest.startsWith("base_by_id/") && rest.endsWith(".tgs")) {
+            String id = rest.substring("base_by_id/".length(), rest.length() - 4);
+            byte[] base = readGiftArchiveByPath("tgs/by_id/" + id + ".tgs");
+            if (base != null) return base;
+        }
         int marker = rest.indexOf("/models/");
         if (marker <= 0) return null;
         String folder = rest.substring(0, marker);
@@ -769,6 +952,14 @@ public final class HudgramLocalGifts {
                     try { return readAll(is); } finally { is.close(); }
                 }
             }
+            // direct path fallback for custom path names
+            try {
+                File f = new File(name);
+                if (f.exists() && f.isFile()) {
+                    InputStream is = new java.io.FileInputStream(f);
+                    try { return readAll(is); } finally { is.close(); }
+                }
+            } catch (Throwable ignore) {}
         } catch (Throwable ignore) {}
         // 3) on-device all-tgs.zip archive
         try {
@@ -792,8 +983,9 @@ public final class HudgramLocalGifts {
         String slug = rest.substring(0, slash);
         String tail = rest.substring(slash + 1);
         // skip bundled special folder ids used as-is
-        String baseLatest = "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + slug + "/";
-        String baseLatestDownload = "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + slug + "/";
+        String latestFolder = externalFolderForSlug(slug);
+        String baseLatest = "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + latestFolder + "/";
+        String baseLatestDownload = "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + latestFolder + "/";
         String baseAssets = "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/";
         String baseAssetsDownload = "/storage/emulated/0/Download/TelegramGiftsAssests/TelegramGiftsAssests/";
         if ("models_config.json".equals(tail)) {
@@ -1460,11 +1652,12 @@ public final class HudgramLocalGifts {
         }
         // on-device filesystem fallback (Termux/local)
         try {
+            String latestFolder = externalFolderForSlug(def.slug);
             String[] roots = new String[] {
-                "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
-                "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + def.slug + "/models",
-                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug,
-                "/storage/emulated/0/Download/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
+                "/storage/emulated/0/Download/tg_gifts_latest/latest_gifts/" + latestFolder + "/models",
+                "/data/data/com.termux/files/home/tg_gifts_latest/latest_gifts/" + latestFolder + "/models",
+                "/storage/emulated/0/Download/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug,
+                "/data/data/com.termux/files/home/TelegramGiftsAssests/TelegramGiftsAssests/models/" + def.slug
             };
             for (String root : roots) {
                 File dir = new File(root);

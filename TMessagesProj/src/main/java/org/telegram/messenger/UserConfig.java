@@ -263,6 +263,10 @@ public class UserConfig extends BaseController {
             TLRPC.User oldUser = currentUser;
             currentUser = user;
             clientUserId = user.id;
+            // Hudgram: keep local profile overrides (username/phone/verification) after server sync
+            try {
+                LocalConfig.applyLocalProfileOverrides(ApplicationLoader.applicationContext, user);
+            } catch (Throwable ignore) {}
             checkPremiumSelf(oldUser, user);
         }
     }
@@ -372,6 +376,10 @@ public class UserConfig extends BaseController {
                 }
             }
             if (currentUser != null) {
+                // Hudgram: restore local profile overrides right after config load
+                try {
+                    LocalConfig.applyLocalProfileOverrides(ApplicationLoader.applicationContext, currentUser);
+                } catch (Throwable ignore) {}
                 checkPremiumSelf(null, currentUser);
                 clientUserId = currentUser.id;
             }

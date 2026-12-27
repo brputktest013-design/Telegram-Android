@@ -6843,6 +6843,12 @@ public class MessagesController extends BaseController implements NotificationCe
         if (user == null) {
             return false;
         }
+        // Hudgram: local profile overrides win over server/cached data for the active account
+        try {
+            if (user.id != 0 && getUserConfig().getClientUserId() == user.id) {
+                LocalConfig.applyLocalProfileOverrides(ApplicationLoader.applicationContext, user);
+            }
+        } catch (Throwable ignore) {}
         fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
         TLRPC.User oldUser = users.get(user.id);
         if (oldUser == user && !force) {
