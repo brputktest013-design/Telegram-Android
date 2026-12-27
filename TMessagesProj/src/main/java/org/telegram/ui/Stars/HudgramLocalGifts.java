@@ -827,10 +827,14 @@ public final class HudgramLocalGifts {
         } catch (Throwable ignore) {}
     }
 
-    /** Gifts can be upgraded locally only when Telegram metadata allows upgrade AND real unique model assets exist.
-     *  Never fall back to the base sticker as the upgraded model. */
+    /** Hudgram: allow local upgrade when real unique model assets exist (from assets/zip/tg_gifts_latest), even if catalog flag is off. */
     private static boolean canUpgradeLocally(GiftDef def) {
-        return def != null && def.canUpgrade && hasLocalUpgradeAssets(def);
+        return def != null && hasLocalUpgradeAssets(def);
+    }
+
+    private static long localUpgradeStars(GiftDef def) {
+        if (def == null) return 0;
+        return def.upgradeStars > 0 ? def.upgradeStars : 25;
     }
 
     private static synchronized void decrementSupply(long giftId, int total) {
@@ -1097,7 +1101,7 @@ public final class HudgramLocalGifts {
             return;
         }
         if (upgraded && !canUpgradeLocally(def)) upgraded = false;
-        final long price = (long) def.stars + (upgraded ? (long) def.upgradeStars : 0L);
+        final long price = (long) def.stars + (upgraded ? localUpgradeStars(def) : 0L);
         if (!deductLocalStars(currentAccount, price)) {
             if (whenDone != null) whenDone.run(false, "BALANCE_TOO_LOW");
             return;
@@ -2428,5 +2432,90 @@ public final class HudgramLocalGifts {
             java.util.Collections.sort(out, (a, b) -> Integer.compare(b.date, a.date));
         } catch (Throwable ignore) {}
         return out;
+    }
+
+    /**
+     * Hudgram local craft: combines selected local unique gifts into one crafted unique gift.
+     * This is a local/offline emulation (no server). Returns null on failure.
+     */
+    public static TL_stars.TL_starGiftUnique craftLocal(int currentAccount, long dialogId, ArrayList<TL_stars.StarGift> gifts) {
+        if (gifts == null || gifts.isEmpty()) return null;
+        try {
+            TL_stars.TL_starGiftUnique base = null;
+            for (int i = 0; i < gifts.size(); i++) {
+                TL_stars.StarGift g = gifts.get(i);
+                if (g instanceof TL_stars.TL_starGiftUnique) { base = (TL_stars.TL_starGiftUnique) g; break; }
+            }
+            if (base == null) return null;
+            TL_stars.TL_starGiftUnique u = new TL_stars.TL_starGiftUnique();
+            u.flags = base.flags;
+            u.crafted = true;
+            u.flags |= 8192; // crafted flag (best-effort for local UI)
+            u.id = base.id;
+            u.gift_id = base.gift_id;
+            u.title = base.title;
+            u.slug = "hudgram_craft_" + Math.abs(base.gift_id) + "_" + (System.currentTimeMillis() / 1000L);
+            u.num = base.num;
+            u.availability_issued = base.availability_issued;
+            u.availability_total = base.availability_total;
+            u.owner_id = makePeer(dialogId);
+            if (u.owner_id != null) u.flags |= 1;
+            u.attributes = new ArrayList<>();
+            // mix attributes from selected gifts: prefer model from base, backdrop/pattern from others if present
+            TL_stars.starGiftAttributeModel model = null;
+            TL_stars.starGiftAttributeBackdrop backdrop = null;
+            TL_stars.starGiftAttributePattern pattern = null;
+            for (int i = 0; i < gifts.size(); i++) {
+                TL_stars.StarGift g = gifts.get(i);
+                if (!(g instanceof TL_stars.TL_starGiftUnique)) continue;
+                TL_stars.TL_starGiftUnique gu = (TL_stars.TL_starGiftUnique) g;
+                if (gu.attributes == null) continue;
+                for (int j = 0; j < gu.attributes.size(); j++) {
+                    TL_stars.StarGiftAttribute a = gu.attributes.get(j);
+                    if (a instanceof TL_stars.starGiftAttributeModel && model == null) model = (TL_stars.starGiftAttributeModel) a;
+                    else if (a instanceof TL_stars.starGiftAttributeBackdrop) backdrop = (TL_stars.starGiftAttributeBackdrop) a;
+                    else if (a instanceof TL_stars.starGiftAttributePattern) pattern = (TL_stars.starGiftAttributePattern) a;
+                }
+            }
+            // fallback to base attributes
+            if (base.attributes != null) {
+                for (int j = 0; j < base.attributes.size(); j++) {
+                    TL_stars.StarGiftAttribute a = base.attributes.get(j);
+                    if (a instanceof TL_stars.starGiftAttributeModel && model == null) model = (TL_stars.starGiftAttributeModel) a;
+                    else if (a instanceof TL_stars.starGiftAttributeBackdrop && backdrop == null) backdrop = (TL_stars.starGiftAttributeBackdrop) a;
+                    else if (a instanceof TL_stars.starGiftAttributePattern && pattern == null) pattern = (TL_stars.starGiftAttributePattern) a;
+                }
+            }
+            if (model != null) u.attributes.add(model);
+            if (pattern != null) u.attributes.add(pattern);
+            if (backdrop != null) u.attributes.add(backdrop);
+
+            // persist as local saved gift so it appears in profile
+            try {
+                JSONObject states = states();
+                long msgId = System.currentTimeMillis() % 1_000_000_000L;
+                String key = dialogId + "_" + msgId;
+                JSONObject o = new JSONObject();
+                o.put("gift_id", u.gift_id);
+                o.put("dialog_id", dialogId);
+                o.put("msg_id", msgId);
+                o.put("anonymous", false);
+                o.put("upgraded", true);
+                o.put("crafted", true);
+                o.put("date", (int)(System.currentTimeMillis() / 1000L));
+                o.put("slug", u.slug);
+                o.put("title", u.title);
+                states.put(key, o);
+                saveStates(states);
+                try {
+                    StarsController.getInstance(currentAccount).invalidateProfileGifts(dialogId);
+                    StarsController.getInstance(currentAccount).invalidateStarGifts();
+                } catch (Throwable ignore) {}
+            } catch (Throwable ignore) {}
+            return u;
+        } catch (Throwable e) {
+            FileLog.e(e);
+            return null;
+        }
     }
 }

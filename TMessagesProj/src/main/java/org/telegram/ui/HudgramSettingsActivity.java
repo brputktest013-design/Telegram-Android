@@ -213,7 +213,7 @@ public class HudgramSettingsActivity extends BaseFragment {
             userValue = "@" + localUser + (TextUtils.isEmpty(extraUsers) ? "" : " + ещё");
         }
         setRowValue("setusername", userValue);
-        setRowValue("nftusername", TextUtils.isEmpty(nft) ? "не задан" : ("@" + nft + " · " + nftPrice + " ⭐"));
+        setRowValue("nftusername", TextUtils.isEmpty(nft) ? "не задан" : ("@" + nft + " · " + nftPrice + " GRAM"));
         setRowValue("myprofile", "открыть");
     }
 
@@ -540,8 +540,18 @@ public class HudgramSettingsActivity extends BaseFragment {
         if (!TextUtils.isEmpty(currentExtra)) {
             initial = TextUtils.isEmpty(initial) ? currentExtra : (initial + ", " + currentExtra);
         }
-        showInputDialog("Usernameы (без @, через запятую)", initial, InputType.TYPE_CLASS_TEXT, value -> {
+        showInputDialog("Usernameы (до 36, через запятую). Первый = основной. Чтобы сменить основной — поставь новый первым.", initial, InputType.TYPE_CLASS_TEXT, value -> {
             java.util.ArrayList<String> names = parseHudgramUsernames(value);
+            String oldPrimary = sp.getString("hudgram_local_username", "");
+            // If old primary is still present, keep it first to avoid accidental main-username change when adding more.
+            if (!TextUtils.isEmpty(oldPrimary) && names.contains(oldPrimary) && !oldPrimary.equals(names.get(0))) {
+                names.remove(oldPrimary);
+                names.add(0, oldPrimary);
+            }
+            // If old primary was intentionally removed, respect entered order (new first = new main).
+            if (names.size() > 36) {
+                names = new java.util.ArrayList<String>(names.subList(0, 36));
+            }
             String primary = names.isEmpty() ? "" : names.get(0);
             StringBuilder extra = new StringBuilder();
             for (int i = 1; i < names.size(); i++) {
@@ -578,20 +588,21 @@ public class HudgramSettingsActivity extends BaseFragment {
                 toast("Пустой username");
                 return;
             }
-            showInputDialog("Цена в граммах (stars)", "1000", InputType.TYPE_CLASS_NUMBER, priceStr -> {
+            showInputDialog("Цена в GRAM (граммах)", "1000", InputType.TYPE_CLASS_NUMBER, priceStr -> {
                 long price = 1000;
                 try { price = Long.parseLong(priceStr.trim()); } catch (Throwable ignore) {}
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                        .edit()
+                SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                sp.edit()
                         .putString("hudgram_nft_username", username)
                         .putLong("hudgram_nft_username_price", price)
+                        .putBoolean("hudgram_nft_username_owned", true)
                         .apply();
                 try {
                     applyLocalProfileOverrides();
                     getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, org.telegram.messenger.MessagesController.UPDATE_MASK_NAME);
                     getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.mainUserInfoChanged);
                 } catch (Throwable ignore) {}
-                toast("NFT username @" + username + " · " + price + " ⭐ (локально)");
+                toast("NFT username @" + username + " · " + price + " GRAM (локально)");
                 refresh();
             });
         });

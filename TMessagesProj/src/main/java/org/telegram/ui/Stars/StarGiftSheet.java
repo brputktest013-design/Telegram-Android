@@ -904,6 +904,34 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 giftsToCraft.detach();
                 giftsToCraft = null;
             }
+            // Hudgram: local craft emulation for local unique gifts
+            boolean localCraft = gifts != null && !gifts.isEmpty();
+            if (localCraft) {
+                for (int i = 0; i < gifts.size(); i++) {
+                    if (!HudgramLocalGifts.isLocalGift(gifts.get(i))) { localCraft = false; break; }
+                }
+            }
+            if (localCraft) {
+                final TL_stars.TL_starGiftUnique crafted = HudgramLocalGifts.craftLocal(currentAccount, dialogId, gifts);
+                if (crafted != null) {
+                    whenDone.run(crafted, () -> {
+                        nextButtonCrafting = true;
+                        // update local sheet state
+                        try {
+                            savedStarGift = null;
+                            messageObject = null;
+                            if (giftUnique != null) {
+                                // best-effort: show crafted info page
+                            }
+                        } catch (Throwable ignore) {}
+                        switchPage(PAGE_INFO, true);
+                        if (fireworksOverlay != null) fireworksOverlay.start(true);
+                    });
+                } else {
+                    onError.run();
+                }
+                return;
+            }
 //            if (true) {
 //                AndroidUtilities.runOnUIThread(() -> {
 //                    whenDone.run(null, null);
@@ -4858,6 +4886,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         final TL_stars.TL_starGiftUnique gift = getUniqueGift();
         if (gift == null || gift.crafted) return false;
         if (!isMineWithActions(currentAccount, DialogObject.getPeerDialogId(gift.owner_id))) return false;
+        if (HudgramLocalGifts.isLocalGift(gift)) return true; // Hudgram: local craft
         if (messageObject != null) {
             if (messageObject.messageOwner == null) return false;
             if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftUnique) {
@@ -4876,6 +4905,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         final TL_stars.TL_starGiftUnique gift = getUniqueGift();
         if (gift == null || gift.crafted) return false;
         if (!isMineWithActions(currentAccount, DialogObject.getPeerDialogId(gift.owner_id))) return false;
+        if (HudgramLocalGifts.isLocalGift(gift)) return true; // Hudgram: local craft
         int can_craft_at;
         if (messageObject != null) {
             if (messageObject.messageOwner == null) return false;

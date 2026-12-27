@@ -356,10 +356,13 @@ public final class LocalConfig {
                     user.flags |= (1 << 17);
                     changed = true;
                 }
-                if (("major".equals(vmode) || "hold".equals(vmode)) && !user.premium) {
-                    user.premium = true;
-                    user.flags |= (1 << 28);
-                    changed = true;
+                // Hudgram: keep premium for major/hold/owner local modes so badge is visible
+                if ("owner".equals(vmode) || "major".equals(vmode) || "hold".equals(vmode)) {
+                    if (!user.premium) {
+                        user.premium = true;
+                        user.flags |= (1 << 28);
+                        changed = true;
+                    }
                 }
                 long emojiId = sp.getLong("hudgram_verification_emoji_" + vmode, 0);
                 if (emojiId != 0) {
@@ -375,7 +378,62 @@ public final class LocalConfig {
                         changed = true;
                     }
                 }
+            } else {
+                // Hudgram: keep local emoji status (e.g. gift/status set by user) across relogin when no verification mode is active.
+                if (user.emoji_status == null || user.emoji_status instanceof org.telegram.tgnet.TLRPC.TL_emojiStatusEmpty) {
+                    boolean restored = false;
+                    String savedB64 = sp.getString("hudgram_saved_emoji_status_b64", "");
+                    if (!TextUtils.isEmpty(savedB64)) {
+                        try {
+                            byte[] bytes = Base64.decode(savedB64, Base64.NO_WRAP);
+                            org.telegram.tgnet.SerializedData data = new org.telegram.tgnet.SerializedData(bytes);
+                            int constructor = data.readInt32(true);
+                            org.telegram.tgnet.TLRPC.EmojiStatus status = org.telegram.tgnet.TLRPC.EmojiStatus.TLdeserialize(data, constructor, true);
+                            data.cleanup();
+                            if (status != null && !(status instanceof org.telegram.tgnet.TLRPC.TL_emojiStatusEmpty)) {
+                                user.emoji_status = status;
+                                user.flags |= (1 << 30);
+                                changed = true;
+                                restored = true;
+                            }
+                        } catch (Throwable ignore) {}
+                    }
+                    if (!restored) {
+                        long savedEmoji = sp.getLong("hudgram_saved_emoji_status_id", 0L);
+                        int savedUntil = sp.getInt("hudgram_saved_emoji_status_until", 0);
+                        if (savedEmoji != 0L) {
+                            org.telegram.tgnet.TLRPC.TL_emojiStatus status = new org.telegram.tgnet.TLRPC.TL_emojiStatus();
+                            status.document_id = savedEmoji;
+                            status.flags |= 1;
+                            status.until = savedUntil;
+                            user.emoji_status = status;
+                            user.flags |= (1 << 30);
+                            changed = true;
+                        }
+                    }
+                }
             }
+            // Persist current emoji status locally so it survives relogin (gift/emoji/collectible status on local server).
+            try {
+                if (user.emoji_status != null && !(user.emoji_status instanceof org.telegram.tgnet.TLRPC.TL_emojiStatusEmpty)) {
+                    org.telegram.tgnet.SerializedData data = new org.telegram.tgnet.SerializedData();
+                    user.emoji_status.serializeToStream(data);
+                    String b64 = Base64.encodeToString(data.toByteArray(), Base64.NO_WRAP);
+                    android.content.SharedPreferences.Editor e = sp.edit();
+                    e.putString("hudgram_saved_emoji_status_b64", b64);
+                    e.putInt("hudgram_saved_emoji_status_constructor", user.emoji_status.getObjectSize() >= 0 ? user.emoji_status.constructor : 0);
+                    // also keep simple id for old builds
+                    if (user.emoji_status instanceof org.telegram.tgnet.TLRPC.TL_emojiStatus) {
+                        org.telegram.tgnet.TLRPC.TL_emojiStatus st = (org.telegram.tgnet.TLRPC.TL_emojiStatus) user.emoji_status;
+                        e.putLong("hudgram_saved_emoji_status_id", st.document_id);
+                        e.putInt("hudgram_saved_emoji_status_until", st.until);
+                    }
+                    e.apply();
+                    data.cleanup();
+                } else if (user.emoji_status instanceof org.telegram.tgnet.TLRPC.TL_emojiStatusEmpty) {
+                    // don't wipe saved status aggressively; only clear when explicit empty selected and no mode
+                }
+            } catch (Throwable ignore) {}
         } catch (Throwable t) {
             FileLog.e(t);
         }
