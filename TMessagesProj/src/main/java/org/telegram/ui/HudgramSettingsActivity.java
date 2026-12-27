@@ -226,7 +226,7 @@ public class HudgramSettingsActivity extends BaseFragment {
             Theme.ThemeInfo applied = Theme.applyThemeFile(file, "Hudgram Red", null, false);
             if (applied != null) {
                 if (parentLayout != null) {
-                    Theme.turnOffAutoNight(getParentActivity(), this);
+                    Theme.turnOffAutoNight(this);
                     parentLayout.rebuildAllFragmentViews(false, false);
                 }
                 Toast.makeText(ctx, "HUDGRAM RED применена", Toast.LENGTH_SHORT).show();

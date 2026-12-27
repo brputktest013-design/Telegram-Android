@@ -919,7 +919,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                             whenDone.run(crafted, null);
                         } catch (Throwable ignore) {}
                         try {
-                            BulletinFactory.of(getContainer(), resourcesProvider).createSimpleBulletin(R.raw.star_reaction, getString(R.string.Gift2CraftedTitle), getString(R.string.Gift2CraftedText)).show(true);
+                            BulletinFactory.of(getContainer(), resourcesProvider).createSimpleBulletin(R.raw.star_reaction, "Подарок успешно скрафчен").show(true);
                         } catch (Throwable ignore) {}
                         dismiss();
                     });
