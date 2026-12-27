@@ -65,7 +65,6 @@ public class HudgramSettingsActivity extends BaseFragment {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_PROFILE_V2, enabled).apply();
     }
 
-    @Override
     private void applyLocalProfileOverrides() {
         try {
             android.content.Context ctx = getContext();
