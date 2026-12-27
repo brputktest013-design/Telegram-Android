@@ -162,6 +162,22 @@ public final class LocalConfig {
         }
     }
 
+    private static void appendUsernames(java.util.ArrayList<String> out, String raw) {
+        if (TextUtils.isEmpty(raw)) {
+            return;
+        }
+        String[] parts = raw.split("[,\\s;]+");
+        for (int i = 0; i < parts.length; i++) {
+            String name = parts[i] == null ? "" : parts[i].trim();
+            while (name.startsWith("@")) {
+                name = name.substring(1);
+            }
+            if (!TextUtils.isEmpty(name) && !out.contains(name)) {
+                out.add(name);
+            }
+        }
+    }
+
     /**
      * Applies local "Hudgram" profile overrides (visual phone, local/NFT username, verification)
      * stored in {@link #PREFS}. Safe to call repeatedly: server syncs keep calling it and the
@@ -193,42 +209,144 @@ public final class LocalConfig {
             }
 
             String username = sp.getString("hudgram_local_username", "");
-            if (!TextUtils.isEmpty(username)) {
-                if (!username.equals(user.username)) {
-                    user.username = username;
+            String extraUsernames = sp.getString("hudgram_extra_usernames", "");
+            String nftUsername = sp.getString("hudgram_nft_username", "");
+
+            java.util.ArrayList<String> desiredLocal = new java.util.ArrayList<>();
+            appendUsernames(desiredLocal, username);
+            appendUsernames(desiredLocal, extraUsernames);
+            appendUsernames(desiredLocal, nftUsername);
+
+            java.util.ArrayList<String> appliedOld = new java.util.ArrayList<>();
+            appendUsernames(appliedOld, sp.getString("hudgram_applied_local_usernames", ""));
+
+            java.util.HashSet<String> desiredSet = new java.util.HashSet<>(desiredLocal);
+            java.util.HashSet<String> oldSet = new java.util.HashSet<>(appliedOld);
+            if (user.usernames == null) {
+                user.usernames = new java.util.ArrayList<>();
+            }
+            final String previousPrimary = user.username;
+            boolean usernamesChanged = false;
+
+            // Remember the real (server) primary username as an extra so it stays visible in "also" list.
+            if (!TextUtils.isEmpty(previousPrimary) && !oldSet.contains(previousPrimary) && !desiredSet.contains(previousPrimary)) {
+                boolean present = false;
+                for (int i = 0; i < user.usernames.size(); i++) {
+                    org.telegram.tgnet.TLRPC.TL_username u = user.usernames.get(i);
+                    if (u != null && previousPrimary.equals(u.username)) {
+                        present = true;
+                        break;
+                    }
+                }
+                if (!present) {
+                    org.telegram.tgnet.TLRPC.TL_username u = new org.telegram.tgnet.TLRPC.TL_username();
+                    u.username = previousPrimary;
+                    u.active = true;
+                    u.editable = true;
+                    user.usernames.add(u);
+                    usernamesChanged = true;
+                }
+            }
+
+            // Drop stale local usernames that were removed in settings.
+            for (int i = user.usernames.size() - 1; i >= 0; i--) {
+                org.telegram.tgnet.TLRPC.TL_username u = user.usernames.get(i);
+                if (u == null) {
+                    user.usernames.remove(i);
+                    usernamesChanged = true;
+                    continue;
+                }
+                if (oldSet.contains(u.username) && !desiredSet.contains(u.username)) {
+                    user.usernames.remove(i);
+                    usernamesChanged = true;
+                }
+            }
+
+            if (!desiredLocal.isEmpty()) {
+                // Keep all existing usernames, just append local ones (primary first) instead of replacing them.
+                java.util.ArrayList<org.telegram.tgnet.TLRPC.TL_username> newList = new java.util.ArrayList<>();
+                java.util.HashSet<String> added = new java.util.HashSet<>();
+                for (int d = 0; d < desiredLocal.size(); d++) {
+                    String name = desiredLocal.get(d);
+                    org.telegram.tgnet.TLRPC.TL_username found = null;
+                    for (int i = 0; i < user.usernames.size(); i++) {
+                        org.telegram.tgnet.TLRPC.TL_username u = user.usernames.get(i);
+                        if (u != null && name.equals(u.username)) {
+                            found = u;
+                            break;
+                        }
+                    }
+                    if (found == null) {
+                        found = new org.telegram.tgnet.TLRPC.TL_username();
+                        found.username = name;
+                        found.active = true;
+                        found.editable = true;
+                        usernamesChanged = true;
+                    } else if (!found.active) {
+                        found.active = true;
+                        usernamesChanged = true;
+                    }
+                    if (added.add(name)) {
+                        newList.add(found);
+                    }
+                }
+                for (int i = 0; i < user.usernames.size(); i++) {
+                    org.telegram.tgnet.TLRPC.TL_username u = user.usernames.get(i);
+                    if (u != null && added.add(u.username)) {
+                        newList.add(u);
+                    }
+                }
+                boolean orderChanged = newList.size() != user.usernames.size();
+                if (!orderChanged) {
+                    for (int i = 0; i < newList.size(); i++) {
+                        if (newList.get(i) != user.usernames.get(i)) {
+                            orderChanged = true;
+                            break;
+                        }
+                    }
+                }
+                if (orderChanged) {
+                    user.usernames = newList;
+                    usernamesChanged = true;
+                }
+                String primary = desiredLocal.get(0);
+                if (!primary.equals(user.username)) {
+                    user.username = primary;
                     changed = true;
                 }
                 if ((user.flags & 8) == 0) { // FLAG_3: username is present
                     user.flags |= 8;
                     changed = true;
                 }
-                if (user.usernames == null) {
-                    user.usernames = new java.util.ArrayList<>();
-                }
-                boolean has = false;
-                for (int i = 0; i < user.usernames.size(); i++) {
-                    org.telegram.tgnet.TLRPC.TL_username u = user.usernames.get(i);
-                    if (u != null && username.equals(u.username)) {
-                        has = true;
-                        if (!u.active) {
-                            u.active = true;
-                            changed = true;
-                        }
-                    }
-                }
-                if (!has) {
-                    org.telegram.tgnet.TLRPC.TL_username u = new org.telegram.tgnet.TLRPC.TL_username();
-                    u.username = username;
-                    u.active = true;
-                    u.editable = true;
-                    user.usernames.clear();
-                    user.usernames.add(u);
-                    changed = true;
-                }
                 if ((user.flags2 & 1) == 0) { // FLAG_0 of flags2: usernames vector
                     user.flags2 |= 1;
                     changed = true;
                 }
+            } else if (!oldSet.isEmpty()) {
+                // All local usernames cleared: restore primary from remaining real usernames.
+                String primary = null;
+                for (int i = 0; i < user.usernames.size(); i++) {
+                    org.telegram.tgnet.TLRPC.TL_username u = user.usernames.get(i);
+                    if (u != null && u.active && !TextUtils.isEmpty(u.username)) {
+                        primary = u.username;
+                        break;
+                    }
+                }
+                if (primary == null) {
+                    user.username = null;
+                    user.flags &= ~8;
+                    user.flags2 &= ~1;
+                } else if (!primary.equals(user.username)) {
+                    user.username = primary;
+                }
+                changed = true;
+            }
+            if (usernamesChanged) {
+                changed = true;
+            }
+            String appliedNow = TextUtils.join(",", desiredLocal);
+            if (!appliedNow.equals(sp.getString("hudgram_applied_local_usernames", ""))) {
+                sp.edit().putString("hudgram_applied_local_usernames", appliedNow).apply();
             }
 
             String vmode = sp.getString("hudgram_verification_mode", "off");

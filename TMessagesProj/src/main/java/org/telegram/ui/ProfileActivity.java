@@ -677,6 +677,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int addToGroupButtonRow;
     private int addToGroupInfoRow;
     private int premiumRow;
+    private int hudgramWalletRow;
     private int starsRow;
     private int tonRow;
     private int businessRow;
@@ -10520,6 +10521,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         notificationRow = -1;
         languageRow = -1;
         premiumRow = -1;
+        hudgramWalletRow = -1;
         starsRow = -1;
         tonRow = -1;
         businessRow = -1;
@@ -10672,6 +10674,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 numberRow = rowCount++;
                 setUsernameRow = rowCount++;
                 bioRow = rowCount++;
+                hudgramWalletRow = rowCount++;
 
                 settingsSectionRow = rowCount++;
 
@@ -10752,6 +10755,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         channelRow = rowCount++;
                         channelDividerRow = rowCount++;
                     }
+                }
+                if (user != null && UserObject.isUserSelf(user) && myProfile) {
+                    hudgramWalletRow = rowCount++;
                 }
                 infoStartRow = rowCount;
                 if (!isBot && (hasPhone || !hasInfo)) {
@@ -11545,6 +11551,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         nameTextView[a].setRightDrawable(getEmojiStatusDrawable(null, true, true, a));
                     } else {
                         nameTextView[a].setRightDrawable(null);
+                    }
+                }
+                if (!copyFromChatActivity && user != null && user.id == getUserConfig().getClientUserId()) {
+                    String hudgramMode = HudgramBadges.getSelfVerificationMode(getContext());
+                    Drawable hudgramBadge = HudgramBadges.createBadge(getContext(), hudgramMode);
+                    if (hudgramBadge != null) {
+                        nameTextView[a].setRightDrawable2(hudgramBadge);
+                        nameTextView[a].setRightDrawable(null);
+                        nameTextViewRightDrawable2ContentDescription = HudgramBadges.getContentDescription(getContext(), hudgramMode).toString();
+                        nameTextViewRightDrawableContentDescription = null;
+                        rightIconIsStatus = false;
+                        rightIconIsPremium = false;
                     }
                 }
                 if (leftIcon == null && currentEncryptedChat == null && user.bot_verification_icon != 0) {
@@ -13166,7 +13184,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 VIEW_TYPE_TEXT_DETAIL_MULTILINE_2 = 30,
                 VIEW_TYPE_EMPTY2 = 31,
                 VIEW_TYPE_TEXT2 = 32,
-                VIEW_TYPE_LINKED_COMMUNITY = 33
+                VIEW_TYPE_LINKED_COMMUNITY = 33,
+                VIEW_TYPE_HUDGRAM_WALLET = 34
                         ;
 
         private Context mContext;
@@ -13181,6 +13200,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             switch (viewType) {
                 case VIEW_TYPE_HEADER: {
                     view = new HeaderCell(mContext, 18, resourcesProvider);
+                    break;
+                }
+                case VIEW_TYPE_HUDGRAM_WALLET: {
+                    view = new org.telegram.ui.Wallet.WalletProfileCard(mContext, currentAccount, () -> {
+                        try {
+                            presentFragment(new org.telegram.ui.Wallet.WalletActivity());
+                        } catch (Throwable ignore) {}
+                    });
                     break;
                 }
                 case VIEW_TYPE_TEXT_DETAIL_MULTILINE:
@@ -13480,6 +13507,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             switch (holder.getItemViewType()) {
+                case VIEW_TYPE_HUDGRAM_WALLET:
+                    ((org.telegram.ui.Wallet.WalletProfileCard) holder.itemView).bind(currentAccount);
+                    break;
                 case VIEW_TYPE_HEADER:
                     HeaderCell headerCell = (HeaderCell) holder.itemView;
                     if (position == infoHeaderRow) {
@@ -14353,7 +14383,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             int type = holder.getItemViewType();
             return type != VIEW_TYPE_HEADER && type != VIEW_TYPE_DIVIDER && type != VIEW_TYPE_SHADOW &&
-                    type != VIEW_TYPE_EMPTY && type != VIEW_TYPE_EMPTY2 && type != VIEW_TYPE_HEADER_EMPTY && type != VIEW_TYPE_BOTTOM_PADDING && type != VIEW_TYPE_SHARED_MEDIA &&
+                    type != VIEW_TYPE_EMPTY && type != VIEW_TYPE_EMPTY2 && type != VIEW_TYPE_HEADER_EMPTY && type != VIEW_TYPE_BOTTOM_PADDING && type != VIEW_TYPE_SHARED_MEDIA && type != VIEW_TYPE_HUDGRAM_WALLET &&
                     type != 9 && type != 10 && type != VIEW_TYPE_BOT_APP && type != VIEW_TYPE_TEXT2; // These are legacy ones, left for compatibility
         }
 
@@ -14367,6 +14397,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
+            } else if (position == hudgramWalletRow) {
+                return VIEW_TYPE_HUDGRAM_WALLET;
             } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {

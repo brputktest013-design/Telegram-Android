@@ -206,7 +206,13 @@ public class HudgramSettingsActivity extends BaseFragment {
         setRowValue("ver_off", "off".equals(vmode) ? "выбрано" : "");
         String nft = sp.getString("hudgram_nft_username", "");
         long nftPrice = sp.getLong("hudgram_nft_username_price", 0);
-        setRowValue("setusername", "открыть");
+        String localUser = sp.getString("hudgram_local_username", "");
+        String extraUsers = sp.getString("hudgram_extra_usernames", "");
+        String userValue = "открыть";
+        if (!TextUtils.isEmpty(localUser)) {
+            userValue = "@" + localUser + (TextUtils.isEmpty(extraUsers) ? "" : " + ещё");
+        }
+        setRowValue("setusername", userValue);
         setRowValue("nftusername", TextUtils.isEmpty(nft) ? "не задан" : ("@" + nft + " · " + nftPrice + " ⭐"));
         setRowValue("myprofile", "открыть");
     }
@@ -512,31 +518,50 @@ public class HudgramSettingsActivity extends BaseFragment {
         }
     }
 
+    private static java.util.ArrayList<String> parseHudgramUsernames(String raw) {
+        java.util.ArrayList<String> out = new java.util.ArrayList<>();
+        if (TextUtils.isEmpty(raw)) return out;
+        String[] parts = raw.split("[,\\s;]+");
+        for (int i = 0; i < parts.length; i++) {
+            String name = parts[i] == null ? "" : parts[i].trim();
+            while (name.startsWith("@")) name = name.substring(1);
+            if (!TextUtils.isEmpty(name) && !out.contains(name)) out.add(name);
+        }
+        return out;
+    }
+
     private void setLocalUsername() {
         final Context context = getContext();
         if (context == null) return;
-        org.telegram.tgnet.TLRPC.User self = getUserConfig().getCurrentUser();
-        String current = self != null && self.username != null ? self.username : "";
-        showInputDialog("Username (без @)", current, InputType.TYPE_CLASS_TEXT, value -> {
-            String username = value == null ? "" : value.trim().replace("@", "");
+        SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String currentPrimary = sp.getString("hudgram_local_username", "");
+        String currentExtra = sp.getString("hudgram_extra_usernames", "");
+        String initial = currentPrimary;
+        if (!TextUtils.isEmpty(currentExtra)) {
+            initial = TextUtils.isEmpty(initial) ? currentExtra : (initial + ", " + currentExtra);
+        }
+        showInputDialog("Usernameы (без @, через запятую)", initial, InputType.TYPE_CLASS_TEXT, value -> {
+            java.util.ArrayList<String> names = parseHudgramUsernames(value);
+            String primary = names.isEmpty() ? "" : names.get(0);
+            StringBuilder extra = new StringBuilder();
+            for (int i = 1; i < names.size(); i++) {
+                if (extra.length() > 0) extra.append(',');
+                extra.append(names.get(i));
+            }
             try {
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("hudgram_local_username", username).apply();
+                sp.edit()
+                        .putString("hudgram_local_username", primary)
+                        .putString("hudgram_extra_usernames", extra.toString())
+                        .apply();
                 org.telegram.tgnet.TLRPC.User user = getUserConfig().getCurrentUser();
                 if (user != null) {
-                    if (TextUtils.isEmpty(username)) {
-                        // clearing the local override: also drop the locally cached value
-                        user.username = null;
-                        user.flags &= ~8;
-                        if (user.usernames != null) user.usernames.clear();
-                    } else {
-                        org.telegram.messenger.LocalConfig.applyLocalProfileOverrides(context, user);
-                    }
-                    getMessagesController().putUser(user, true);
+                    org.telegram.messenger.LocalConfig.applyLocalProfileOverrides(context, user);
+                    getMessagesController().putUser(user, true, true);
                     getUserConfig().saveConfig(true);
                     getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, org.telegram.messenger.MessagesController.UPDATE_MASK_NAME);
                     getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.mainUserInfoChanged);
                 }
-                toast(TextUtils.isEmpty(username) ? "Username очищен" : "Username @" + username + " установлен (локально)");
+                toast(names.isEmpty() ? "Локальные username очищены" : ("Usernameы: " + TextUtils.join(", @", names)));
                 refresh();
             } catch (Throwable t) {
                 toast("Ошибка: " + t.getMessage());
@@ -560,7 +585,6 @@ public class HudgramSettingsActivity extends BaseFragment {
                         .edit()
                         .putString("hudgram_nft_username", username)
                         .putLong("hudgram_nft_username_price", price)
-                        .putString("hudgram_local_username", username)
                         .apply();
                 try {
                     applyLocalProfileOverrides();

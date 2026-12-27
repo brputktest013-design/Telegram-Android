@@ -16,6 +16,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
 import android.graphics.RectF;
 import android.os.Bundle;
 import android.text.SpannableString;
@@ -219,6 +220,7 @@ public class ProfileActivity2 extends BaseFragment implements
     private int onlineCount = -1;
     private SimpleTextView title;
     private SimpleTextView subtitle;
+    private org.telegram.ui.Wallet.WalletProfileCard walletCard;
 
     private ImageLocation prevLoadedImageLocation;
 
@@ -367,6 +369,16 @@ public class ProfileActivity2 extends BaseFragment implements
 
         container.addView(actionBar);
 
+        try {
+            walletCard = new org.telegram.ui.Wallet.WalletProfileCard(context, currentAccount, () -> {
+                try {
+                    presentFragment(new org.telegram.ui.Wallet.WalletActivity());
+                } catch (Throwable ignore) {}
+            });
+        } catch (Throwable ignore) {
+            walletCard = null;
+        }
+
         updateLayout();
         updateInfo();
         updateColors();
@@ -480,6 +492,7 @@ public class ProfileActivity2 extends BaseFragment implements
     private static final int ID_BIZ_HOURS = 9;
     private static final int ID_BIZ_LOCATION = 10;
     private static final int ID_NOTE = 11;
+    private static final int ID_WALLET = 12;
 
     private boolean isSection(View view) {
         if (view == null) return false;
@@ -541,6 +554,13 @@ public class ProfileActivity2 extends BaseFragment implements
                 }
             }
             items.add(UItem.asSpace(dp(10)));
+        }
+
+        if (user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null) {
+            UItem walletItem = UItem.asCustom(ID_WALLET, walletCard);
+            walletItem.bind = v -> walletCard.bind(currentAccount);
+            items.add(walletItem);
+            items.add(UItem.asSpace(dp(6)));
         }
 
         items.add(UItem.asSpace(dp(10)));
@@ -731,6 +751,17 @@ public class ProfileActivity2 extends BaseFragment implements
 
         if (user != null) {
             title.setText(UserObject.getUserName(user));
+            String vmode = (self || user.id == getUserConfig().getClientUserId())
+                    ? HudgramBadges.getSelfVerificationMode(getContext())
+                    : HudgramBadges.MODE_OFF;
+            Drawable badge = HudgramBadges.createBadge(getContext(), vmode);
+            if (badge == null && user.verified) {
+                badge = HudgramBadges.createBadge(getContext(), HudgramBadges.MODE_HOLD);
+            }
+            title.setRightDrawable(badge);
+            if (walletCard != null && (self || user.id == getUserConfig().getClientUserId())) {
+                walletCard.bind(currentAccount);
+            }
             if (self) {
                 subtitle.setText(getString(R.string.Online));
             } else if (dialogId == UserObject.VERIFY) {
@@ -750,6 +781,7 @@ public class ProfileActivity2 extends BaseFragment implements
             }
         } else if (chat != null) {
             title.setText(chat.title);
+            title.setRightDrawable(null);
             if (chat.megagroup) {
                 if (onlineCount > 1 && chatInfo != null && chatInfo.participants_count != 0) {
                     subtitle.setText(String.format("%s, %s", formatPluralString("Members", chatInfo.participants_count), formatPluralString("OnlineCount", Math.min(onlineCount, chatInfo.participants_count))));
