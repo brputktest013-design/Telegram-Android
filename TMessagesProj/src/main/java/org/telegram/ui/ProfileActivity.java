@@ -11553,18 +11553,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         nameTextView[a].setRightDrawable(null);
                     }
                 }
-                if (!copyFromChatActivity && user != null && user.id == getUserConfig().getClientUserId()) {
-                    String hudgramMode = HudgramBadges.getSelfVerificationMode(getContext());
-                    Drawable hudgramBadge = HudgramBadges.createBadge(getContext(), hudgramMode);
-                    if (hudgramBadge != null) {
-                        nameTextView[a].setRightDrawable2(hudgramBadge);
-                        nameTextView[a].setRightDrawable(null);
-                        nameTextViewRightDrawable2ContentDescription = HudgramBadges.getContentDescription(getContext(), hudgramMode).toString();
-                        nameTextViewRightDrawableContentDescription = null;
-                        rightIconIsStatus = false;
-                        rightIconIsPremium = false;
-                    }
-                }
+
                 if (leftIcon == null && currentEncryptedChat == null && user.bot_verification_icon != 0) {
                     nameTextView[a].setLeftDrawableOutside(true);
                     leftIcon = getBotVerificationDrawable(user.bot_verification_icon, false, a);

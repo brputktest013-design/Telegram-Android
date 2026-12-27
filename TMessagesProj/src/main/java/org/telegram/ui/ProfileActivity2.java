@@ -751,12 +751,10 @@ public class ProfileActivity2 extends BaseFragment implements
 
         if (user != null) {
             title.setText(UserObject.getUserName(user));
-            String vmode = (self || user.id == getUserConfig().getClientUserId())
-                    ? HudgramBadges.getSelfVerificationMode(getContext())
-                    : HudgramBadges.MODE_OFF;
-            Drawable badge = HudgramBadges.createBadge(getContext(), vmode);
-            if (badge == null && user.verified) {
-                badge = HudgramBadges.createBadge(getContext(), HudgramBadges.MODE_HOLD);
+            // Native Telegram-style verification badge
+            android.graphics.drawable.Drawable badge = null;
+            if (user.verified) {
+                badge = androidx.core.content.ContextCompat.getDrawable(getContext(), R.drawable.verified_profile);
             }
             title.setRightDrawable(badge);
             if (walletCard != null && (self || user.id == getUserConfig().getClientUserId())) {
