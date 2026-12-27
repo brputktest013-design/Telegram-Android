@@ -2506,7 +2506,7 @@ public final class HudgramLocalGifts {
                 o.put("slug", u.slug);
                 o.put("title", u.title);
                 states.put(key, o);
-                saveStates(states);
+                saveStates();
                 try {
                     StarsController.getInstance(currentAccount).invalidateProfileGifts(dialogId);
                     StarsController.getInstance(currentAccount).invalidateStarGifts();

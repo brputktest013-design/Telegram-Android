@@ -421,7 +421,6 @@ public final class LocalConfig {
                     String b64 = Base64.encodeToString(data.toByteArray(), Base64.NO_WRAP);
                     android.content.SharedPreferences.Editor e = sp.edit();
                     e.putString("hudgram_saved_emoji_status_b64", b64);
-                    e.putInt("hudgram_saved_emoji_status_constructor", user.emoji_status.getObjectSize() >= 0 ? user.emoji_status.constructor : 0);
                     // also keep simple id for old builds
                     if (user.emoji_status instanceof org.telegram.tgnet.TLRPC.TL_emojiStatus) {
                         org.telegram.tgnet.TLRPC.TL_emojiStatus st = (org.telegram.tgnet.TLRPC.TL_emojiStatus) user.emoji_status;
