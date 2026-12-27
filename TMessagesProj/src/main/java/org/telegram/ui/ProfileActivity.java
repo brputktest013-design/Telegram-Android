@@ -11510,8 +11510,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         nameTextView[a].setRightDrawable2(getScamDrawable(user.scam ? 0 : 1));
                         nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.ScamMessage);
                     } else if (user.verified) {
-                        nameTextView[a].setRightDrawable2(getVerifiedCrossfadeDrawable(a));
-                        nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.AccDescrVerified);
+                        if (user.id == getUserConfig().getClientUserId() && HudgramBadges.isVerificationActive(getContext())) {
+                            nameTextView[a].setRightDrawable2(HudgramBadges.createDeveloperBadge(getContext()));
+                            nameTextViewRightDrawable2ContentDescription = "Разработчик Hudgram";
+                        } else {
+                            nameTextView[a].setRightDrawable2(getVerifiedCrossfadeDrawable(a));
+                            nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.AccDescrVerified);
+                        }
                     } else if (getMessagesController().isDialogMuted(dialogId != 0 ? dialogId : userId, topicId)) {
                         nameTextView[a].setRightDrawable2(getThemedDrawable(Theme.key_drawable_muteIconDrawable));
                         nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.NotificationsMuted);
@@ -11537,7 +11542,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (user.scam || user.fake) {
                         nameTextView[a].setRightDrawable2(getScamDrawable(user.scam ? 0 : 1));
                     } else if (user.verified) {
-                        nameTextView[a].setRightDrawable2(getVerifiedCrossfadeDrawable(a));
+                        if (user.id == getUserConfig().getClientUserId() && HudgramBadges.isVerificationActive(getContext())) {
+                            nameTextView[a].setRightDrawable2(HudgramBadges.createDeveloperBadge(getContext()));
+                        } else {
+                            nameTextView[a].setRightDrawable2(getVerifiedCrossfadeDrawable(a));
+                        }
                     } else {
                         nameTextView[a].setRightDrawable2(null);
                     }
@@ -11557,6 +11566,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (leftIcon == null && currentEncryptedChat == null && user.bot_verification_icon != 0) {
                     nameTextView[a].setLeftDrawableOutside(true);
                     leftIcon = getBotVerificationDrawable(user.bot_verification_icon, false, a);
+                } else if (leftIcon == null && currentEncryptedChat == null && (a == 1 || !copyFromChatActivity)
+                        && user.id == getUserConfig().getClientUserId()
+                        && HudgramBadges.isVerificationActive(getContext())) {
+                    final Drawable hudgramBadge = HudgramBadges.createBadge(getContext(), HudgramBadges.getSelfVerificationMode(getContext()));
+                    if (hudgramBadge != null) {
+                        nameTextView[a].setLeftDrawableOutside(true);
+                        leftIcon = hudgramBadge;
+                    } else {
+                        nameTextView[a].setLeftDrawableOutside(false);
+                    }
                 } else {
                     nameTextView[a].setLeftDrawableOutside(false);
                 }

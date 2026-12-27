@@ -7,6 +7,7 @@ import android.graphics.ColorFilter;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.text.TextUtils;
 
 import androidx.core.content.ContextCompat;
@@ -18,8 +19,8 @@ import org.telegram.messenger.R;
 import java.util.ArrayList;
 
 /**
- * Hudgram: native verification badges for the local "Owner / Major / Hold" modes.
- * Uses Telegram's own drawables instead of server emoji statuses so the badge is always visible offline.
+ * Hudgram: native verification badges for the local "Owner / Major / Hold" modes
+ * plus the "Hudgram developer" badge shown to the right of the nickname.
  */
 public final class HudgramBadges {
 
@@ -44,21 +45,55 @@ public final class HudgramBadges {
         }
     }
 
+    public static boolean isVerificationActive(Context context) {
+        String mode = getSelfVerificationMode(context);
+        return !TextUtils.isEmpty(mode) && !MODE_OFF.equals(mode);
+    }
+
     /**
-     * Builds a small composite badge:
-     * owner  = verified check + golden crown,
-     * major  = verified check + premium star,
-     * hold   = verified check,
-     * off    = null.
+     * Blue check (verified2_bg + verified2_fg) - the same assets Telegram uses
+     * for the verification badge in profile headers.
+     */
+    public static Drawable createVerifiedBadge(Context context) {
+        if (context == null) {
+            return null;
+        }
+        try {
+            Drawable bg = ContextCompat.getDrawable(context, R.drawable.verified2_bg);
+            Drawable fg = ContextCompat.getDrawable(context, R.drawable.verified2_fg);
+            if (bg == null && fg == null) {
+                return null;
+            }
+            if (bg == null) {
+                return fg.mutate();
+            }
+            if (fg == null) {
+                return bg.mutate();
+            }
+            return new LayerDrawable(new Drawable[]{bg.mutate(), fg.mutate()});
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
+    /**
+     * Left-of-name badge:
+     * hold  = verified check,
+     * major = verified check + premium star,
+     * owner = verified check + golden crown,
+     * off   = null.
      */
     public static Drawable createBadge(Context context, String mode) {
         if (context == null || TextUtils.isEmpty(mode) || MODE_OFF.equals(mode)) {
             return null;
         }
+        final Drawable verified = createVerifiedBadge(context);
+        if (MODE_HOLD.equals(mode) || !MODE_OWNER.equals(mode) && !MODE_MAJOR.equals(mode)) {
+            return verified;
+        }
         final ArrayList<Drawable> icons = new ArrayList<>();
-        final Drawable verified = ContextCompat.getDrawable(context, R.drawable.verified_profile);
         if (verified != null) {
-            icons.add(verified.mutate());
+            icons.add(verified);
         }
         if (MODE_OWNER.equals(mode)) {
             Drawable crown = ContextCompat.getDrawable(context, R.drawable.filled_rating_crown);
@@ -67,20 +102,41 @@ public final class HudgramBadges {
                 crown.setTint(0xFFFFC107);
                 icons.add(crown);
             }
-        } else if (MODE_MAJOR.equals(mode)) {
+        } else {
             Drawable star = ContextCompat.getDrawable(context, R.drawable.msg_premium_liststar);
             if (star != null) {
                 star = star.mutate();
                 star.setColorFilter(0xFF8774E1, PorterDuff.Mode.SRC_IN);
                 icons.add(star);
             }
-        } else if (!MODE_HOLD.equals(mode)) {
-            return null;
         }
         if (icons.isEmpty()) {
             return null;
         }
-        return new ModeBadgeDrawable(icons, AndroidUtilities.dp(20), AndroidUtilities.dp(2));
+        return new ModeBadgeDrawable(icons, AndroidUtilities.dp(18), AndroidUtilities.dp(2));
+    }
+
+    /**
+     * Right-of-name "Hudgram developer" badge: red code sign &lt;/&gt;.
+     */
+    public static Drawable createDeveloperBadge(Context context) {
+        if (context == null) {
+            return null;
+        }
+        try {
+            Drawable code = ContextCompat.getDrawable(context, R.drawable.iv_code);
+            if (code == null) {
+                code = ContextCompat.getDrawable(context, R.drawable.menu_feature_code);
+            }
+            if (code == null) {
+                return null;
+            }
+            code = code.mutate();
+            code.setColorFilter(0xFFE53935, PorterDuff.Mode.SRC_IN);
+            return code;
+        } catch (Throwable ignore) {
+            return null;
+        }
     }
 
     public static CharSequence getContentDescription(Context context, String mode) {
