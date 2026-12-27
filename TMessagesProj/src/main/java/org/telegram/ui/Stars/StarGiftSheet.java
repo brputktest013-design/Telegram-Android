@@ -4885,7 +4885,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         final TL_stars.TL_starGiftUnique gift = getUniqueGift();
         if (gift == null || gift.crafted) return false;
         if (!isMineWithActions(currentAccount, DialogObject.getPeerDialogId(gift.owner_id))) return false;
-        if (HudgramLocalGifts.isLocalGift(gift)) return true; // Hudgram: local craft
+        if (HudgramLocalGifts.isLocalGift(gift)) return HudgramLocalGifts.hasUsableModel(gift.gift_id); // Hudgram: local craft only with a real model
         if (messageObject != null) {
             if (messageObject.messageOwner == null) return false;
             if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftUnique) {
@@ -4904,7 +4904,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         final TL_stars.TL_starGiftUnique gift = getUniqueGift();
         if (gift == null || gift.crafted) return false;
         if (!isMineWithActions(currentAccount, DialogObject.getPeerDialogId(gift.owner_id))) return false;
-        if (HudgramLocalGifts.isLocalGift(gift)) return true; // Hudgram: local craft
+        if (HudgramLocalGifts.isLocalGift(gift)) return HudgramLocalGifts.hasUsableModel(gift.gift_id); // Hudgram: local craft only with a real model
         int can_craft_at;
         if (messageObject != null) {
             if (messageObject.messageOwner == null) return false;

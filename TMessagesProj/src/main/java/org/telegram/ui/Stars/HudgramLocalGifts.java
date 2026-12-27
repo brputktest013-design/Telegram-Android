@@ -830,7 +830,48 @@ public final class HudgramLocalGifts {
 
     /** Hudgram: allow local upgrade when real unique model assets exist (from assets/zip/tg_gifts_latest), even if catalog flag is off. */
     private static boolean canUpgradeLocally(GiftDef def) {
-        return def != null && hasLocalUpgradeAssets(def);
+        return def != null && hasLocalUpgradeAssets(def) && hasUsableModel(def);
+    }
+
+    /** Hudgram: true only if at least one real .tgs model can actually be read (no synthetic/base-sticker substitutes). */
+    public static boolean hasUsableModel(long giftId) {
+        ensureDefs();
+        return hasUsableModel(DEFS.get(giftId));
+    }
+
+    private static final HashMap<Long, Boolean> usableModelCache = new HashMap<>();
+
+    private static boolean hasUsableModel(GiftDef def) {
+        if (def == null) return false;
+        synchronized (usableModelCache) {
+            Boolean cached = usableModelCache.get(def.giftId);
+            if (cached != null) return cached;
+        }
+        boolean result = false;
+        try {
+            ArrayList<ModelDef> models = loadModels(def);
+            if (models != null) {
+                for (int i = 0; i < models.size(); i++) {
+                    if (readModelBytes(def, models.get(i)) != null) { result = true; break; }
+                }
+            }
+        } catch (Throwable ignore) {}
+        synchronized (usableModelCache) { usableModelCache.put(def.giftId, result); }
+        return result;
+    }
+
+    private static byte[] readModelBytes(GiftDef def, ModelDef model) {
+        if (def == null || model == null) return null;
+        try {
+            Context context = ApplicationLoader.applicationContext;
+            byte[] bytes = readAsset(context, def.modelsDir + "/" + model.name + ".tgs");
+            if (bytes == null && !TextUtils.isEmpty(model.file)) {
+                bytes = readAsset(context, def.modelsDir + "/" + model.file);
+            }
+            return bytes;
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     private static long localUpgradeStars(GiftDef def) {
@@ -1505,10 +1546,8 @@ public final class HudgramLocalGifts {
             }
             int pcount = Math.min(pats.size(), 10);
             for (int i = 0; i < pcount; i++) {
-                preview.sample_attributes.add(buildPatternAttribute(def, pats.get(i), i));
-            }
-            if (pats.isEmpty()) {
-                for (int i = 0; i < 6; i++) preview.sample_attributes.add(buildFallbackPatternAttribute(def, i));
+                TL_stars.starGiftAttributePattern pa = buildPatternAttribute(def, pats.get(i), i);
+                if (pa != null) preview.sample_attributes.add(pa);
             }
             preview.prices = new ArrayList<>();
             preview.next_prices = new ArrayList<>();
@@ -1589,7 +1628,7 @@ public final class HudgramLocalGifts {
         ArrayList<NameRarity> backs = loadNameRarities(def.backdropsConfigAsset);
         ArrayList<NameRarity> pats = loadNameRarities(def.patternsConfigAsset);
 
-        ModelDef model = pickModel(models, sel.optString("model"));
+        ModelDef model = pickModel(def, models, sel.optString("model"));
         NameRarity back = pickNameRarity(backs, sel.optString("backdrop"));
         NameRarity pat = pickNameRarity(pats, sel.optString("pattern"));
 
@@ -1600,8 +1639,10 @@ public final class HudgramLocalGifts {
         }
         if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back.name)));
         else u.attributes.add(buildFallbackBackdropAttribute(def, (int) (u.num % 20)));
-        if (pat != null) u.attributes.add(buildPatternAttribute(def, pat, indexOf(pats, pat.name)));
-        else u.attributes.add(buildFallbackPatternAttribute(def, (int) ((u.num / 7) % 20)));
+        if (pat != null) {
+            TL_stars.starGiftAttributePattern pa = buildPatternAttribute(def, pat, indexOf(pats, pat.name));
+            if (pa != null) u.attributes.add(pa);
+        }
 
         // original details
         TL_stars.starGiftAttributeOriginalDetails od = new TL_stars.starGiftAttributeOriginalDetails();
@@ -1785,12 +1826,15 @@ public final class HudgramLocalGifts {
         return out;
     }
 
-    private static ModelDef pickModel(ArrayList<ModelDef> list, String name) {
+    private static ModelDef pickModel(GiftDef def, ArrayList<ModelDef> list, String name) {
         if (list == null || list.isEmpty()) return null;
+        ModelDef preferred = null;
         if (!TextUtils.isEmpty(name)) {
-            for (ModelDef m : list) if (name.equals(m.name)) return m;
+            for (ModelDef m : list) if (name.equals(m.name)) { preferred = m; break; }
         }
-        return list.get(0);
+        if (preferred != null && readModelBytes(def, preferred) != null) return preferred;
+        for (ModelDef m : list) if (readModelBytes(def, m) != null) return m;
+        return preferred != null ? preferred : list.get(0);
     }
 
     private static NameRarity pickNameRarity(ArrayList<NameRarity> list, String name) {
@@ -1882,22 +1926,40 @@ public final class HudgramLocalGifts {
     }
 
     private static TL_stars.starGiftAttributePattern buildPatternAttribute(GiftDef def, NameRarity nr, int index) {
+        // Hudgram: patterns must come from real .tgs assets. Never substitute a base sticker or synthetic doc.
+        if (def == null || nr == null) return null;
+        byte[] bytes = null;
+        try {
+            bytes = readAsset(ApplicationLoader.applicationContext, "gifts/" + def.slug + "/patterns/" + nr.name + ".tgs");
+        } catch (Throwable ignore) {}
+        if (bytes == null) return null;
+        TLRPC.TL_document doc = new TLRPC.TL_document();
+        doc.id = stableId(def.slug + "/pattern/" + nr.name);
+        doc.access_hash = 0;
+        doc.file_reference = new byte[0];
+        doc.date = def.baseDate;
+        doc.mime_type = "application/x-tgsticker";
+        doc.size = bytes.length;
+        doc.dc_id = LOCAL_DC_ID;
+        doc.file_name = nr.name + ".tgs";
+        doc.file_name_fixed = doc.file_name;
+        doc.attributes.add(new TLRPC.TL_documentAttributeAnimated());
+        TLRPC.TL_documentAttributeSticker st = new TLRPC.TL_documentAttributeSticker();
+        st.alt = def.emoji;
+        st.stickerset = new TLRPC.TL_inputStickerSetEmpty();
+        doc.attributes.add(st);
+        TLRPC.TL_documentAttributeImageSize sz = new TLRPC.TL_documentAttributeImageSize();
+        sz.w = 512; sz.h = 512;
+        doc.attributes.add(sz);
+        TLRPC.TL_documentAttributeFilename fn = new TLRPC.TL_documentAttributeFilename();
+        fn.file_name = doc.file_name;
+        doc.attributes.add(fn);
+        try {
+            copyToDirs(FileLoader.getDirectory(FileLoader.MEDIA_DIR_DOCUMENT), FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), doc.id, bytes);
+        } catch (Throwable ignore) {}
         TL_stars.starGiftAttributePattern p = new TL_stars.starGiftAttributePattern();
         p.name = nr.name;
-        // no pattern .tgs assets; reuse base document so field is non-null
-        TL_stars.StarGift base = findGift(def.giftId);
-        if (base != null && base.sticker != null) {
-            p.document = base.sticker;
-        } else {
-            // minimal fallback
-            TLRPC.TL_document doc = new TLRPC.TL_document();
-            doc.id = stableId(def.slug + "/pattern/" + nr.name);
-            doc.dc_id = LOCAL_DC_ID;
-            doc.mime_type = "application/x-tgsticker";
-            doc.attributes.add(new TLRPC.TL_documentAttributeAnimated());
-            doc.file_reference = new byte[0];
-            p.document = doc;
-        }
+        p.document = doc;
         p.rarity = permilleRarity(nr.rarityPercent * 10.0);
         return p;
     }
@@ -1920,19 +1982,6 @@ public final class HudgramLocalGifts {
         return a;
     }
 
-    private static TL_stars.starGiftAttributePattern buildFallbackPatternAttribute(GiftDef def, int index) {
-        String[] names = new String[] {"Stars","Hearts","Diamonds","Crowns","Fire","Lightning","Moon","Sun","Clover","Waves","Lines","Dots","Bubbles","Leaves","Skulls","Cats","Roses","Gems","Shields","Sparks"};
-        int i = Math.max(0, index) % names.length;
-        TL_stars.starGiftAttributePattern a = new TL_stars.starGiftAttributePattern();
-        a.name = names[i];
-        a.document = buildStickerDocument(stableId("pattern_" + def.giftId + "_" + a.name), def.baseAccessHash, def.baseFileRefHex,
-                def.baseDate, def.baseSize, "gifts/" + def.giftId + "/pattern_" + a.name + ".tgs", def.emoji,
-                def.stickerSetId, def.stickerSetAccessHash, def.stickerThumbJHex, def.stickerThumbMW, def.stickerThumbMH, def.stickerThumbMSize);
-        TL_stars.TL_starGiftAttributeRarity r = new TL_stars.TL_starGiftAttributeRarity();
-        r.permille = 50;
-        a.rarity = r;
-        return a;
-    }
     private static TL_stars.TL_starGiftAttributeRarity permilleRarity(double permille) {
         TL_stars.TL_starGiftAttributeRarity r = new TL_stars.TL_starGiftAttributeRarity();
         r.permille = Math.max(1, (int) Math.round(permille));
@@ -2458,7 +2507,7 @@ public final class HudgramLocalGifts {
                         if (ov2 != null) sel = ov2.optJSONObject("sel");
                     }
                     if (sel == null) sel = pickUpgradeSelection(def, dialogId * 1000L + msgId);
-                    ModelDef model = pickModel(models, sel.optString("model"));
+                    ModelDef model = pickModel(def, models, sel.optString("model"));
                     NameRarity back = pickNameRarity(backs, sel.optString("backdrop"));
                     NameRarity pat = pickNameRarity(pats, sel.optString("pattern"));
                     if (model != null) {
@@ -2468,7 +2517,10 @@ public final class HudgramLocalGifts {
                     if (back == null) back = defaultBackdrop();
                     if (pat == null) pat = defaultPattern();
                     if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back != null ? back.name : "")));
-                    if (pat != null) u.attributes.add(buildPatternAttribute(def, pat, indexOf(pats, pat != null ? pat.name : "")));
+                    if (pat != null) {
+                        TL_stars.starGiftAttributePattern pa = buildPatternAttribute(def, pat, indexOf(pats, pat.name));
+                        if (pa != null) u.attributes.add(pa);
+                    }
                     applyLocalCraftChance(u);
                     if (ovState != null && ovState.optBoolean("crafted", false)) {
                         u.crafted = true;
@@ -2517,6 +2569,7 @@ public final class HudgramLocalGifts {
                 if (g instanceof TL_stars.TL_starGiftUnique) { base = (TL_stars.TL_starGiftUnique) g; break; }
             }
             if (base == null) return null;
+            if (!hasUsableModel(base.gift_id)) return null; // Hudgram: craft only with a real usable model
             TL_stars.TL_starGiftUnique u = new TL_stars.TL_starGiftUnique();
             u.flags = base.flags;
             u.crafted = true;
