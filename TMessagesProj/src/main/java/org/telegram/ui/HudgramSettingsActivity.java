@@ -579,16 +579,28 @@ public class HudgramSettingsActivity extends BaseFragment {
 
     private void giveLocalGiftAskNumber(long selfId, String giftIdOrSlug, String model, String backdrop, String pattern) {
         showInputDialog("Номер (любой: 123, -1, Larp)", "1", InputType.TYPE_CLASS_TEXT, num -> {
-            String res = org.telegram.ui.Stars.HudgramLocalGifts.giveLocalGift(selfId, giftIdOrSlug, model, backdrop, "__none__".equals(pattern) ? "" : pattern, num);
-            try {
-                org.telegram.ui.Stars.StarsController.getInstance(currentAccount).invalidateProfileGifts(selfId);
-            } catch (Throwable ignore) {}
-            if (res != null && res.startsWith("OK")) {
-                org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createSimpleBulletin(R.raw.contact_check, res).show();
-            } else {
-                org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createErrorBulletin(String.valueOf(res));
-            }
-            refresh();
+            String preview = "Подарок: " + giftIdOrSlug
+                    + "\nМодель: " + (TextUtils.isEmpty(model) ? "Авто" : model)
+                    + "\nФон: " + (TextUtils.isEmpty(backdrop) ? "Авто" : backdrop)
+                    + "\nПаттерн: " + ("__none__".equals(pattern) ? "Нет" : (TextUtils.isEmpty(pattern) ? "Авто" : pattern))
+                    + "\nНомер: " + num;
+            new AlertDialog.Builder(getParentActivity())
+                    .setTitle("Превью / подтверждение")
+                    .setMessage(preview)
+                    .setPositiveButton("Выдать", (dialog, which) -> {
+                        String res = org.telegram.ui.Stars.HudgramLocalGifts.giveLocalGift(selfId, giftIdOrSlug, model, backdrop, "__none__".equals(pattern) ? "" : pattern, num);
+                        try {
+                            org.telegram.ui.Stars.StarsController.getInstance(currentAccount).invalidateProfileGifts(selfId);
+                        } catch (Throwable ignore) {}
+                        if (res != null && res.startsWith("OK")) {
+                            org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createSimpleBulletin(R.raw.contact_check, res).show();
+                        } else {
+                            org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createErrorBulletin(String.valueOf(res));
+                        }
+                        refresh();
+                    })
+                    .setNegativeButton("Отмена", null)
+                    .show();
         });
     }
 

@@ -1012,7 +1012,7 @@ public class ProfileActivity2 extends BaseFragment implements
                 walletCard.bind(currentAccount);
             }
             if (walletPill != null) {
-                boolean show = (self || user.id == getUserConfig().getClientUserId()) && walletCard != null;
+                boolean show = user != null && (self || user.id == getUserConfig().getClientUserId());
                 walletPill.setVisibility(show ? View.VISIBLE : View.GONE);
                 if (show) updateWalletPill();
             }
