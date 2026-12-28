@@ -1708,9 +1708,15 @@ public final class HudgramLocalGifts {
             ArrayList<ModelDef> models = loadModels(def);
             ArrayList<NameRarity> backs = loadNameRarities(def.backdropsConfigAsset);
             ArrayList<NameRarity> pats = loadNameRarities(def.patternsConfigAsset);
-            Random rnd = new Random(seed);
+            Random rnd = (seed == 0) ? new Random() : new Random(seed ^ System.nanoTime());
             JSONObject o = new JSONObject();
-            if (!models.isEmpty()) o.put("model", models.get(rnd.nextInt(models.size())).name);
+            // prefer readable models
+            ArrayList<ModelDef> readable = new ArrayList<>();
+            for (ModelDef m : models) {
+                if (m != null && readModelBytes(def, m) != null) readable.add(m);
+            }
+            ArrayList<ModelDef> modelPool = !readable.isEmpty() ? readable : models;
+            if (!modelPool.isEmpty()) o.put("model", modelPool.get(rnd.nextInt(modelPool.size())).name);
             if (!backs.isEmpty()) o.put("backdrop", backs.get(rnd.nextInt(backs.size())).name);
             if (!pats.isEmpty()) o.put("pattern", pats.get(rnd.nextInt(pats.size())).name);
             return o;
@@ -2355,7 +2361,7 @@ public final class HudgramLocalGifts {
             patch.put("upgraded", true);
             patch.put("wasUpgrade", true);
             if (def != null) {
-                JSONObject sel = pickUpgradeSelection(def, dialogId * 1000L + msgId + System.currentTimeMillis());
+                JSONObject sel = pickUpgradeSelection(def, System.currentTimeMillis() ^ ((long) msgId << 16) ^ dialogId);
                 patch.put("sel", sel);
             }
             putStateOverride(dialogId, msgId, patch);
