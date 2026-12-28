@@ -995,26 +995,26 @@ public abstract class BaseFragment {
         if (getParentActivity() == null) {
             return null;
         }
-        fragment = ProfileActivity.maybeSwapToHudgramProfileV2(fragment);
+        final BaseFragment targetFragment = ProfileActivity.maybeSwapToHudgramProfileV2(fragment);
         BottomSheet[] bottomSheet = new BottomSheet[1];
         INavigationLayout[] actionBarLayout = new INavigationLayout[]{INavigationLayout.newLayout(getParentActivity(), false, () -> bottomSheet[0])};
         actionBarLayout[0].setIsSheet(true);
         LaunchActivity.instance.sheetFragmentsStack.add(actionBarLayout[0]);
-        fragment.onTransitionAnimationStart(true, false);
-        bottomSheet[0] = new BottomSheet(getParentActivity(), true, fragment.getResourceProvider()) {
+        targetFragment.onTransitionAnimationStart(true, false);
+        bottomSheet[0] = new BottomSheet(getParentActivity(), true, targetFragment.getResourceProvider()) {
             {
                 occupyNavigationBar = params != null && params.occupyNavigationBar;
                 drawNavigationBar = !occupyNavigationBar;
                 actionBarLayout[0].setFragmentStack(new ArrayList<>());
-                actionBarLayout[0].addFragmentToStack(fragment);
+                actionBarLayout[0].addFragmentToStack(targetFragment);
                 actionBarLayout[0].showLastFragment();
                 actionBarLayout[0].getView().setPadding(backgroundPaddingLeft, 0, backgroundPaddingLeft, 0);
                 ViewGroup view = actionBarLayout[0].getView();
                 containerView = view;
                 setApplyBottomPadding(false);
                 setOnDismissListener(dialog -> {
-                    fragment.onPause();
-                    fragment.onFragmentDestroy();
+                    targetFragment.onPause();
+                    targetFragment.onFragmentDestroy();
                     if (params != null && params.onDismiss != null) {
                         params.onDismiss.run();
                     }
@@ -1026,12 +1026,12 @@ public abstract class BaseFragment {
                 super.onCreate(savedInstanceState);
                 actionBarLayout[0].setWindow(bottomSheet[0].getWindow());
                 if (params == null || !params.occupyNavigationBar) {
-                    fixNavigationBar(Theme.getColor(Theme.key_dialogBackgroundGray, fragment.getResourceProvider()));
+                    fixNavigationBar(Theme.getColor(Theme.key_dialogBackgroundGray, targetFragment.getResourceProvider()));
                 } else {
                     AndroidUtilities.setLightNavigationBar(bottomSheet[0], true);
                 }
-                AndroidUtilities.setLightStatusBar(this, fragment.isLightStatusBar());
-                fragment.onBottomSheetCreated();
+                AndroidUtilities.setLightStatusBar(this, targetFragment.isLightStatusBar());
+                targetFragment.onBottomSheetCreated();
             }
 
             @Override
@@ -1076,7 +1076,7 @@ public abstract class BaseFragment {
 
             @Override
             public void onOpenAnimationEnd() {
-                fragment.onTransitionAnimationEnd(true, false);
+                targetFragment.onTransitionAnimationEnd(true, false);
                 if (params != null && params.onOpenAnimationFinished != null) {
                     params.onOpenAnimationFinished.run();
                 }
@@ -1097,7 +1097,7 @@ public abstract class BaseFragment {
             bottomSheet[0].setAllowNestedScroll(params.allowNestedScroll);
             bottomSheet[0].transitionFromRight(params.transitionFromLeft);
         }
-        fragment.setParentDialog(bottomSheet[0]);
+        targetFragment.setParentDialog(bottomSheet[0]);
         bottomSheet[0].setOpenNoDelay(true);
         bottomSheet[0].show();
 
