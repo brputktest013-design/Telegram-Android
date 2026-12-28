@@ -915,6 +915,38 @@ public final class HudgramLocalGifts {
         } catch (Throwable ignore) {}
     }
 
+    public static synchronized void clearLocalData(boolean includeEmojiStatuses) {
+        try {
+            SharedPreferences p = prefs();
+            if (p != null) {
+                SharedPreferences.Editor e = p.edit();
+                e.remove(KEY_REGISTRY);
+                e.remove(KEY_STATES);
+                e.remove(KEY_SUPPLY);
+                if (includeEmojiStatuses) {
+                    // remove all local emoji status keys
+                    try {
+                        java.util.Map<String, ?> all = p.getAll();
+                        if (all != null) {
+                            for (String k : all.keySet()) {
+                                if (k != null && k.startsWith(KEY_LOCAL_EMOJI_STATUS + "_")) {
+                                    e.remove(k);
+                                }
+                            }
+                        }
+                    } catch (Throwable ignore) {}
+                }
+                e.apply();
+            }
+            registry = null;
+            states = null;
+            supply = null;
+            clearUsableModelCache();
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
     private static boolean hasUsableModel(GiftDef def) {
         if (def == null) return false;
         synchronized (usableModelCache) {

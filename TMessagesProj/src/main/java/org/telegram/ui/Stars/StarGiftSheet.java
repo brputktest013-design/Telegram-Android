@@ -1110,6 +1110,22 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 onSharePressed(null);
             })
             .addIf(giftUnique != null && giftUnique.offer_min_stars > 0, R.drawable.input_suggest_paid_24, getString(R.string.GiftOfferToBuyMenu), this::showGiftOfferSheet)
+            .addIf(giftUnique != null, R.drawable.menu_feature_reliable, "NFT меню (цена)", () -> {
+                try {
+                    String name = giftUnique.title + " #" + LocaleController.formatNumber(giftUnique.num, ',');
+                    String price;
+                    if (giftUnique.resell_amount != null && !giftUnique.resell_amount.isEmpty()) {
+                        AmountUtils.Amount a = giftUnique.getResellAmount(giftUnique.resale_ton_only ? AmountUtils.Currency.TON : AmountUtils.Currency.STARS);
+                        price = (a.currency == AmountUtils.Currency.TON ? "TON " : "⭐ ") + StarsIntroActivity.formatStarsAmount(a.toTl(), 1, ',');
+                    } else if (giftUnique.last_sale_on_fragment_stars > 0) {
+                        price = "⭐ " + LocaleController.formatNumber(giftUnique.last_sale_on_fragment_stars, ',');
+                    } else {
+                        price = "нет цены";
+                    }
+                    AndroidUtilities.addToClipboard(name + " — " + price);
+                    getBulletinFactory().createSimpleBulletin(R.raw.contact_check, name + " — " + price).show();
+                } catch (Throwable ignore) {}
+            })
             .addIf(canSetAsTheme(), R.drawable.msg_colors, getString(R.string.GiftThemesSetIn), this::openSetAsTheme)
             .addIf(canTransfer(), R.drawable.menu_feature_transfer, getString(R.string.Gift2TransferOption), this::openTransfer)
             .addIf(savedStarGift == null && getDialogId() != 0, R.drawable.msg_view_file, getString(R.string.Gift2ViewInProfile), this::openInProfile)

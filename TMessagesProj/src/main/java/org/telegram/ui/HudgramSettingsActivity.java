@@ -126,6 +126,8 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Локальный баланс звёзд", v -> editStars());
         addRow(context, "Доступ ко всем файлам", v -> onStorageAccessRow());
         addRow(context, "Архив моделей all-tgs.zip", v -> onArchiveRow());
+        addRow(context, "Очистить локальную базу подарков", v -> clearLocalGiftsDb());
+        addRow(context, "Очистить локальные данные Hudgram (всё)", v -> clearAllHudgramLocalData());
         archiveInfo = addInfo(context, "");
         addInfo(context, "Модели апгрейдов читаются из Download/all-tgs.zip напрямую. Апгрейд доступен только при наличии реальной модели подарка — базовая модель больше не используется. На Android 11+ нужно выдать приложению доступ «Ко всем файлам».");
 
@@ -435,6 +437,39 @@ public class HudgramSettingsActivity extends BaseFragment {
             } catch (Throwable ignore) {}
             refresh();
         });
+    }
+
+    private void clearLocalGiftsDb() {
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Очистить локальную базу подарков")
+                .setMessage("Удалить локальный реестр подарков, состояния апгрейда/крафта/закрепов и кэш? Это не затронет Telegram-аккаунт.")
+                .setPositiveButton("Очистить", (d, w) -> {
+                    try {
+                        org.telegram.ui.Stars.HudgramLocalGifts.clearLocalData(false);
+                        org.telegram.ui.Components.BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "Локальная база подарков очищена").show();
+                    } catch (Throwable e) {
+                        org.telegram.ui.Components.BulletinFactory.of(this).createErrorBulletin("Ошибка очистки");
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private void clearAllHudgramLocalData() {
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Очистить локальные данные Hudgram")
+                .setMessage("Удалить подарки, локальные статусы/состояния и локальные настройки Hudgram (включая локальный emoji-status)?")
+                .setPositiveButton("Очистить всё", (d, w) -> {
+                    try {
+                        org.telegram.ui.Stars.HudgramLocalGifts.clearLocalData(true);
+                        org.telegram.ui.Components.BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "Локальные данные Hudgram очищены").show();
+                        updateValueLabels();
+                    } catch (Throwable e) {
+                        org.telegram.ui.Components.BulletinFactory.of(this).createErrorBulletin("Ошибка очистки");
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
     }
 
     private void onStorageAccessRow() {
