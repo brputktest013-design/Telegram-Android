@@ -194,7 +194,31 @@ public class HudgramSettingsActivity extends BaseFragment {
                 "radioBackground","radioBackgroundChecked",
                 "returnToCallBackground","returnToCallText",
                 "fastScrollActive","fastScrollInactive","fastScrollText",
-                "files_folderIcon","files_folderIconBackground","files_iconText"
+                "files_folderIcon","files_folderIconBackground","files_iconText",
+                "chat_inFileBackground","chat_inFileBackgroundSelected","chat_outFileBackground","chat_outFileBackgroundSelected",
+                "chat_inFileNameText","chat_outFileNameText","chat_inFileInfoText","chat_outFileInfoText","chat_inFileInfoSelectedText","chat_outFileInfoSelectedText",
+                "chat_inFileIcon","chat_outFileIcon","chat_inFileSelectedIcon","chat_outFileSelectedIcon",
+                "chat_inFileProgress","chat_outFileProgress","chat_inFileProgressSelected","chat_outFileProgressSelected",
+                "chat_inMediaIcon","chat_outMediaIcon","chat_inMediaIconSelected","chat_outMediaIconSelected",
+                "chat_mediaLoaderPhoto","chat_mediaLoaderPhotoSelected","chat_mediaLoaderPhotoIcon","chat_mediaLoaderPhotoIconSelected",
+                "sharedMedia_startStopLoadIcon","sharedMedia_linkPlaceholder","sharedMedia_linkPlaceholderText",
+                "chat_attachFileBackground","chat_attachFileText","chat_attachFileIcon",
+                "chat_attachContactBackground","chat_attachContactText","chat_attachContactIcon",
+                "chat_attachLocationBackground","chat_attachLocationText","chat_attachLocationIcon",
+                "chat_attachAudioBackground","chat_attachAudioText","chat_attachAudioIcon",
+                "chat_attachPollBackground","chat_attachPollText","chat_attachPollIcon",
+                "chat_attachGalleryBackground","chat_attachGalleryText","chat_attachGalleryIcon",
+                "chat_attachPermissionImage","chat_attachPermissionMark","chat_attachPermissionText",
+                "chat_attachEmptyImage","chat_attachCheckBoxBackground","chat_attachCheckBoxCheck",
+                "chat_inAudioPerfomerText","chat_outAudioPerfomerText","chat_inAudioPerfomerSelectedText","chat_outAudioPerfomerSelectedText",
+                "chat_inAudioTitleText","chat_outAudioTitleText","chat_inAudioDurationText","chat_outAudioDurationText",
+                "chat_inAudioDurationSelectedText","chat_outAudioDurationSelectedText",
+                "chat_inAudioSeekbar","chat_outAudioSeekbar","chat_inAudioSeekbarSelected","chat_outAudioSeekbarSelected",
+                "chat_inAudioSeekbarFill","chat_outAudioSeekbarFill","chat_inAudioProgress","chat_outAudioProgress",
+                "chat_inAudioSelectedProgress","chat_outAudioSelectedProgress","chat_inAudioCacheSeekbar","chat_outAudioCacheSeekbar",
+                "chat_inVoiceSeekbar","chat_outVoiceSeekbar","chat_inVoiceSeekbarSelected","chat_outVoiceSeekbarSelected",
+                "chat_inVoiceSeekbarFill","chat_outVoiceSeekbarFill","chat_inPsaNameText","chat_outPsaNameText",
+                "chat_serviceBackground","chat_serviceBackgroundSelected","chat_serviceText","chat_serviceLink","chat_serviceIcon"
             };
             int[] vals = new int[] {
                 black, dark2, dark2, white,
@@ -217,7 +241,31 @@ public class HudgramSettingsActivity extends BaseFragment {
                 red, red,
                 redDark, white,
                 red, 0xFF444444, white,
-                red, dark2, white
+                red, dark2, white,
+                0xFF2A2A2A, 0xFF3A1A1A, 0xFF3A1212, 0xFF4A1A1A,
+                white, white, gray, gray, gray, gray,
+                red, redLight, red, redLight,
+                red, redLight, red, redLight,
+                red, redLight, red, redLight,
+                0x66000000, 0x88000000, white, white,
+                red, dark2, gray,
+                dark3, white, red,
+                dark3, white, red,
+                dark3, white, red,
+                dark3, white, red,
+                dark3, white, red,
+                dark3, white, red,
+                dark3, red, gray,
+                dark2, dark3, red,
+                white, white, white, white,
+                white, white, gray, gray,
+                gray, gray,
+                0xFF3A3A3A, 0xFF4A1A1A, 0xFF3A3A3A, 0xFF4A1A1A,
+                red, redLight, red, redLight,
+                red, redLight, 0xFF3A3A3A, 0xFF4A1A1A,
+                0xFF3A3A3A, 0xFF4A1A1A, 0xFF3A3A3A, 0xFF4A1A1A,
+                red, redLight, redLight, redLight,
+                dark2, dark3, white, redLight, red
             };
             for (int i = 0; i < keys.length && i < vals.length; i++) {
                 sb.append(keys[i]).append("=").append(vals[i]).append("\n");
@@ -444,25 +492,103 @@ public class HudgramSettingsActivity extends BaseFragment {
         final Context context = getContext();
         if (context == null) return;
         final long selfId = getUserConfig().getClientUserId();
-        showInputDialog("Gift ID или slug", "5170145012310081615", InputType.TYPE_CLASS_TEXT, giftId -> {
-            showInputDialog("Модель (имя, можно пусто)", "", InputType.TYPE_CLASS_TEXT, model -> {
-                showInputDialog("Фон/backdrop (имя, можно пусто)", "", InputType.TYPE_CLASS_TEXT, backdrop -> {
-                    showInputDialog("Паттерн (имя, можно пусто)", "", InputType.TYPE_CLASS_TEXT, pattern -> {
-                        showInputDialog("Номер (любой: 123, -1, Larp)", "1", InputType.TYPE_CLASS_TEXT, num -> {
-                            String res = org.telegram.ui.Stars.HudgramLocalGifts.giveLocalGift(selfId, giftId, model, backdrop, pattern, num);
-                            try {
-                                org.telegram.ui.Stars.StarsController.getInstance(currentAccount).invalidateProfileGifts(selfId);
-                            } catch (Throwable ignore) {}
-                            if (res != null && res.startsWith("OK")) {
-                                org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createSimpleBulletin(R.raw.contact_check, res).show();
-                            } else {
-                                org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createErrorBulletin(String.valueOf(res));
-                            }
-                            refresh();
-                        });
-                    });
-                });
+        final java.util.ArrayList<org.telegram.ui.Stars.HudgramLocalGifts.GiftDef> defs = org.telegram.ui.Stars.HudgramLocalGifts.listGiftDefs();
+        if (defs == null || defs.isEmpty()) {
+            showInputDialog("Gift ID или slug", "5170145012310081615", InputType.TYPE_CLASS_TEXT, giftId -> {
+                giveLocalGiftAskModel(selfId, giftId, 0);
             });
+            return;
+        }
+        CharSequence[] items = new CharSequence[defs.size() + 1];
+        items[0] = "Вручную (ID/slug)";
+        for (int i = 0; i < defs.size(); i++) {
+            org.telegram.ui.Stars.HudgramLocalGifts.GiftDef d = defs.get(i);
+            items[i + 1] = (d.title != null ? d.title : d.slug) + "  (" + d.giftId + ")";
+        }
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Выбери подарок")
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        showInputDialog("Gift ID или slug", "5170145012310081615", InputType.TYPE_CLASS_TEXT, giftId -> giveLocalGiftAskModel(selfId, giftId, 0));
+                    } else {
+                        org.telegram.ui.Stars.HudgramLocalGifts.GiftDef d = defs.get(which - 1);
+                        giveLocalGiftAskModel(selfId, String.valueOf(d.giftId), d.giftId);
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private void giveLocalGiftAskModel(long selfId, String giftIdOrSlug, long giftId) {
+        java.util.ArrayList<String> models = giftId != 0 ? org.telegram.ui.Stars.HudgramLocalGifts.listModelNames(giftId) : new java.util.ArrayList<String>();
+        java.util.ArrayList<String> items = new java.util.ArrayList<>();
+        items.add("Авто");
+        items.add("Вручную...");
+        items.addAll(models);
+        CharSequence[] arr = items.toArray(new CharSequence[0]);
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Модель")
+                .setItems(arr, (d, w) -> {
+                    if (w == 0) giveLocalGiftAskBackdrop(selfId, giftIdOrSlug, giftId, "");
+                    else if (w == 1) showInputDialog("Модель (имя)", "", InputType.TYPE_CLASS_TEXT, v -> giveLocalGiftAskBackdrop(selfId, giftIdOrSlug, giftId, v));
+                    else giveLocalGiftAskBackdrop(selfId, giftIdOrSlug, giftId, items.get(w));
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private void giveLocalGiftAskBackdrop(long selfId, String giftIdOrSlug, long giftId, String model) {
+        java.util.ArrayList<String> backs = giftId != 0 ? org.telegram.ui.Stars.HudgramLocalGifts.listBackdropNames(giftId) : new java.util.ArrayList<String>();
+        java.util.ArrayList<String> items = new java.util.ArrayList<>();
+        items.add("Авто");
+        items.add("Вручную...");
+        items.addAll(backs);
+        CharSequence[] arr = items.toArray(new CharSequence[0]);
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Фон / Backdrop")
+                .setItems(arr, (d, w) -> {
+                    if (w == 0) giveLocalGiftAskPattern(selfId, giftIdOrSlug, giftId, model, "");
+                    else if (w == 1) showInputDialog("Фон/backdrop (имя)", "", InputType.TYPE_CLASS_TEXT, v -> giveLocalGiftAskPattern(selfId, giftIdOrSlug, giftId, model, v));
+                    else giveLocalGiftAskPattern(selfId, giftIdOrSlug, giftId, model, items.get(w));
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private void giveLocalGiftAskPattern(long selfId, String giftIdOrSlug, long giftId, String model, String backdrop) {
+        java.util.ArrayList<String> pats = giftId != 0 ? org.telegram.ui.Stars.HudgramLocalGifts.listPatternNames(giftId) : new java.util.ArrayList<String>();
+        java.util.ArrayList<String> items = new java.util.ArrayList<>();
+        items.add("Авто");
+        items.add("Вручную...");
+        items.add("Без паттерна");
+        items.addAll(pats);
+        CharSequence[] arr = items.toArray(new CharSequence[0]);
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Паттерн")
+                .setItems(arr, (d, w) -> {
+                    String pat;
+                    if (w == 0) pat = "";
+                    else if (w == 1) { showInputDialog("Паттерн (имя)", "", InputType.TYPE_CLASS_TEXT, v -> giveLocalGiftAskNumber(selfId, giftIdOrSlug, model, backdrop, v)); return; }
+                    else if (w == 2) pat = "__none__";
+                    else pat = items.get(w);
+                    giveLocalGiftAskNumber(selfId, giftIdOrSlug, model, backdrop, pat);
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private void giveLocalGiftAskNumber(long selfId, String giftIdOrSlug, String model, String backdrop, String pattern) {
+        showInputDialog("Номер (любой: 123, -1, Larp)", "1", InputType.TYPE_CLASS_TEXT, num -> {
+            String res = org.telegram.ui.Stars.HudgramLocalGifts.giveLocalGift(selfId, giftIdOrSlug, model, backdrop, "__none__".equals(pattern) ? "" : pattern, num);
+            try {
+                org.telegram.ui.Stars.StarsController.getInstance(currentAccount).invalidateProfileGifts(selfId);
+            } catch (Throwable ignore) {}
+            if (res != null && res.startsWith("OK")) {
+                org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createSimpleBulletin(R.raw.contact_check, res).show();
+            } else {
+                org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createErrorBulletin(String.valueOf(res));
+            }
+            refresh();
         });
     }
 

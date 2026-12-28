@@ -100,11 +100,11 @@ public final class HudgramLocalGifts {
     private static JSONObject states;
     private static JSONObject supply;
 
-    private static final class GiftDef {
-        final String slug;
-        final String title;
+    public static final class GiftDef {
+        public final String slug;
+        public final String title;
         final String emoji;
-        final long giftId;
+        public final long giftId;
         final long baseDocId;
         final long baseAccessHash;
         final String baseFileRefHex;
@@ -844,6 +844,65 @@ public final class HudgramLocalGifts {
 
     public static synchronized void clearUsableModelCache() {
         usableModelCache.clear();
+    }
+
+    public static ArrayList<String> listGiftTitles() {
+        ensureDefs();
+        ArrayList<String> out = new ArrayList<>();
+        for (GiftDef d : DEFS.values()) {
+            if (d == null) continue;
+            out.add(d.title + " (" + d.giftId + ")");
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    public static ArrayList<GiftDef> listGiftDefs() {
+        ensureDefs();
+        ArrayList<GiftDef> out = new ArrayList<>(DEFS.values());
+        java.util.Collections.sort(out, (a,b) -> {
+            String aa = a != null && a.title != null ? a.title : "";
+            String bb = b != null && b.title != null ? b.title : "";
+            return aa.compareToIgnoreCase(bb);
+        });
+        return out;
+    }
+
+    public static ArrayList<String> listModelNames(long giftId) {
+        ensureDefs();
+        GiftDef def = DEFS.get(giftId);
+        ArrayList<String> out = new ArrayList<>();
+        if (def == null) return out;
+        for (ModelDef m : loadModels(def)) {
+            if (m != null && !TextUtils.isEmpty(m.name)) out.add(m.name);
+        }
+        return out;
+    }
+
+    public static ArrayList<String> listBackdropNames(long giftId) {
+        ensureDefs();
+        GiftDef def = DEFS.get(giftId);
+        ArrayList<String> out = new ArrayList<>();
+        if (def == null) return out;
+        for (NameRarity n : loadNameRarities(def.backdropsConfigAsset)) {
+            if (n != null && !TextUtils.isEmpty(n.name)) out.add(n.name);
+        }
+        if (out.isEmpty()) {
+            String[] names = new String[] {"Black","Graphite","Silver","Navy","Blue","Cyan","Sky","Emerald","Mint","Green","Lime","Amber","Gold","Orange","Coral","Red","Burgundy","Pink","Violet","Indigo"};
+            for (String n : names) out.add(n);
+        }
+        return out;
+    }
+
+    public static ArrayList<String> listPatternNames(long giftId) {
+        ensureDefs();
+        GiftDef def = DEFS.get(giftId);
+        ArrayList<String> out = new ArrayList<>();
+        if (def == null) return out;
+        for (NameRarity n : loadNameRarities(def.patternsConfigAsset)) {
+            if (n != null && !TextUtils.isEmpty(n.name)) out.add(n.name);
+        }
+        return out;
     }
 
     public static synchronized String giveLocalGift(long dialogId, String giftIdOrSlug, String modelName, String backdropName, String patternName, String numberText) {
