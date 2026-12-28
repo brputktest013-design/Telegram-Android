@@ -1866,6 +1866,31 @@ public final class HudgramLocalGifts {
         return preferred != null ? preferred : list.get(0);
     }
 
+    private static ModelDef pickDifferentModel(GiftDef def, ArrayList<ModelDef> list, java.util.Set<String> used) {
+        if (list == null || list.isEmpty()) return null;
+        ArrayList<ModelDef> readable = new ArrayList<>();
+        for (ModelDef m : list) {
+            if (m != null && readModelBytes(def, m) != null) readable.add(m);
+        }
+        if (readable.isEmpty()) readable = new ArrayList<>(list);
+        ArrayList<ModelDef> fresh = new ArrayList<>();
+        for (ModelDef m : readable) {
+            if (m != null && (used == null || !used.contains(m.name))) fresh.add(m);
+        }
+        ArrayList<ModelDef> pool = !fresh.isEmpty() ? fresh : readable;
+        return pool.get(new java.util.Random().nextInt(pool.size()));
+    }
+
+    private static NameRarity pickDifferentNameRarity(ArrayList<NameRarity> list, java.util.Set<String> used) {
+        if (list == null || list.isEmpty()) return null;
+        ArrayList<NameRarity> fresh = new ArrayList<>();
+        for (NameRarity m : list) {
+            if (m != null && (used == null || !used.contains(m.name))) fresh.add(m);
+        }
+        ArrayList<NameRarity> pool = !fresh.isEmpty() ? fresh : list;
+        return pool.get(new java.util.Random().nextInt(pool.size()));
+    }
+
     private static NameRarity pickNameRarity(ArrayList<NameRarity> list, String name) {
         if (list == null || list.isEmpty()) return null;
         if (!TextUtils.isEmpty(name)) {
@@ -2621,7 +2646,35 @@ public final class HudgramLocalGifts {
                 if (g instanceof TL_stars.TL_starGiftUnique) { base = (TL_stars.TL_starGiftUnique) g; break; }
             }
             if (base == null) return null;
+            GiftDef def = getDef(base.gift_id);
+            if (def == null) return null;
             if (!hasUsableModel(base.gift_id)) return null; // Hudgram: craft only with a real usable model
+
+            // collect used attribute names to prefer a different result
+            java.util.HashSet<String> usedModels = new java.util.HashSet<>();
+            java.util.HashSet<String> usedBackdrops = new java.util.HashSet<>();
+            java.util.HashSet<String> usedPatterns = new java.util.HashSet<>();
+            for (int i = 0; i < gifts.size(); i++) {
+                TL_stars.StarGift g = gifts.get(i);
+                if (!(g instanceof TL_stars.TL_starGiftUnique)) continue;
+                TL_stars.TL_starGiftUnique gu = (TL_stars.TL_starGiftUnique) g;
+                if (gu.attributes == null) continue;
+                for (int j = 0; j < gu.attributes.size(); j++) {
+                    TL_stars.StarGiftAttribute a = gu.attributes.get(j);
+                    if (a instanceof TL_stars.starGiftAttributeModel) usedModels.add(((TL_stars.starGiftAttributeModel) a).name);
+                    else if (a instanceof TL_stars.starGiftAttributeBackdrop) usedBackdrops.add(((TL_stars.starGiftAttributeBackdrop) a).name);
+                    else if (a instanceof TL_stars.starGiftAttributePattern) usedPatterns.add(((TL_stars.starGiftAttributePattern) a).name);
+                }
+            }
+
+            ArrayList<ModelDef> models = loadModels(def);
+            ArrayList<NameRarity> backs = loadNameRarities(def.backdropsConfigAsset);
+            ArrayList<NameRarity> pats = loadNameRarities(def.patternsConfigAsset);
+
+            ModelDef modelDef = pickDifferentModel(def, models, usedModels);
+            NameRarity backDef = pickDifferentNameRarity(backs, usedBackdrops);
+            NameRarity patDef = pickDifferentNameRarity(pats, usedPatterns);
+
             TL_stars.TL_starGiftUnique u = new TL_stars.TL_starGiftUnique();
             u.flags = base.flags;
             u.crafted = true;
@@ -2636,31 +2689,27 @@ public final class HudgramLocalGifts {
             u.owner_id = makePeer(dialogId);
             if (u.owner_id != null) u.flags |= 1;
             u.attributes = new ArrayList<>();
-            // mix attributes from selected gifts: prefer model from base, backdrop/pattern from others if present
-            TL_stars.starGiftAttributeModel model = null;
-            TL_stars.starGiftAttributeBackdrop backdrop = null;
-            TL_stars.starGiftAttributePattern pattern = null;
-            for (int i = 0; i < gifts.size(); i++) {
-                TL_stars.StarGift g = gifts.get(i);
-                if (!(g instanceof TL_stars.TL_starGiftUnique)) continue;
-                TL_stars.TL_starGiftUnique gu = (TL_stars.TL_starGiftUnique) g;
-                if (gu.attributes == null) continue;
-                for (int j = 0; j < gu.attributes.size(); j++) {
-                    TL_stars.StarGiftAttribute a = gu.attributes.get(j);
-                    if (a instanceof TL_stars.starGiftAttributeModel && model == null) model = (TL_stars.starGiftAttributeModel) a;
-                    else if (a instanceof TL_stars.starGiftAttributeBackdrop) backdrop = (TL_stars.starGiftAttributeBackdrop) a;
-                    else if (a instanceof TL_stars.starGiftAttributePattern) pattern = (TL_stars.starGiftAttributePattern) a;
+
+            TL_stars.starGiftAttributeModel model = modelDef != null ? buildModelAttribute(def, modelDef) : null;
+            TL_stars.starGiftAttributeBackdrop backdrop = backDef != null ? buildBackdropAttribute(def, backDef, indexOf(backs, backDef.name)) : buildFallbackBackdropAttribute(def, (int) (u.num % 20));
+            TL_stars.starGiftAttributePattern pattern = patDef != null ? buildPatternAttribute(def, patDef, indexOf(pats, patDef.name)) : null;
+
+            // fallback to input attributes only if real generation failed
+            if (model == null || backdrop == null) {
+                for (int i = 0; i < gifts.size() && (model == null || backdrop == null || pattern == null); i++) {
+                    TL_stars.StarGift g = gifts.get(i);
+                    if (!(g instanceof TL_stars.TL_starGiftUnique)) continue;
+                    TL_stars.TL_starGiftUnique gu = (TL_stars.TL_starGiftUnique) g;
+                    if (gu.attributes == null) continue;
+                    for (int j = 0; j < gu.attributes.size(); j++) {
+                        TL_stars.StarGiftAttribute a = gu.attributes.get(j);
+                        if (a instanceof TL_stars.starGiftAttributeModel && model == null) model = (TL_stars.starGiftAttributeModel) a;
+                        else if (a instanceof TL_stars.starGiftAttributeBackdrop && backdrop == null) backdrop = (TL_stars.starGiftAttributeBackdrop) a;
+                        else if (a instanceof TL_stars.starGiftAttributePattern && pattern == null) pattern = (TL_stars.starGiftAttributePattern) a;
+                    }
                 }
             }
-            // fallback to base attributes
-            if (base.attributes != null) {
-                for (int j = 0; j < base.attributes.size(); j++) {
-                    TL_stars.StarGiftAttribute a = base.attributes.get(j);
-                    if (a instanceof TL_stars.starGiftAttributeModel && model == null) model = (TL_stars.starGiftAttributeModel) a;
-                    else if (a instanceof TL_stars.starGiftAttributeBackdrop && backdrop == null) backdrop = (TL_stars.starGiftAttributeBackdrop) a;
-                    else if (a instanceof TL_stars.starGiftAttributePattern && pattern == null) pattern = (TL_stars.starGiftAttributePattern) a;
-                }
-            }
+
             if (model != null) u.attributes.add(model);
             if (pattern != null) u.attributes.add(pattern);
             if (backdrop != null) u.attributes.add(backdrop);
@@ -2675,17 +2724,10 @@ public final class HudgramLocalGifts {
                 patch.put("upgraded", true);
                 patch.put("crafted", true);
                 patch.put("num", u.num);
-                // store selection/attrs minimally
                 JSONObject sel = new JSONObject();
-                // try to capture model/backdrop/pattern names
-                if (u.attributes != null) {
-                    for (int i = 0; i < u.attributes.size(); i++) {
-                        TL_stars.StarGiftAttribute a = u.attributes.get(i);
-                        if (a instanceof TL_stars.starGiftAttributeModel) sel.put("model", ((TL_stars.starGiftAttributeModel) a).name);
-                        else if (a instanceof TL_stars.starGiftAttributeBackdrop) sel.put("backdrop", ((TL_stars.starGiftAttributeBackdrop) a).name);
-                        else if (a instanceof TL_stars.starGiftAttributePattern) sel.put("pattern", ((TL_stars.starGiftAttributePattern) a).name);
-                    }
-                }
+                if (modelDef != null) sel.put("model", modelDef.name);
+                if (backDef != null) sel.put("backdrop", backDef.name);
+                if (patDef != null) sel.put("pattern", patDef.name);
                 patch.put("sel", sel);
                 putStateOverride(dialogId, msgId, patch);
                 try {
