@@ -517,7 +517,7 @@ public final class HudgramLocalGifts {
             gift.sold_out = false;
             gift.can_upgrade = canUpgradeLocally(def);
             gift.upgrade_variants = gift.can_upgrade ? def.upgradeVariants : 0;
-            gift.upgrade_stars = gift.can_upgrade ? def.upgradeStars : 0;
+            gift.upgrade_stars = gift.can_upgrade ? (int) localUpgradeStars(def) : 0;
             gift.title = def.title;
             gift.slug = def.slug;
             // TL_starGift flag bits: 1=limited, 2=sold_out, 4=birthday, 8=can_upgrade,
@@ -841,11 +841,15 @@ public final class HudgramLocalGifts {
 
     private static final HashMap<Long, Boolean> usableModelCache = new HashMap<>();
 
+    public static synchronized void clearUsableModelCache() {
+        usableModelCache.clear();
+    }
+
     private static boolean hasUsableModel(GiftDef def) {
         if (def == null) return false;
         synchronized (usableModelCache) {
             Boolean cached = usableModelCache.get(def.giftId);
-            if (cached != null) return cached;
+            if (cached != null && cached) return true;
         }
         boolean result = false;
         try {
@@ -856,7 +860,12 @@ public final class HudgramLocalGifts {
                 }
             }
         } catch (Throwable ignore) {}
-        synchronized (usableModelCache) { usableModelCache.put(def.giftId, result); }
+        if (result) {
+            synchronized (usableModelCache) { usableModelCache.put(def.giftId, true); }
+        } else {
+            // Don't cache negative result: files/access may appear later (e.g. Download permission granted).
+            synchronized (usableModelCache) { usableModelCache.remove(def.giftId); }
+        }
         return result;
     }
 
@@ -1407,7 +1416,7 @@ public final class HudgramLocalGifts {
                 action.upgrade_separate = false;
                 action.auction_acquired = false;
                 action.convert_stars = def.convertStars;
-                action.upgrade_stars = action.can_upgrade ? def.upgradeStars : 0;
+                action.upgrade_stars = action.can_upgrade ? (int) localUpgradeStars(def) : 0;
                 if (msg.from_id != null) {
                     action.from_id = msg.from_id;
                 }
@@ -1503,7 +1512,7 @@ public final class HudgramLocalGifts {
             g.limited = def.limited || def.availabilityTotal > 0;
             g.can_upgrade = canUpgradeLocally(def);
             g.upgrade_variants = g.can_upgrade ? def.upgradeVariants : 0;
-            g.upgrade_stars = g.can_upgrade ? def.upgradeStars : 0;
+            g.upgrade_stars = g.can_upgrade ? (int) localUpgradeStars(def) : 0;
             g.availability_total = def.availabilityTotal;
             g.availability_remains = getRemaining(def.giftId, def.availabilityTotal);
             g.flags = 0;

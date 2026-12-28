@@ -875,7 +875,10 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             can_craft_at = savedStarGift.can_craft_at;
         }
         final int now = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
-        if (can_craft_at > now) {
+        final TL_stars.TL_starGiftUnique giftUnique = getUniqueGift();
+        if (giftUnique == null) return;
+        final boolean __localCraftGift = org.telegram.ui.Stars.HudgramLocalGifts.isLocalGift(giftUnique);
+        if (!__localCraftGift && can_craft_at > now) {
             new AlertDialog.Builder(getContext(), resourcesProvider)
                 .setTitle(getString(R.string.GiftCraftLaterTitle))
                 .setMessage(formatString(R.string.GiftCraftLaterText, LocaleController.formatDateTime(can_craft_at, true)))
@@ -883,9 +886,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 .show();
             return;
         }
-        final TL_stars.TL_starGiftUnique giftUnique = getUniqueGift();
-        if (giftUnique == null) return;
-        if (!TextUtils.isEmpty(giftUnique.gift_address)) {
+        if (!__localCraftGift && !TextUtils.isEmpty(giftUnique.gift_address)) {
             new AlertDialog.Builder(getContext(), resourcesProvider)
                 .setTitle(getString(R.string.GiftCraftCantChooseFirstTitle))
                 .setMessage(getString(R.string.GiftCraftCantChooseFirst))
@@ -908,25 +909,45 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             boolean localCraft = gifts != null && !gifts.isEmpty();
             if (localCraft) {
                 for (int i = 0; i < gifts.size(); i++) {
-                    if (!HudgramLocalGifts.isLocalGift(gifts.get(i))) { localCraft = false; break; }
+                    TL_stars.StarGift g = gifts.get(i);
+                    if (!HudgramLocalGifts.isLocalGift(g)) { localCraft = false; break; }
                 }
             }
             if (localCraft) {
-                final TL_stars.TL_starGiftUnique crafted = HudgramLocalGifts.craftLocal(currentAccount, dialogId, gifts);
+                final ArrayList<TL_stars.StarGift> giftsToCraftLocal = new ArrayList<>(gifts);
+                final TL_stars.TL_starGiftUnique crafted = HudgramLocalGifts.craftLocal(currentAccount, dialogId, giftsToCraftLocal);
                 if (crafted != null) {
                     AndroidUtilities.runOnUIThread(() -> {
                         try {
-                            whenDone.run(crafted, null);
-                        } catch (Throwable ignore) {}
-                        try {
-                            BulletinFactory.of(getContainer(), resourcesProvider).createSimpleBulletin(R.raw.star_reaction, "Подарок успешно скрафчен").show(true);
-                        } catch (Throwable ignore) {}
-                        dismiss();
+                            whenDone.run(crafted, () -> {
+                                nextButtonCrafting = false;
+                                try {
+                                    savedStarGift = null;
+                                    messageObject = null;
+                                    set(crafted, false, null, null);
+                                    switchPage(PAGE_INFO, true);
+                                } catch (Throwable ignore) {}
+                                if (fireworksOverlay != null) {
+                                    fireworksOverlay.start(true);
+                                }
+                                try {
+                                    StarsController.getInstance(currentAccount).invalidateProfileGifts(dialogId);
+                                } catch (Throwable ignore) {}
+                                try {
+                                    BulletinFactory.of(getContainer(), resourcesProvider).createSimpleBulletin(R.raw.star_reaction, "Подарок успешно скрафчен").show(true);
+                                } catch (Throwable ignore) {}
+                            });
+                        } catch (Throwable ignore) {
+                            try {
+                                BulletinFactory.of(getContainer(), resourcesProvider).createSimpleBulletin(R.raw.star_reaction, "Подарок успешно скрафчен").show(true);
+                            } catch (Throwable ignore2) {}
+                            dismiss();
+                        }
                     });
                 } else {
                     AndroidUtilities.runOnUIThread(() -> {
                         try { onError.run(); } catch (Throwable ignore) {}
-                        try { BulletinFactory.of(getContainer(), resourcesProvider).showError("Не удалось скрафтить локально"); } catch (Throwable ignore) {}
+                        try { BulletinFactory.of(getContainer(), resourcesProvider).showError("Не удалось скрафтить локально. Проверьте доступ к моделям подарка (Download)."); } catch (Throwable ignore) {}
                     });
                 }
                 return;
@@ -2530,7 +2551,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
 
         private boolean resellPriceViewInProgress;
         public void setResellPrice(AmountUtils.Amount price) {
-            hasResellPrice = !price.isZero();
+            hasResellPrice = price != null && !price.isZero();
             if (hasResellPrice) {
                 resellPriceView.setText(LocaleController.formatSpannable(R.string.GiftOnSale, StarsIntroActivity.replaceStars(
                     price.currency == AmountUtils.Currency.TON,
@@ -2538,7 +2559,10 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     0.9f
                 )));
 
-                final int backgroundColor = ColorUtils.blendARGB(backdrop[0].edge_color | 0xFF000000, backdrop[0].pattern_color | 0xFF000000, .25f);
+                final TL_stars.starGiftAttributeBackdrop b = backdrop[0];
+                final int backgroundColor = b != null
+                        ? ColorUtils.blendARGB(b.edge_color | 0xFF000000, b.pattern_color | 0xFF000000, .25f)
+                        : 0xFF2A2A2A;
                 resellPriceView.setBackground(Theme.createRoundRectDrawable(dp(12), backgroundColor));
                 resellPriceView.setVisibility(View.VISIBLE);
                 resellPriceViewInProgress = true;
@@ -2614,11 +2638,18 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             setPattern(1, patterns.next(), true);
 
             imageViewAttributes[page] = models.next();
-            setGiftImage(imageView[page].getImageReceiver(), imageViewAttributes[page].document, 160);
-            setBackdropPaint(1, backdrop[1] = backdrops.next());
+            if (imageViewAttributes[page] != null && imageViewAttributes[page].document != null) {
+                setGiftImage(imageView[page].getImageReceiver(), imageViewAttributes[page].document, 160);
+            }
+            final TL_stars.starGiftAttributeBackdrop bd = backdrops.next();
+            if (bd != null) {
+                setBackdropPaint(1, backdrop[1] = bd);
+            }
 
             imageViewAttributes[page + 1] = models.getNext();
-            setGiftImage(imageView[page + 1].getImageReceiver(), imageViewAttributes[page + 1].document, 160);
+            if (imageViewAttributes[page + 1] != null && imageViewAttributes[page + 1].document != null) {
+                setGiftImage(imageView[page + 1].getImageReceiver(), imageViewAttributes[page + 1].document, 160);
+            }
 
             AndroidUtilities.cancelRunOnUIThread(checkToRotateRunnable);
             AndroidUtilities.runOnUIThread(checkToRotateRunnable, 2500);
@@ -2683,7 +2714,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         };
 
         public void setPreviewAttributes(StarGiftPreviewSheet.Attributes attributes) {
-            if (currentPage == null || currentPage.to != PAGE_UPGRADE || !isAttachedToWindow()) {
+            if (currentPage == null || currentPage.to != PAGE_UPGRADE || !isAttachedToWindow() || attributes == null) {
                 return;
             }
             AndroidUtilities.cancelRunOnUIThread(checkToRotateRunnable);
@@ -2700,10 +2731,16 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 toAnimation.setProgress(fromAnimation.getProgress(), false);
             }
 
-            setBackdropPaint(1 + toggled, backdrop[1 + toggled] = attributes.backdrop);
+            if (attributes.backdrop != null) {
+                setBackdropPaint(1 + toggled, backdrop[1 + toggled] = attributes.backdrop);
+            }
             setPattern(1, attributes.pattern, true);
-            imageViewAttributes[1 + toggled] = attributes.model;
-            setGiftImage(imageView[1 + toggled].getImageReceiver(), imageViewAttributes[1 + toggled].document, 160);
+            if (attributes.model != null) {
+                imageViewAttributes[1 + toggled] = attributes.model;
+                if (attributes.model.document != null) {
+                    setGiftImage(imageView[1 + toggled].getImageReceiver(), attributes.model.document, 160);
+                }
+            }
 
             animateSwitch();
 
@@ -2743,7 +2780,10 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             }
 
             models.next();
-            setBackdropPaint(1 + toggled, backdrop[1 + toggled] = backdrops.next());
+            final TL_stars.starGiftAttributeBackdrop nextBd = backdrops.next();
+            if (nextBd != null) {
+                setBackdropPaint(1 + toggled, backdrop[1 + toggled] = nextBd);
+            }
             setPattern(1, patterns.next(), true);
             animateSwitch();
 
@@ -2758,7 +2798,9 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     toggleBackdrop = toggled;
                     onSwitchPage(currentPage);
                     imageViewAttributes[1 + (1 - toggled)] = models.getNext();
-                    setGiftImage(imageView[1 + (1 - toggled)].getImageReceiver(), imageViewAttributes[1 + (1 - toggled)].document, 160);
+                    if (imageViewAttributes[1 + (1 - toggled)] != null && imageViewAttributes[1 + (1 - toggled)].document != null) {
+                        setGiftImage(imageView[1 + (1 - toggled)].getImageReceiver(), imageViewAttributes[1 + (1 - toggled)].document, 160);
+                    }
                     preloadPattern(patterns.getNext());
 
                     AndroidUtilities.cancelRunOnUIThread(checkToRotateRunnable);
@@ -3417,7 +3459,9 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
 
             public void skip() {
                 prev = current;
-                current = finish;
+                if (finish != null) {
+                    current = finish;
+                }
                 next = null;
                 currentT++;
                 time = currentT + 0.5f;
@@ -3461,7 +3505,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
 
             private int lastNextIndex = -1;
             public T next(boolean allowFinish) {
-                if (allowFinish && finish.isLoaded()) {
+                if (allowFinish && finish != null && finish.isLoaded()) {
                     if (slowing <= 0)
                         return finish;
                     else
@@ -3480,7 +3524,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                             loadedIndices.add(i);
                     }
                     if (loadedIndices.isEmpty()) {
-                        return start;
+                        return start != null ? start : finish;
                     }
                 }
                 final int index = randomOf(loadedIndices);
@@ -3586,7 +3630,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             Runnable whenDone,
             Runnable whenDone2
         ) {
-            if (toGift == null) roll = false;
+            if (toGift == null) return false;
             if (rollingGift != null && rollingGift.id == toGift.id) {
                 return rolling;
             }
@@ -3602,6 +3646,10 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             final TL_stars.starGiftAttributeModel finishModel = findAttribute(toGift.attributes, TL_stars.starGiftAttributeModel.class);
             final TL_stars.starGiftAttributePattern finishSymbol = findAttribute(toGift.attributes, TL_stars.starGiftAttributePattern.class);
             final TL_stars.starGiftAttributeBackdrop finishBackdrop = findAttribute(toGift.attributes, TL_stars.starGiftAttributeBackdrop.class);
+
+            if (finishModel == null || finishBackdrop == null) {
+                return false;
+            }
 
             this.rolling = true;
             this.rollingGift = toGift;
@@ -3625,7 +3673,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             modelRoller = new AttrRoller<>(
                 this::invalidate,
                 models,
-                new Sticker(fromImageView, fromModel),
+                fromModel != null ? new Sticker(fromImageView, fromModel) : finishSticker,
                 finishSticker,
 
                 0.9f, durationT > 0.5f ? 3 : 2
@@ -3634,23 +3682,32 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             if (symbolRoller != null) {
                 symbolRoller.detach();
             }
-            symbolRoller = new AttrRoller<>(
-                this::invalidate,
-                symbols,
-                new Symbol(fromSymbol),
-                new Symbol(finishSymbol),
+            final TL_stars.starGiftAttributePattern safeFinishSymbol = finishSymbol != null ? finishSymbol : fromSymbol;
+            final Symbol finishSymbolAttr = safeFinishSymbol != null ? new Symbol(safeFinishSymbol) : null;
+            final Symbol fromSymbolAttr = fromSymbol != null ? new Symbol(fromSymbol) : finishSymbolAttr;
+            if (finishSymbolAttr != null && fromSymbolAttr != null) {
+                symbolRoller = new AttrRoller<>(
+                    this::invalidate,
+                    symbols,
+                    fromSymbolAttr,
+                    finishSymbolAttr,
 
-                1.0f, durationT > 0.5f ? 2 : 1
-            );
+                    1.0f, durationT > 0.5f ? 2 : 1
+                );
+            } else {
+                symbolRoller = null;
+            }
 
             if (backdropRoller != null) {
                 backdropRoller.detach();
             }
+            final Background finishBackdropAttr = new Background(finishBackdrop);
+            final Background fromBackdropAttr = fromBackdrop != null ? new Background(fromBackdrop) : finishBackdropAttr;
             backdropRoller = new AttrRoller<>(
                 this::invalidate,
                 backgrounds,
-                new Background(fromBackdrop),
-                new Background(finishBackdrop),
+                fromBackdropAttr,
+                finishBackdropAttr,
 
                 0.5f, durationT > 0.5f ? 2 : 1
             );
@@ -3661,8 +3718,8 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             backdropRoller2 = new AttrRoller<>(
                 this::invalidate,
                 backgrounds,
-                new Background(fromBackdrop),
-                new Background(finishBackdrop),
+                fromBackdropAttr,
+                finishBackdropAttr,
 
                 1.25f, durationT > 0.5f ? 2 : 1
             );
@@ -3672,10 +3729,10 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         }
 
         public void skip() {
-            modelRoller.skip();
-            symbolRoller.skip();
-            backdropRoller.skip();
-            backdropRoller2.skip();
+            if (modelRoller != null) modelRoller.skip();
+            if (symbolRoller != null) symbolRoller.skip();
+            if (backdropRoller != null) backdropRoller.skip();
+            if (backdropRoller2 != null) backdropRoller2.skip();
         }
 
         public boolean isRolling() {
@@ -3705,14 +3762,22 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
 
             realTime += deltaTime;
 
-            final float bgT = backdropRoller.step(deltaTime, realTime > lerp(0.10f, 1.0f, durationT));
-            final float bg2T = backdropRoller2.step(deltaTime, realTime > lerp(0.10f, 1.0f, durationT));
-            final float symbolT = symbolRoller.step(deltaTime, backdropRoller.isAlmostFinished(.5f));
-            final float modelT = modelRoller.step(deltaTime, backdropRoller.isAlmostFinished(.5f) && symbolRoller.isAlmostFinished(.5f));
+            final float bgT = backdropRoller != null ? backdropRoller.step(deltaTime, realTime > lerp(0.10f, 1.0f, durationT)) : 0f;
+            final float bg2T = backdropRoller2 != null ? backdropRoller2.step(deltaTime, realTime > lerp(0.10f, 1.0f, durationT)) : 0f;
+            final boolean backdropDone = backdropRoller == null || backdropRoller.isAlmostFinished(.5f);
+            final boolean symbolDone = symbolRoller == null || symbolRoller.isAlmostFinished(.5f);
+            final float symbolT = symbolRoller != null ? symbolRoller.step(deltaTime, backdropDone) : 0f;
+            final float modelT = modelRoller != null ? modelRoller.step(deltaTime, backdropDone && symbolDone) : 0f;
 
             lastFrameTime = now;
 
-            if (backdropRoller.isFinished() && symbolRoller.isFinished() && modelRoller.isFinished() && !sentDone) {
+            final boolean allFinished = (backdropRoller == null || backdropRoller.isFinished())
+                    && (symbolRoller == null || symbolRoller.isFinished())
+                    && (modelRoller == null || modelRoller.isFinished());
+            final boolean allAlmost = (backdropRoller == null || backdropRoller.isFinished())
+                    && (symbolRoller == null || symbolRoller.isFinished())
+                    && (modelRoller == null || modelRoller.isAlmostFinished());
+            if (allFinished && !sentDone) {
                 sentDone = true;
                 AndroidUtilities.runOnUIThread(() -> {
                     rolling = false;
@@ -3722,7 +3787,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     }
                 });
             }
-            if (backdropRoller.isFinished() && symbolRoller.isFinished() && modelRoller.isAlmostFinished() && !sentDone2) {
+            if (allAlmost && !sentDone2) {
                 sentDone2 = true;
                 AndroidUtilities.runOnUIThread(() -> {
                     if (whenDone2 != null) {
@@ -3731,7 +3796,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 });
             }
 
-            if (modelText != null) {
+            if (modelText != null && modelRoller != null) {
                 modelText.update(
                     modelRoller.prev, ((float) modelRoller.currentT - modelT) - 1, modelRoller.prev == modelRoller.finish,
                     modelRoller.current, ((float) modelRoller.currentT - modelT), modelRoller.current == modelRoller.finish,
@@ -3739,7 +3804,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 );
             }
 
-            if (patternText != null) {
+            if (patternText != null && symbolRoller != null) {
                 patternText.update(
                     symbolRoller.prev, ((float) symbolRoller.currentT - symbolT) - 1, symbolRoller.prev == symbolRoller.finish,
                     symbolRoller.current, ((float) symbolRoller.currentT - symbolT), symbolRoller.current == symbolRoller.finish,
@@ -3747,7 +3812,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 );
             }
 
-            if (backdropText != null) {
+            if (backdropText != null && backdropRoller2 != null) {
                 backdropText.update(
                     backdropRoller2.prev, ((float) backdropRoller2.currentT - bg2T) - 1, backdropRoller2.prev == backdropRoller2.finish,
                     backdropRoller2.current, ((float) backdropRoller2.currentT - bg2T), backdropRoller2.current == backdropRoller2.finish,
@@ -3755,16 +3820,18 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 );
             }
 
-            topView.setPattern(0, symbolRoller.current.attr, true);
+            if (symbolRoller != null && symbolRoller.current != null) {
+                topView.setPattern(0, symbolRoller.current.attr, true);
+            }
 
             topView.imagesRollView.setDrawing(
-                modelRoller.prev, ((float) modelRoller.currentT - modelT) - 1, modelRoller.prev == modelRoller.finish,
-                modelRoller.current, ((float) modelRoller.currentT - modelT), modelRoller.current == modelRoller.finish,
-                modelRoller.next, ((float) modelRoller.currentT - modelT) + 1, modelRoller.next == modelRoller.finish,
+                modelRoller != null ? modelRoller.prev : null, modelRoller != null ? ((float) modelRoller.currentT - modelT) - 1 : 0f, modelRoller != null && modelRoller.prev == modelRoller.finish,
+                modelRoller != null ? modelRoller.current : null, modelRoller != null ? ((float) modelRoller.currentT - modelT) : 0f, modelRoller != null && modelRoller.current == modelRoller.finish,
+                modelRoller != null ? modelRoller.next : null, modelRoller != null ? ((float) modelRoller.currentT - modelT) + 1 : 0f, modelRoller != null && modelRoller.next == modelRoller.finish,
 
-                backdropRoller.prev, ((float) backdropRoller.currentT - bgT) - 1, backdropRoller.prev == backdropRoller.finish,
-                backdropRoller.current, ((float) backdropRoller.currentT - bgT), backdropRoller.current == backdropRoller.finish,
-                backdropRoller.next, ((float) backdropRoller.currentT - bgT) + 1, backdropRoller.next == backdropRoller.finish
+                backdropRoller != null ? backdropRoller.prev : null, backdropRoller != null ? ((float) backdropRoller.currentT - bgT) - 1 : 0f, backdropRoller != null && backdropRoller.prev == backdropRoller.finish,
+                backdropRoller != null ? backdropRoller.current : null, backdropRoller != null ? ((float) backdropRoller.currentT - bgT) : 0f, backdropRoller != null && backdropRoller.current == backdropRoller.finish,
+                backdropRoller != null ? backdropRoller.next : null, backdropRoller != null ? ((float) backdropRoller.currentT - bgT) + 1 : 0f, backdropRoller != null && backdropRoller.next == backdropRoller.finish
             );
 
             drawing = false;
@@ -3785,20 +3852,22 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             public final ImageReceiver imageReceiver;
 
             public Sticker(View parentView, TL_stars.starGiftAttributeModel model) {
-                name = model.name;
-                rarity_permille = model.getRarityPermille();
+                name = model != null ? model.name : "";
+                rarity_permille = model != null ? model.getRarityPermille() : 0;
 
                 mine = true;
                 imageReceiver = new ImageReceiver(parentView);
-                setGiftImage(imageReceiver, model.document, 160);
+                if (model != null && model.document != null) {
+                    setGiftImage(imageReceiver, model.document, 160);
+                }
             }
 
             public Sticker(BackupImageView fromView, TL_stars.starGiftAttributeModel model) {
-                name = model.name;
-                rarity_permille = model.getRarityPermille();
+                name = model != null ? model.name : "";
+                rarity_permille = model != null ? model.getRarityPermille() : 0;
 
                 mine = false;
-                imageReceiver = fromView.getImageReceiver();
+                imageReceiver = fromView != null ? fromView.getImageReceiver() : new ImageReceiver();
             }
 
             @Override
@@ -3820,8 +3889,8 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             public final TL_stars.starGiftAttributePattern attr;
 
             public Symbol(TL_stars.starGiftAttributePattern pattern) {
-                name = pattern.name;
-                rarity_permille = pattern.getRarityPermille();
+                name = pattern != null ? pattern.name : "";
+                rarity_permille = pattern != null ? pattern.getRarityPermille() : 0;
 
                 attr = pattern;
             }
@@ -3837,8 +3906,8 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             public final int patternColor;
 
             public Background(TL_stars.starGiftAttributeBackdrop backdrop) {
-                this.name = backdrop.name;
-                this.rarity_permille = backdrop.getRarityPermille();
+                this.name = backdrop != null ? backdrop.name : "";
+                this.rarity_permille = backdrop != null ? backdrop.getRarityPermille() : 0;
 
                 if (backdrop != null) {
                     backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -5850,6 +5919,14 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         } else {
             return;
         }
+        if (__localUpgrade && paid_stars <= 0) {
+            try {
+                long __s = 0;
+                org.telegram.ui.Stars.HudgramLocalGifts.GiftDef __def = org.telegram.ui.Stars.HudgramLocalGifts.getDef(gift_id);
+                if (__def != null) __s = __def.upgradeStars > 0 ? __def.upgradeStars : 25;
+                if (__s > 0) paid_stars = __s;
+            } catch (Throwable ignore) {}
+        }
 
         if (name_hidden) {
             checkboxTextView.setText(getString(isForChannel ? R.string.Gift2AddMyNameNameChannel : R.string.Gift2AddMyNameName));
@@ -5862,10 +5939,24 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         }
         checkbox.setChecked(!name_hidden && paid_stars > 0 && !was_prepaid_by_not_gift_sender, false);
 
+        final boolean __localUpgradeFinal = __localUpgrade;
+        final long __paidStarsFinal = paid_stars;
         if (sample_attributes == null || paid_stars <= 0 && upgrade_form == null) {
             if (sample_attributes == null) {
                 StarsController.getInstance(currentAccount).getStarGiftPreview(gift_id, preview -> {
-                    if (preview == null) return;
+                    if (preview == null && __localUpgradeFinal) {
+                        // local fallback: try to build preview directly
+                        try {
+                            TL_stars.starGiftUpgradePreview p = org.telegram.ui.Stars.HudgramLocalGifts.getUpgradePreview(gift_id);
+                            if (p != null) preview = p;
+                        } catch (Throwable ignore) {}
+                    }
+                    if (preview == null) {
+                        if (__localUpgradeFinal) {
+                            getBulletinFactory().createSimpleBulletin(R.raw.error, "Нет доступных моделей для улучшения. Дай доступ к файлам/Download и попробуй снова.").ignoreDetach().show();
+                        }
+                        return;
+                    }
                     sample_attributes = preview.sample_attributes;
                     prices = preview.prices;
                     next_prices = preview.next_prices;
@@ -5874,38 +5965,46 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             }
 
             if (paid_stars <= 0 && upgrade_form == null) {
-                requesting_upgrade_form = true;
-
-                final TLRPC.TL_payments_getPaymentForm req = new TLRPC.TL_payments_getPaymentForm();
-                if (!TextUtils.isEmpty(prepaid_upgrade_hash)) {
-                    final TLRPC.TL_inputInvoiceStarGiftPrepaidUpgrade invoice = new TLRPC.TL_inputInvoiceStarGiftPrepaidUpgrade();
-                    invoice.hash = prepaid_upgrade_hash;
-                    invoice.peer = MessagesController.getInstance(currentAccount).getInputPeer(dialogId);
-                    req.invoice = invoice;
-                } else {
-                    final TLRPC.TL_inputInvoiceStarGiftUpgrade invoice = new TLRPC.TL_inputInvoiceStarGiftUpgrade();
-                    invoice.keep_original_details = checkbox.isChecked();
-                    invoice.stargift = inputStarGift;
-                    req.invoice = invoice;
-                }
-                final JSONObject themeParams = BotWebViewSheet.makeThemeParams(resourcesProvider);
-                if (themeParams != null) {
-                    req.theme_params = new TLRPC.TL_dataJSON();
-                    req.theme_params.data = themeParams.toString();
-                    req.flags |= 1;
-                }
-
-                ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
-                    requesting_upgrade_form = false;
-                    if (res instanceof TLRPC.PaymentForm) {
-                        TLRPC.PaymentForm form = (TLRPC.PaymentForm) res;
-                        MessagesController.getInstance(currentAccount).putUsers(form.users, false);
-                        upgrade_form = form;
+                if (__localUpgradeFinal) {
+                    // local upgrade: no server payment form
+                    upgrade_form = null;
+                    if (sample_attributes != null) {
                         openUpgradeAfter();
-                    } else {
-                        getBulletinFactory().makeForError(err).ignoreDetach().show();
                     }
-                }));
+                } else {
+                    requesting_upgrade_form = true;
+
+                    final TLRPC.TL_payments_getPaymentForm req = new TLRPC.TL_payments_getPaymentForm();
+                    if (!TextUtils.isEmpty(prepaid_upgrade_hash)) {
+                        final TLRPC.TL_inputInvoiceStarGiftPrepaidUpgrade invoice = new TLRPC.TL_inputInvoiceStarGiftPrepaidUpgrade();
+                        invoice.hash = prepaid_upgrade_hash;
+                        invoice.peer = MessagesController.getInstance(currentAccount).getInputPeer(dialogId);
+                        req.invoice = invoice;
+                    } else {
+                        final TLRPC.TL_inputInvoiceStarGiftUpgrade invoice = new TLRPC.TL_inputInvoiceStarGiftUpgrade();
+                        invoice.keep_original_details = checkbox.isChecked();
+                        invoice.stargift = inputStarGift;
+                        req.invoice = invoice;
+                    }
+                    final JSONObject themeParams = BotWebViewSheet.makeThemeParams(resourcesProvider);
+                    if (themeParams != null) {
+                        req.theme_params = new TLRPC.TL_dataJSON();
+                        req.theme_params.data = themeParams.toString();
+                        req.flags |= 1;
+                    }
+
+                    ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
+                        requesting_upgrade_form = false;
+                        if (res instanceof TLRPC.PaymentForm) {
+                            TLRPC.PaymentForm form = (TLRPC.PaymentForm) res;
+                            MessagesController.getInstance(currentAccount).putUsers(form.users, false);
+                            upgrade_form = form;
+                            openUpgradeAfter();
+                        } else {
+                            getBulletinFactory().makeForError(err).ignoreDetach().show();
+                        }
+                    }));
+                }
             }
         } else {
             openUpgradeAfter();
@@ -5933,7 +6032,11 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             return;
         }
 
-        if (sample_attributes == null || stars <= 0 && upgrade_form == null) {
+        boolean __localUpgradeAfter = false;
+        try {
+            if (stargift != null) __localUpgradeAfter = org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftId(stargift.id);
+        } catch (Throwable ignore) {}
+        if (sample_attributes == null || (!__localUpgradeAfter && stars <= 0 && upgrade_form == null)) {
             return;
         }
 
@@ -5942,6 +6045,9 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             for (int i = 0; i < upgrade_form.invoice.prices.size(); ++i) {
                 price += upgrade_form.invoice.prices.get(i).amount;
             }
+        }
+        if (__localUpgradeAfter && price <= 0 && stars > 0) {
+            price = stars;
         }
 
         if (roller == null) {
@@ -9505,8 +9611,12 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     final TL_stars.StarGift gift = gifts[j].getGift();
                     final TL_stars.starGiftAttributePattern pattern = findAttribute(gift.attributes, TL_stars.starGiftAttributePattern.class);
                     final TL_stars.starGiftAttributeBackdrop backdrop = findAttribute(gift.attributes, TL_stars.starGiftAttributeBackdrop.class);
-                    backdropFreq.put(backdrop.backdrop_id, backdropFreq.getOrDefault(backdrop.backdrop_id, 0) + 1);
-                    patternFreq.put(pattern.document.id, patternFreq.getOrDefault(pattern.document.id, 0) + 1);
+                    if (backdrop != null) {
+                        backdropFreq.put(backdrop.backdrop_id, backdropFreq.getOrDefault(backdrop.backdrop_id, 0) + 1);
+                    }
+                    if (pattern != null && pattern.document != null) {
+                        patternFreq.put(pattern.document.id, patternFreq.getOrDefault(pattern.document.id, 0) + 1);
+                    }
                 }
             }
             if (backdropFreq.isEmpty()) {
@@ -9530,7 +9640,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                         if (gifts[j] != null && gifts[j].getGift() != null) {
                             final TL_stars.StarGift gift = gifts[j].getGift();
                             final TL_stars.starGiftAttributeBackdrop b = findAttribute(gift.attributes, TL_stars.starGiftAttributeBackdrop.class);
-                            if (b.backdrop_id == backdrop_id) {
+                            if (b != null && b.backdrop_id == backdrop_id) {
                                 backdrop = b;
                                 break;
                             }
@@ -9713,37 +9823,55 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
 
             public void setGift(TL_stars.SavedStarGift gift, boolean animated) {
                 this.savedGift = gift;
-                if (gift != null) {
-                    final TL_stars.TL_starGiftUnique starGiftUnique = (TL_stars.TL_starGiftUnique) gift.gift;
-                    final TL_stars.starGiftAttributeBackdrop backdrop = findAttribute(starGiftUnique.attributes, TL_stars.starGiftAttributeBackdrop.class);
-                    final TL_stars.starGiftAttributePattern pattern = findAttribute(starGiftUnique.attributes, TL_stars.starGiftAttributePattern.class);
-                    final TL_stars.starGiftAttributeModel model = findAttribute(starGiftUnique.attributes, TL_stars.starGiftAttributeModel.class);
+                this.gift = gift != null ? gift.gift : null;
+                if (gift != null && gift.gift != null) {
+                    final TL_stars.StarGift g = gift.gift;
+                    final TL_stars.starGiftAttributeBackdrop backdrop = findAttribute(g.attributes, TL_stars.starGiftAttributeBackdrop.class);
+                    final TL_stars.starGiftAttributePattern pattern = findAttribute(g.attributes, TL_stars.starGiftAttributePattern.class);
+                    final TL_stars.starGiftAttributeModel model = findAttribute(g.attributes, TL_stars.starGiftAttributeModel.class);
                     giftBackground.setBackdrop(backdrop);
                     giftBackground.setPattern(pattern);
-                    setGiftImage(giftImage.getImageReceiver(), model.document, 52);
-
-                    final int btnColor = Theme.adaptHSV(Theme.multAlpha(backdrop.edge_color | 0xFF000000, .88f), -0.05f, -.15f);
-                    chance.setText(percents(gift.gift.craft_chance_permille));
+                    if (model != null && model.document != null) {
+                        setGiftImage(giftImage.getImageReceiver(), model.document, 52);
+                    } else if (g.getDocument() != null) {
+                        setGiftImage(giftImage.getImageReceiver(), g.getDocument(), 52);
+                    } else {
+                        giftImage.clearImage();
+                    }
+                    final int baseColor = backdrop != null ? (backdrop.edge_color | 0xFF000000) : 0xFF2A2A2A;
+                    final int btnColor = Theme.adaptHSV(Theme.multAlpha(baseColor, .88f), -0.05f, -.15f);
+                    chance.setText(percents(g.craft_chance_permille));
                     chance.setBackground(new RoundRectStrokeDrawable(dp(10), btnColor));
                     closeLayout.setBackground(new RoundRectStrokeDrawable(dp(10), btnColor));
+                } else {
+                    giftImage.clearImage();
                 }
                 setGiftVisible(gift != null, animated);
             }
 
             public void setGift(TL_stars.StarGift gift, boolean animated) {
                 this.gift = gift;
+                this.savedGift = null;
                 if (gift != null) {
                     final TL_stars.starGiftAttributeBackdrop backdrop = findAttribute(gift.attributes, TL_stars.starGiftAttributeBackdrop.class);
                     final TL_stars.starGiftAttributePattern pattern = findAttribute(gift.attributes, TL_stars.starGiftAttributePattern.class);
                     final TL_stars.starGiftAttributeModel model = findAttribute(gift.attributes, TL_stars.starGiftAttributeModel.class);
                     giftBackground.setBackdrop(backdrop);
                     giftBackground.setPattern(pattern);
-                    setGiftImage(giftImage.getImageReceiver(), model.document, 52);
-
-                    final int btnColor = Theme.adaptHSV(Theme.multAlpha(backdrop.edge_color | 0xFF000000, .88f), -0.05f, -.15f);
+                    if (model != null && model.document != null) {
+                        setGiftImage(giftImage.getImageReceiver(), model.document, 52);
+                    } else if (gift.getDocument() != null) {
+                        setGiftImage(giftImage.getImageReceiver(), gift.getDocument(), 52);
+                    } else {
+                        giftImage.clearImage();
+                    }
+                    final int baseColor = backdrop != null ? (backdrop.edge_color | 0xFF000000) : 0xFF2A2A2A;
+                    final int btnColor = Theme.adaptHSV(Theme.multAlpha(baseColor, .88f), -0.05f, -.15f);
                     chance.setText(percents(gift.craft_chance_permille));
                     chance.setBackground(new RoundRectStrokeDrawable(dp(10), btnColor));
                     closeLayout.setBackground(new RoundRectStrokeDrawable(dp(10), btnColor));
+                } else {
+                    giftImage.clearImage();
                 }
                 setGiftVisible(gift != null, animated);
             }

@@ -558,7 +558,13 @@ public class ProfileActivity2 extends BaseFragment implements
 
         if (user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null) {
             UItem walletItem = UItem.asCustom(ID_WALLET, walletCard);
-            walletItem.bind = v -> walletCard.bind(currentAccount);
+            walletItem.bind = v -> {
+                v.setTag(org.telegram.ui.Components.RecyclerListView.TAG_NOT_SECTION);
+                if (v instanceof android.view.ViewGroup) {
+                    ((android.view.ViewGroup) v).setClipToPadding(false);
+                }
+                walletCard.bind(currentAccount);
+            };
             items.add(walletItem);
             items.add(UItem.asSpace(dp(6)));
         }
