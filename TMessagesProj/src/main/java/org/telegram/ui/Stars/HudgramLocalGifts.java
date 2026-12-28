@@ -873,9 +873,22 @@ public final class HudgramLocalGifts {
         if (def == null || model == null) return null;
         try {
             Context context = ApplicationLoader.applicationContext;
-            byte[] bytes = readAsset(context, def.modelsDir + "/" + model.name + ".tgs");
+            byte[] bytes = null;
+            if (!TextUtils.isEmpty(model.name)) {
+                bytes = readAsset(context, def.modelsDir + "/" + model.name + ".tgs");
+            }
             if (bytes == null && !TextUtils.isEmpty(model.file)) {
                 bytes = readAsset(context, def.modelsDir + "/" + model.file);
+            }
+            if (bytes == null && !TextUtils.isEmpty(model.tgsPath)) {
+                bytes = readAsset(context, model.tgsPath);
+            }
+            if (bytes == null && !TextUtils.isEmpty(model.name)) {
+                // try common sanitized filename variants
+                String safe = model.name.replace(' ', '_').replace('-', '_');
+                if (!safe.equals(model.name)) {
+                    bytes = readAsset(context, def.modelsDir + "/" + safe + ".tgs");
+                }
             }
             return bytes;
         } catch (Throwable e) {
@@ -1872,9 +1885,17 @@ public final class HudgramLocalGifts {
             Context context = ApplicationLoader.applicationContext;
             String assetPath = def.modelsDir + "/" + model.name + ".tgs";
             byte[] bytes = readAsset(context, assetPath);
-            if (bytes == null) {
-                // try file field
-                if (!TextUtils.isEmpty(model.file)) bytes = readAsset(context, def.modelsDir + "/" + model.file);
+            if (bytes == null && !TextUtils.isEmpty(model.file)) {
+                bytes = readAsset(context, def.modelsDir + "/" + model.file);
+            }
+            if (bytes == null && !TextUtils.isEmpty(model.tgsPath)) {
+                bytes = readAsset(context, model.tgsPath);
+            }
+            if (bytes == null && !TextUtils.isEmpty(model.name)) {
+                String safe = model.name.replace(' ', '_').replace('-', '_');
+                if (!safe.equals(model.name)) {
+                    bytes = readAsset(context, def.modelsDir + "/" + safe + ".tgs");
+                }
             }
             if (bytes == null) return null;
             File docDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_DOCUMENT);
