@@ -267,6 +267,14 @@ public class UserConfig extends BaseController {
             try {
                 LocalConfig.applyLocalProfileOverrides(ApplicationLoader.applicationContext, user);
             } catch (Throwable ignore) {}
+            // Hudgram: restore local collectible emoji status after restart
+            try {
+                TLRPC.TL_emojiStatusCollectible localStatus = org.telegram.ui.Stars.HudgramLocalGifts.getLocalEmojiStatus(currentAccount);
+                if (localStatus != null && currentUser != null) {
+                    currentUser.emoji_status = localStatus;
+                    currentUser.flags2 |= 64;
+                }
+            } catch (Throwable ignore) {}
             checkPremiumSelf(oldUser, user);
         }
     }

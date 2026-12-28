@@ -62,6 +62,7 @@ public final class HudgramLocalGifts {
     private static final String KEY_STATES = "states_v1";
     private static final String KEY_REGISTRY = "registry_v1";
     private static final String KEY_SUPPLY = "supply_v1";
+    private static final String KEY_LOCAL_EMOJI_STATUS = "local_emoji_status_v1";
 
     private static final int LOCAL_DC_ID = 2;
     private static final long GIFT_ID_BASE = 8_100_000_000_000L;
@@ -843,6 +844,75 @@ public final class HudgramLocalGifts {
 
     public static synchronized void clearUsableModelCache() {
         usableModelCache.clear();
+    }
+
+    public static synchronized void saveLocalEmojiStatus(int account, TLRPC.EmojiStatus status) {
+        try {
+            SharedPreferences p = prefs();
+            if (p == null) return;
+            if (status == null || status instanceof TLRPC.TL_emojiStatusEmpty) {
+                p.edit().remove(KEY_LOCAL_EMOJI_STATUS + "_" + account).apply();
+                return;
+            }
+            if (!(status instanceof TLRPC.TL_emojiStatusCollectible)) {
+                // non-local status: clear local override
+                p.edit().remove(KEY_LOCAL_EMOJI_STATUS + "_" + account).apply();
+                return;
+            }
+            TLRPC.TL_emojiStatusCollectible s = (TLRPC.TL_emojiStatusCollectible) status;
+            JSONObject o = new JSONObject();
+            o.put("collectible_id", s.collectible_id);
+            o.put("document_id", s.document_id);
+            o.put("slug", s.slug);
+            o.put("title", s.title);
+            o.put("subtitle", s.subtitle);
+            o.put("until", s.until);
+            o.put("pattern_document_id", s.pattern_document_id);
+            o.put("center_color", s.center_color);
+            o.put("edge_color", s.edge_color);
+            o.put("pattern_color", s.pattern_color);
+            o.put("text_color", s.text_color);
+            p.edit().putString(KEY_LOCAL_EMOJI_STATUS + "_" + account, o.toString()).apply();
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    public static synchronized TLRPC.TL_emojiStatusCollectible getLocalEmojiStatus(int account) {
+        try {
+            SharedPreferences p = prefs();
+            if (p == null) return null;
+            String v = p.getString(KEY_LOCAL_EMOJI_STATUS + "_" + account, null);
+            if (TextUtils.isEmpty(v)) return null;
+            JSONObject o = new JSONObject(v);
+            TLRPC.TL_emojiStatusCollectible s = new TLRPC.TL_emojiStatusCollectible();
+            s.collectible_id = o.optLong("collectible_id", 0);
+            s.document_id = o.optLong("document_id", 0);
+            s.slug = o.optString("slug", "");
+            s.title = o.optString("title", "");
+            s.subtitle = o.optString("subtitle", "");
+            s.until = o.optInt("until", 0);
+            s.pattern_document_id = o.optLong("pattern_document_id", 0);
+            s.center_color = o.optInt("center_color", 0);
+            s.edge_color = o.optInt("edge_color", 0);
+            s.pattern_color = o.optInt("pattern_color", 0);
+            s.text_color = o.optInt("text_color", 0);
+            s.flags = 0;
+            if (s.collectible_id != 0) s.flags |= 1;
+            if (!TextUtils.isEmpty(s.title)) s.flags |= 2;
+            if (!TextUtils.isEmpty(s.slug)) s.flags |= 4;
+            if (!TextUtils.isEmpty(s.subtitle)) s.flags |= 32;
+            return s;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    public static synchronized void clearLocalEmojiStatus(int account) {
+        try {
+            SharedPreferences p = prefs();
+            if (p != null) p.edit().remove(KEY_LOCAL_EMOJI_STATUS + "_" + account).apply();
+        } catch (Throwable ignore) {}
     }
 
     private static boolean hasUsableModel(GiftDef def) {
