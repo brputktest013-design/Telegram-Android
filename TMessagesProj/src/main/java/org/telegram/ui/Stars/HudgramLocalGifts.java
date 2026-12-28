@@ -2296,7 +2296,6 @@ public final class HudgramLocalGifts {
 
             // update registry: recipient key may differ from message dialog id (e.g. incoming gift)
             JSONObject root = registry();
-            boolean updated = false;
             String key = String.valueOf(msgId);
             java.util.Iterator<String> dlgKeys = root.keys();
             while (dlgKeys.hasNext()) {
@@ -2306,15 +2305,11 @@ public final class HudgramLocalGifts {
                 JSONObject o = list.optJSONObject(key);
                 if (o == null) continue;
                 long entryGiftId = o.optLong("giftId");
-                if (entryGiftId != 0 && giftId != 0 && entryGiftId != giftId) continue;
+                if (giftId == 0) continue;
+                if (entryGiftId != 0 && entryGiftId != giftId) continue;
                 o.put("giftId", giftId);
                 o.put("uniq", true);
                 o.put("upgraded", true);
-                updated = true;
-            }
-            if (!updated) {
-                // do not create a duplicate registry entry in a wrong dialog bucket
-                // try to locate by scanning for same gift without msg id? skip creation
             }
             saveRegistry();
         } catch (Throwable e) {
