@@ -4954,27 +4954,26 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         final TL_stars.TL_starGiftUnique gift = getUniqueGift();
         if (gift == null || gift.crafted) return false;
         if (!isMineWithActions(currentAccount, DialogObject.getPeerDialogId(gift.owner_id))) return false;
-        if (HudgramLocalGifts.isLocalGift(gift)) return HudgramLocalGifts.hasUsableModel(gift.gift_id); // Hudgram: local craft only with a real model
+        int can_craft_at = 0;
         if (messageObject != null) {
-            if (messageObject.messageOwner == null) return false;
-            if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftUnique) {
-                return ((TLRPC.TL_messageActionStarGiftUnique) messageObject.messageOwner.action).can_craft_at > 0;
-            } else {
-                return false;
+            if (messageObject.messageOwner != null && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftUnique) {
+                can_craft_at = ((TLRPC.TL_messageActionStarGiftUnique) messageObject.messageOwner.action).can_craft_at;
             }
         } else if (savedStarGift != null && savedStarGift.gift instanceof TL_stars.TL_starGiftUnique) {
-            return savedStarGift.can_craft_at > 0;
-        } else {
-            return false;
+            can_craft_at = savedStarGift.can_craft_at;
         }
+        if (HudgramLocalGifts.isLocalGift(gift)) {
+            // Hudgram local: allow craft only when explicitly marked craftable or when local craft flag is enabled.
+            return can_craft_at > 0 && HudgramLocalGifts.hasUsableModel(gift.gift_id);
+        }
+        return can_craft_at > 0;
     }
 
     public boolean canCraft() {
         final TL_stars.TL_starGiftUnique gift = getUniqueGift();
         if (gift == null || gift.crafted) return false;
         if (!isMineWithActions(currentAccount, DialogObject.getPeerDialogId(gift.owner_id))) return false;
-        if (HudgramLocalGifts.isLocalGift(gift)) return HudgramLocalGifts.hasUsableModel(gift.gift_id); // Hudgram: local craft only with a real model
-        int can_craft_at;
+        int can_craft_at = 0;
         if (messageObject != null) {
             if (messageObject.messageOwner == null) return false;
             if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftUnique) {
@@ -4986,6 +4985,9 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             can_craft_at = savedStarGift.can_craft_at;
         } else {
             return false;
+        }
+        if (HudgramLocalGifts.isLocalGift(gift)) {
+            return can_craft_at > 0 && HudgramLocalGifts.hasUsableModel(gift.gift_id);
         }
         final int now = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
         return can_craft_at > 0 && now >= can_craft_at;
