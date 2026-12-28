@@ -220,7 +220,7 @@ public class ProfileActivity2 extends BaseFragment implements
     private int onlineCount = -1;
     private SimpleTextView title;
     private SimpleTextView subtitle;
-    private org.telegram.ui.Components.ProfileBalanceView walletPill;
+    private org.telegram.ui.Wallet.WalletProfileCard walletCard;
 
     private ImageLocation prevLoadedImageLocation;
 
@@ -251,52 +251,6 @@ public class ProfileActivity2 extends BaseFragment implements
 
     private int profileAccentColor() {
         return hasStatusColor ? statusColor2 : getThemedColor(Theme.key_avatar_backgroundActionBarBlue);
-    }
-
-    private boolean hasWallet() {
-        return user != null && (self || user.id == getUserConfig().getClientUserId());
-    }
-
-    private org.telegram.tgnet.tl.TL_wallet.card buildWalletCard() {
-        try {
-            if (userInfo != null && userInfo.wallet_card != null) return userInfo.wallet_card;
-        } catch (Throwable ignore) {}
-        try {
-            if (hasWallet()) {
-                org.telegram.ui.Wallet.GramWallet w = org.telegram.ui.Wallet.GramWallet.getInstance(currentAccount);
-                org.telegram.tgnet.tl.TL_wallet.card c = new org.telegram.tgnet.tl.TL_wallet.card();
-                c.balance = w.getBalance();
-                c.address = w.getAddress();
-                return c;
-            }
-        } catch (Throwable ignore) {}
-        return null;
-    }
-
-    private void updateWalletPill() {
-        if (walletPill == null) return;
-        try {
-            org.telegram.tgnet.tl.TL_wallet.card c = buildWalletCard();
-            if (c == null || !hasWallet()) {
-                walletPill.setVisibility(View.GONE);
-                return;
-            }
-            walletPill.setVisibility(View.VISIBLE);
-            walletPill.setBalance(c.balance);
-            walletPill.setButtonColor(getThemedColor(Theme.key_avatar_backgroundActionBarBlue), false);
-            walletPill.setParentExpanded(0f);
-            walletPill.updatePosition(AndroidUtilities.dp(12), AndroidUtilities.dp(37));
-            walletPill.invalidate();
-        } catch (Throwable ignore) {}
-    }
-
-    private void openWalletCard() {
-        if (getParentActivity() == null || walletPill == null) return;
-        try {
-            org.telegram.tgnet.tl.TL_wallet.card c = buildWalletCard();
-            if (c == null) return;
-            showDialog(new org.telegram.ui.Wallet.ProfileWalletCardDialog(this, walletPill, user, c));
-        } catch (Throwable ignore) {}
     }
 
     @Override
@@ -442,10 +396,13 @@ public class ProfileActivity2 extends BaseFragment implements
         container.addView(actionBar);
 
         try {
-            walletPill = new org.telegram.ui.Components.ProfileBalanceView(context, resourceProvider);
-            walletPill.setOnClickListener(v -> openWalletCard());
+            walletCard = new org.telegram.ui.Wallet.WalletProfileCard(context, currentAccount, () -> {
+                try {
+                    presentFragment(new org.telegram.ui.Wallet.WalletActivity());
+                } catch (Throwable ignore) {}
+            });
         } catch (Throwable ignore) {
-            walletPill = null;
+            walletCard = null;
         }
 
         updateLayout();
@@ -696,13 +653,17 @@ public class ProfileActivity2 extends BaseFragment implements
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asSpace(ID_TOP_EXPANDED, dp(152)));
         items.add(UItem.asSpace(ID_TOP_DEFAULT, dp(122)));
-        if (walletPill != null && hasWallet()) {
-            UItem walletItem = UItem.asCustom(ID_WALLET, walletPill);
+        if (user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null) {
+            UItem walletItem = UItem.asCustom(ID_WALLET, walletCard);
             walletItem.bind = v -> {
                 v.setTag(org.telegram.ui.Components.RecyclerListView.TAG_NOT_SECTION);
-                updateWalletPill();
+                if (v instanceof android.view.ViewGroup) {
+                    ((android.view.ViewGroup) v).setClipToPadding(false);
+                }
+                walletCard.bind(currentAccount);
             };
             items.add(walletItem);
+            items.add(UItem.asSpace(dp(6)));
         }
         if (buttonsRow == null) {
             buttonsRow = new ProfileButtonsView(getContext());
@@ -970,7 +931,9 @@ public class ProfileActivity2 extends BaseFragment implements
                             .show();
                 } catch (Throwable ignore) {}
             } : null);
-            updateWalletPill();
+            if (walletCard != null && (self || user.id == getUserConfig().getClientUserId())) {
+                walletCard.bind(currentAccount);
+            }
             if (self) {
                 subtitle.setText(getString(R.string.Online));
             } else if (dialogId == UserObject.VERIFY) {
