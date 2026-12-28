@@ -6354,8 +6354,25 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         long localGiftId = 0;
         if (messageObject != null && messageObject.messageOwner != null) {
             localGiftId = org.telegram.ui.Stars.HudgramLocalGifts.getActionGiftId(messageObject.messageOwner.action);
+            try {
+                org.json.JSONObject __m = org.telegram.ui.Stars.HudgramLocalGifts.parseMarker(messageObject.messageOwner.message);
+                if (__m != null && __m.optLong("giftId", 0) != 0) {
+                    localGiftId = __m.optLong("giftId", 0);
+                }
+            } catch (Throwable ignore) {}
+            if (localGiftId == 0) {
+                try {
+                    localGiftId = org.telegram.ui.Stars.HudgramLocalGifts.getRegistryGiftId(messageObject.getDialogId(), messageObject.getId());
+                } catch (Throwable ignore) {}
+            }
         } else if (savedStarGift != null && savedStarGift.gift != null) {
             localGiftId = savedStarGift.gift.id;
+            if (localGiftId == 0) {
+                try {
+                    long __rid = org.telegram.ui.Stars.HudgramLocalGifts.getRegistryGiftId(getDialogId(), savedStarGift.msg_id);
+                    if (__rid != 0) localGiftId = __rid;
+                } catch (Throwable ignore) {}
+            }
         }
         final boolean isLocalGift = org.telegram.ui.Stars.HudgramLocalGifts.isLocalGiftId(localGiftId);
 

@@ -2302,6 +2302,26 @@ public final class HudgramLocalGifts {
         return 0;
     }
 
+    public static synchronized long getRegistryGiftId(long dialogId, int msgId) {
+        try {
+            JSONObject list = registry().optJSONObject(String.valueOf(dialogId));
+            if (list != null) {
+                JSONObject o = list.optJSONObject(String.valueOf(msgId));
+                if (o != null) return o.optLong("giftId", 0);
+            }
+            // fallback: scan all dialogs by msgId
+            JSONObject root = registry();
+            java.util.Iterator<String> keys = root.keys();
+            while (keys.hasNext()) {
+                JSONObject list2 = root.optJSONObject(keys.next());
+                if (list2 == null) continue;
+                JSONObject o = list2.optJSONObject(String.valueOf(msgId));
+                if (o != null && o.optLong("giftId", 0) != 0) return o.optLong("giftId", 0);
+            }
+        } catch (Throwable ignore) {}
+        return 0;
+    }
+
     public static synchronized void markUpgraded(long dialogId, int msgId, long giftId) {
         try {
             GiftDef def = getDef(giftId);
