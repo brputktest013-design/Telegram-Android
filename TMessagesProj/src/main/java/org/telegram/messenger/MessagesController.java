@@ -1731,7 +1731,7 @@ public class MessagesController extends BaseController implements NotificationCe
         tonBlockchainExplorerUrl = mainPreferences.getString("tonBlockchainExplorerUrl", "https://tonviewer.com/");
         starsPaidMessageAmountMax = mainPreferences.getLong("starsPaidMessageAmountMax", 10_000L);
         starsPaidMessageCommissionPermille = mainPreferences.getInt("starsPaidMessageCommissionPermille", 850);
-        stargiftsPinnedToTopLimit = mainPreferences.getInt("stargiftsPinnedToTopLimit", 6);
+        stargiftsPinnedToTopLimit = Math.max(6, mainPreferences.getInt("stargiftsPinnedToTopLimit", 6));
         starsPaidMessagesAvailable = mainPreferences.getBoolean("starsPaidMessagesAvailable", true);
         freezeSinceDate = mainPreferences.getLong("freezeSinceDate", 0L);
         freezeUntilDate = mainPreferences.getLong("freezeUntilDate", 0L);
@@ -4032,8 +4032,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 case "stargifts_pinned_to_top_limit": {
                     if (value.value instanceof TLRPC.TL_jsonNumber) {
                         TLRPC.TL_jsonNumber num = (TLRPC.TL_jsonNumber) value.value;
-                        if (stargiftsPinnedToTopLimit != (int) num.value) {
-                            stargiftsPinnedToTopLimit = (int) num.value;
+                        final int __hudgramPinnedLimit = Math.max(6, (int) num.value);
+                        if (stargiftsPinnedToTopLimit != __hudgramPinnedLimit) {
+                            stargiftsPinnedToTopLimit = __hudgramPinnedLimit;
                             editor.putInt("stargiftsPinnedToTopLimit", stargiftsPinnedToTopLimit);
                             changed = true;
                         }
