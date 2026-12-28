@@ -846,6 +846,69 @@ public final class HudgramLocalGifts {
         usableModelCache.clear();
     }
 
+    public static synchronized String giveLocalGift(long dialogId, String giftIdOrSlug, String modelName, String backdropName, String patternName, String numberText) {
+        try {
+            ensureDefs();
+            GiftDef def = null;
+            if (giftIdOrSlug != null) {
+                String q = giftIdOrSlug.trim();
+                try { def = DEFS.get(Long.parseLong(q)); } catch (Throwable ignore) {}
+                if (def == null) def = DEFS_BY_SLUG.get(q);
+                if (def == null) {
+                    for (GiftDef d : DEFS.values()) {
+                        if (d != null && (q.equalsIgnoreCase(d.slug) || q.equalsIgnoreCase(d.title))) { def = d; break; }
+                    }
+                }
+            }
+            if (def == null) return "Подарок не найден: " + giftIdOrSlug;
+
+            JSONObject root = registry();
+            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
+            if (list == null) { list = new JSONObject(); root.put(String.valueOf(dialogId), list); }
+            int msgId = (int) (System.currentTimeMillis() / 1000L) + (int) (Math.random() * 1000);
+            while (list.has(String.valueOf(msgId))) msgId++;
+
+            JSONObject o = new JSONObject();
+            o.put("giftId", def.giftId);
+            o.put("uniq", true);
+            o.put("upgraded", true);
+            o.put("anon", false);
+            o.put("text", "");
+            o.put("date", (int) (System.currentTimeMillis() / 1000L));
+            o.put("fromId", dialogId > 0 ? dialogId : 0);
+            o.put("unsaved", false);
+            list.put(String.valueOf(msgId), o);
+            saveRegistry();
+
+            JSONObject sel = new JSONObject();
+            if (!TextUtils.isEmpty(modelName)) sel.put("model", modelName.trim());
+            if (!TextUtils.isEmpty(backdropName)) sel.put("backdrop", backdropName.trim());
+            if (!TextUtils.isEmpty(patternName)) sel.put("pattern", patternName.trim());
+            // ensure defaults if missing
+            JSONObject auto = pickUpgradeSelection(def, dialogId ^ msgId);
+            if (!sel.has("model") && auto.has("model")) sel.put("model", auto.optString("model"));
+            if (!sel.has("backdrop") && auto.has("backdrop")) sel.put("backdrop", auto.optString("backdrop"));
+            if (!sel.has("pattern") && auto.has("pattern")) sel.put("pattern", auto.optString("pattern"));
+
+            JSONObject patch = new JSONObject();
+            patch.put("uniq", true);
+            patch.put("upgraded", true);
+            patch.put("sel", sel);
+            if (numberText != null && numberText.trim().length() > 0) {
+                String nt = numberText.trim();
+                patch.put("custom_num_text", nt);
+                try { patch.put("custom_num", Integer.parseInt(nt)); } catch (Throwable ignore) {
+                    try { patch.put("custom_num", Long.parseLong(nt)); } catch (Throwable ignore2) {}
+                }
+            }
+            putStateOverride(dialogId, msgId, patch);
+            return "OK: " + def.title + " (#" + (numberText == null || numberText.trim().isEmpty() ? "auto" : numberText.trim()) + ", msgId=" + msgId + ")";
+        } catch (Throwable e) {
+            FileLog.e(e);
+            return "Ошибка: " + e.getMessage();
+        }
+    }
+
     public static synchronized void saveLocalEmojiStatus(int account, TLRPC.EmojiStatus status) {
         try {
             SharedPreferences p = prefs();
@@ -1746,6 +1809,22 @@ public final class HudgramLocalGifts {
         u.title = def.title;
         u.slug = def.slug;
         u.num = allocateUniqueNum(def.giftId, msg != null ? msg.dialog_id : 0, msg != null ? msg.id : 0, def.availabilityTotal);
+        // Hudgram: allow custom number override (including negative / text label)
+        try {
+            JSONObject ovNum = getStateOverride(msg);
+            if (ovNum != null && (ovNum.has("custom_num") || ovNum.has("custom_num_text"))) {
+                String txt = ovNum.optString("custom_num_text", "");
+                if (ovNum.has("custom_num")) {
+                    u.num = ovNum.optInt("custom_num", u.num);
+                } else {
+                    try { u.num = Integer.parseInt(txt.trim()); } catch (Throwable ignore) {}
+                }
+                if (!TextUtils.isEmpty(txt) && !txt.matches("-?\\d+")) {
+                    // text label (e.g. "Larp") - keep visible in title
+                    u.title = def.title + " #" + txt;
+                }
+            }
+        } catch (Throwable ignore) {}
         u.owner_id = makePeer(getRecipientDialogId(msg));
         applyLocalCraftChance(u);
 
@@ -2694,6 +2773,19 @@ public final class HudgramLocalGifts {
                     u.title = def.title;
                     u.slug = def.slug;
                     u.num = allocateUniqueNum(def.giftId, dialogId, msgId, def.availabilityTotal);
+                    try {
+                        if (ovState != null && (ovState.has("custom_num") || ovState.has("custom_num_text"))) {
+                            String txt = ovState.optString("custom_num_text", "");
+                            if (ovState.has("custom_num")) {
+                                u.num = ovState.optInt("custom_num", u.num);
+                            } else {
+                                try { u.num = Integer.parseInt(txt.trim()); } catch (Throwable ignore) {}
+                            }
+                            if (!TextUtils.isEmpty(txt) && !txt.matches("-?\\d+")) {
+                                u.title = def.title + " #" + txt;
+                            }
+                        }
+                    } catch (Throwable ignore) {}
                     u.availability_issued = def.availabilityTotal;
                     u.availability_total = def.availabilityTotal;
                     u.owner_id = makePeer(dialogId);
@@ -2713,7 +2805,19 @@ public final class HudgramLocalGifts {
                         JSONObject ov2 = states().optJSONObject("0_" + msgId);
                         if (ov2 != null) sel = ov2.optJSONObject("sel");
                     }
-                    if (sel == null) sel = pickUpgradeSelection(def, dialogId * 1000L + msgId);
+                    boolean selWasGenerated = false;
+                    if (sel == null) {
+                        sel = pickUpgradeSelection(def, dialogId * 1000L + msgId);
+                        selWasGenerated = true;
+                    }
+                    // Persist generated selection so backdrop/model stay stable across renders.
+                    if (selWasGenerated && sel != null) {
+                        try {
+                            JSONObject patch = new JSONObject();
+                            patch.put("sel", sel);
+                            putStateOverride(dialogId, msgId, patch);
+                        } catch (Throwable ignore) {}
+                    }
                     ModelDef model = pickModel(def, models, sel.optString("model"));
                     NameRarity back = pickNameRarity(backs, sel.optString("backdrop"));
                     NameRarity pat = pickNameRarity(pats, sel.optString("pattern"));
@@ -2721,9 +2825,16 @@ public final class HudgramLocalGifts {
                         TL_stars.starGiftAttributeModel ma = buildModelAttribute(def, model);
                         if (ma != null) u.attributes.add(ma);
                     }
-                    if (back == null) back = defaultBackdrop();
-                    if (pat == null) pat = defaultPattern();
-                    if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back != null ? back.name : "")));
+                    if (back != null) {
+                        u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back.name)));
+                    } else {
+                        String selBack = sel.optString("backdrop", "");
+                        if (!TextUtils.isEmpty(selBack)) {
+                            u.attributes.add(buildFallbackBackdropAttributeByName(def, selBack));
+                        } else {
+                            u.attributes.add(buildFallbackBackdropAttribute(def, (int) (u.num % 20)));
+                        }
+                    }
                     if (pat != null) {
                         TL_stars.starGiftAttributePattern pa = buildPatternAttribute(def, pat, indexOf(pats, pat.name));
                         if (pa != null) u.attributes.add(pa);

@@ -126,6 +126,7 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Локальный баланс звёзд", v -> editStars());
         addRow(context, "Доступ ко всем файлам", v -> onStorageAccessRow());
         addRow(context, "Архив моделей all-tgs.zip", v -> onArchiveRow());
+        addRow(context, "Выдать себе подарок (локально)", v -> giveLocalGiftDialog());
         addRow(context, "Очистить локальную базу подарков", v -> clearLocalGiftsDb());
         addRow(context, "Очистить локальные данные Hudgram (всё)", v -> clearAllHudgramLocalData());
         archiveInfo = addInfo(context, "");
@@ -436,6 +437,32 @@ public class HudgramSettingsActivity extends BaseFragment {
                 c.addLocalStarsBonus(target - c.getLocalStarsBonus());
             } catch (Throwable ignore) {}
             refresh();
+        });
+    }
+
+    private void giveLocalGiftDialog() {
+        final Context context = getContext();
+        if (context == null) return;
+        final long selfId = getUserConfig().getClientUserId();
+        showInputDialog("Gift ID или slug", "5170145012310081615", InputType.TYPE_CLASS_TEXT, giftId -> {
+            showInputDialog("Модель (имя, можно пусто)", "", InputType.TYPE_CLASS_TEXT, model -> {
+                showInputDialog("Фон/backdrop (имя, можно пусто)", "", InputType.TYPE_CLASS_TEXT, backdrop -> {
+                    showInputDialog("Паттерн (имя, можно пусто)", "", InputType.TYPE_CLASS_TEXT, pattern -> {
+                        showInputDialog("Номер (любой: 123, -1, Larp)", "1", InputType.TYPE_CLASS_TEXT, num -> {
+                            String res = org.telegram.ui.Stars.HudgramLocalGifts.giveLocalGift(selfId, giftId, model, backdrop, pattern, num);
+                            try {
+                                org.telegram.ui.Stars.StarsController.getInstance(currentAccount).invalidateProfileGifts(selfId);
+                            } catch (Throwable ignore) {}
+                            if (res != null && res.startsWith("OK")) {
+                                org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createSimpleBulletin(R.raw.contact_check, res).show();
+                            } else {
+                                org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createErrorBulletin(String.valueOf(res));
+                            }
+                            refresh();
+                        });
+                    });
+                });
+            });
         });
     }
 
