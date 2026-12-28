@@ -769,6 +769,13 @@ public class ProfileActivity2 extends BaseFragment implements
             }
             title.setLeftDrawable(leftBadge);
             title.setRightDrawable(badge);
+            title.setRightDrawableOnClick(hudgramSelf ? v -> {
+                try {
+                    org.telegram.ui.Components.BulletinFactory.of(ProfileActivity2.this)
+                            .createSimpleBulletin(R.raw.contact_check, "разработчик hudgram")
+                            .show();
+                } catch (Throwable ignore) {}
+            } : null);
             if (walletCard != null && (self || user.id == getUserConfig().getClientUserId())) {
                 walletCard.bind(currentAccount);
             }
