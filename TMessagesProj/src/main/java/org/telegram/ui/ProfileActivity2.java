@@ -222,6 +222,9 @@ public class ProfileActivity2 extends BaseFragment implements
     private SimpleTextView subtitle;
     private org.telegram.ui.Wallet.WalletProfileCard walletCard;
 
+    private android.widget.TextView walletPill;
+    private boolean walletCardVisible = false;
+
     private ImageLocation prevLoadedImageLocation;
 
     private boolean hoursExpanded;
@@ -393,6 +396,23 @@ public class ProfileActivity2 extends BaseFragment implements
         subtitle.setScrollNonFitText(true);
         container.addView(subtitle, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.FILL_HORIZONTAL, 18.66f, 0, 18.66f, 0));
 
+        walletPill = new android.widget.TextView(context);
+        walletPill.setTextSize(12);
+        walletPill.setTypeface(AndroidUtilities.bold());
+        walletPill.setPadding(dp(10), dp(5), dp(10), dp(5));
+        walletPill.setGravity(Gravity.CENTER);
+        walletPill.setText("Gram Wallet");
+        walletPill.setSingleLine(true);
+        walletPill.setVisibility(View.GONE);
+        walletPill.setOnClickListener(v -> {
+            walletCardVisible = !walletCardVisible;
+            updateWalletPill();
+            if (listView != null && listView.adapter != null) {
+                listView.adapter.update(true);
+            }
+        });
+        container.addView(walletPill, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 18.66f, 0, 18.66f, 0));
+
         container.addView(actionBar);
 
         try {
@@ -495,6 +515,21 @@ public class ProfileActivity2 extends BaseFragment implements
             multAlpha(0xFFFFFFFF, 0.85f),
             top
         ));
+
+        if (walletPill != null && walletPill.getVisibility() == View.VISIBLE) {
+            if (walletPill.getMeasuredWidth() == 0 || walletPill.getMeasuredHeight() == 0) {
+                walletPill.measure(View.MeasureSpec.makeMeasureSpec((int) width, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(dp(40), View.MeasureSpec.AT_MOST));
+                walletPill.layout(0, 0, walletPill.getMeasuredWidth(), walletPill.getMeasuredHeight());
+            }
+            final float subtitleY = subtitle.getTranslationY();
+            final float subtitleH = subtitle.getHeight() > 0 ? subtitle.getHeight() : dp(18);
+            final float pillY = lerp3(dpf2(52), dpf2(164), h - dpf2(8), top);
+            final float under = subtitleY + subtitleH + dp(6);
+            walletPill.setTranslationY(Math.max(pillY, under));
+            final float pillW = walletPill.getMeasuredWidth();
+            walletPill.setTranslationX(lerp3(dpf2(118), (width - pillW) / 2f, dpf2(18.66f), top) - walletPill.getLeft());
+            walletPill.setAlpha(1f);
+        }
     }
 
     @Override
@@ -602,14 +637,29 @@ public class ProfileActivity2 extends BaseFragment implements
         if (getParentActivity() == null) return;
         try {
             if (user != null) {
-                // safe fallback: open dialog where gift/send flow is available
-                presentFragment(org.telegram.ui.ChatActivity.of(user.id));
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.SendAGift)).show();
+                final long selfId = getUserConfig().getClientUserId();
+                if (user.id == selfId) {
+                    // open profile gifts tab (legacy profile is intentionally used for special open_gifts args)
+                    Bundle args = new Bundle();
+                    args.putLong("user_id", selfId);
+                    args.putBoolean("my_profile", true);
+                    args.putBoolean("open_gifts", true);
+                    presentFragment(new ProfileActivity(args));
+                    return;
+                }
+                if (userInfo != null && UserObject.areGiftsDisabled(userInfo)) {
+                    BaseFragment lastFragment = org.telegram.ui.LaunchActivity.getSafeLastFragment();
+                    if (lastFragment != null) {
+                        BulletinFactory.of(lastFragment).createSimpleBulletin(R.raw.error, AndroidUtilities.replaceTags(LocaleController.formatString(R.string.UserDisallowedGifts, DialogObject.getShortName(dialogId)))).show();
+                    }
+                    return;
+                }
+                showDialog(new org.telegram.ui.Gifts.GiftSheet(getContext(), currentAccount, dialogId, null, null));
             } else if (chat != null) {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.ProfileGifts)).show();
+                showDialog(new org.telegram.ui.Gifts.GiftSheet(getContext(), currentAccount, dialogId, null, null));
             }
         } catch (Throwable ignore) {
-            try { BulletinFactory.of(this).createErrorBulletin("Gift screen unavailable"); } catch (Throwable ignore2) {}
+            try { BulletinFactory.of(this).createErrorBulletin("Gift screen unavailable").show(); } catch (Throwable ignore2) {}
         }
     }
     private void shareContact() {
@@ -617,10 +667,10 @@ public class ProfileActivity2 extends BaseFragment implements
             String link;
             if (user != null) {
                 String username = UserObject.getPublicUsername(user);
-                link = !TextUtils.isEmpty(username) ? "https://" + getMessagesController().linkPrefix + "/" + username : null;
+                link = !TextUtils.isEmpty(username) ? "https://" + getMessagesController().linkPrefix + "/" + username : "tg://user?id=" + user.id;
             } else if (chat != null) {
                 String username = ChatObject.getPublicUsername(chat);
-                link = !TextUtils.isEmpty(username) ? "https://" + getMessagesController().linkPrefix + "/" + username : null;
+                link = !TextUtils.isEmpty(username) ? "https://" + getMessagesController().linkPrefix + "/" + username : "https://" + getMessagesController().linkPrefix + "/c/" + chat.id;
             } else link = null;
             if (link != null) {
                 showDialog(new org.telegram.ui.Components.ShareAlert(getParentActivity(), null, link, false, link, false));
@@ -638,7 +688,21 @@ public class ProfileActivity2 extends BaseFragment implements
         } catch (Throwable ignore) {}
     }
     private void openEditProfile() {
-        try { presentFragment(new org.telegram.ui.SettingsActivity()); } catch (Throwable ignore) {}
+        try {
+            if (user != null && user.id == getUserConfig().getClientUserId()) {
+                presentFragment(new org.telegram.ui.UserInfoActivity());
+            } else if (chat != null || (user != null && user.bot)) {
+                Bundle args = new Bundle();
+                if (chat != null) args.putLong("chat_id", chat.id);
+                else args.putLong("user_id", user.id);
+                org.telegram.ui.ChatEditActivity fragment = new org.telegram.ui.ChatEditActivity(args);
+                if (chatInfo != null) fragment.setInfo(chatInfo);
+                else if (userInfo != null) fragment.setInfo(userInfo);
+                presentFragment(fragment);
+            } else {
+                presentFragment(new org.telegram.ui.SettingsActivity());
+            }
+        } catch (Throwable ignore) {}
     }
     private void openProfileInfo() {
         try { BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.Info)).show(); } catch (Throwable ignore) {}
@@ -650,10 +714,26 @@ public class ProfileActivity2 extends BaseFragment implements
         return id >= 5;
     }
 
+    private void updateWalletPill() {
+        if (walletPill == null) return;
+        final int accent = hasStatusColor ? 0xFFFFFFFF : getThemedColor(Theme.key_featuredStickers_buttonText);
+        final int bg = hasStatusColor ? android.graphics.Color.argb(walletCardVisible ? 72 : 40, 255, 255, 255)
+                : (walletCardVisible ? Theme.multAlpha(getThemedColor(Theme.key_featuredStickers_addButton), 0.18f) : Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteGrayText), 0.12f));
+        final int stroke = hasStatusColor ? android.graphics.Color.argb(70, 255, 255, 255) : Theme.multAlpha(accent, 0.18f);
+        walletPill.setTextColor(accent);
+        walletPill.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(14), bg, Theme.multAlpha(accent, 0.12f)));
+        walletPill.setText(walletCardVisible ? "Gram Wallet ▴" : "Gram Wallet ▾");
+    }
+
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asSpace(ID_TOP_EXPANDED, dp(152)));
         items.add(UItem.asSpace(ID_TOP_DEFAULT, dp(122)));
-        if (user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null) {
+        if (walletPill != null) {
+            boolean show = user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null;
+            walletPill.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) updateWalletPill();
+        }
+        if (user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null && walletCardVisible) {
             UItem walletItem = UItem.asCustom(ID_WALLET, walletCard);
             walletItem.bind = v -> {
                 v.setTag(org.telegram.ui.Components.RecyclerListView.TAG_NOT_SECTION);
@@ -924,6 +1004,16 @@ public class ProfileActivity2 extends BaseFragment implements
             }
             title.setLeftDrawable(leftBadge);
             title.setRightDrawable(badge);
+            final String leftBadgeDesc = hudgramSelf
+                    ? String.valueOf(HudgramBadges.getContentDescription(getContext(), HudgramBadges.getSelfVerificationMode(getContext())))
+                    : null;
+            title.setLeftDrawableOnClick(hudgramSelf ? v -> {
+                try {
+                    org.telegram.ui.Components.BulletinFactory.of(ProfileActivity2.this)
+                            .createSimpleBulletin(R.raw.contact_check, leftBadgeDesc)
+                            .show();
+                } catch (Throwable ignore) {}
+            } : null);
             title.setRightDrawableOnClick(hudgramSelf ? v -> {
                 try {
                     org.telegram.ui.Components.BulletinFactory.of(ProfileActivity2.this)
@@ -933,6 +1023,11 @@ public class ProfileActivity2 extends BaseFragment implements
             } : null);
             if (walletCard != null && (self || user.id == getUserConfig().getClientUserId())) {
                 walletCard.bind(currentAccount);
+            }
+            if (walletPill != null) {
+                boolean show = (self || user.id == getUserConfig().getClientUserId()) && walletCard != null;
+                walletPill.setVisibility(show ? View.VISIBLE : View.GONE);
+                if (show) updateWalletPill();
             }
             if (self) {
                 subtitle.setText(getString(R.string.Online));
@@ -953,7 +1048,10 @@ public class ProfileActivity2 extends BaseFragment implements
             }
         } else if (chat != null) {
             title.setText(chat.title);
+            title.setLeftDrawable(null);
+            title.setLeftDrawableOnClick(null);
             title.setRightDrawable(null);
+            title.setRightDrawableOnClick(null);
             if (chat.megagroup) {
                 if (onlineCount > 1 && chatInfo != null && chatInfo.participants_count != 0) {
                     subtitle.setText(String.format("%s, %s", formatPluralString("Members", chatInfo.participants_count), formatPluralString("OnlineCount", Math.min(onlineCount, chatInfo.participants_count))));

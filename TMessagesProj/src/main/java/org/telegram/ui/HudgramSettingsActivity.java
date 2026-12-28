@@ -135,7 +135,7 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Профиль v2 (эксперимент)", v -> toggleProfileV2());
         addRow(context, "Открыть профиль v2 (тест)", v -> openProfileV2Preview());
         addRow(context, "Чёрно-красная тема (HUDGRAM RED)", v -> applyHudgramRedTheme());
-        addInfo(context, "Профиль v2 сейчас в тестовом режиме: открывается отдельным экраном-превью. Основной профиль не заменяется автоматически, чтобы не ломать совместимость.");
+        addInfo(context, "Профиль v2 применяется к обычным профилям (свой и чужие пользователи/чаты) при включённом флаге. Для служебных экранов (подарки, темы, сохранённые, шифрованные чаты, отчёты) остаётся классический профиль.");
 
         addHeader(context, "ПРОФИЛЬ / АККАУНТ");
         addRow(context, "Сменить номер (визуально)", v -> setVisualPhoneNumber());

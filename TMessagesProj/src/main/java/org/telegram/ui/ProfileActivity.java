@@ -2088,26 +2088,42 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         scrimBlur3Factory.setLinkedViewsRef(new ReferenceList<>());
     }
 
-    private boolean shouldUseHudgramProfileV2() {
+    public static boolean shouldUseHudgramProfileV2(Bundle args) {
         try {
-            android.content.Context ctx = getParentActivity();
-            if (ctx == null) ctx = org.telegram.messenger.ApplicationLoader.applicationContext;
+            android.content.Context ctx = org.telegram.messenger.ApplicationLoader.applicationContext;
             if (!HudgramSettingsActivity.isProfileV2Enabled(ctx)) return false;
-            if (arguments == null) return false;
-            if (myProfile) return false;
-            if (saved) return false;
-            if (isTopic) return false;
-            if (openGifts || openGiftsUpgradable || openGiftsCollection != 0) return false;
-            if (openCommonChats) return false;
-            if (expandPhoto) return false;
-            if (reportReactionMessageId != 0) return false;
-            if (reportSpam) return false;
-            long did = arguments.getLong("dialog_id", 0);
+            if (args == null) return false;
+            if (args.getBoolean("saved", false)) return false;
+            if (args.getLong("topic_id", 0) != 0) return false;
+            if (args.getBoolean("open_gifts", false) || args.getBoolean("open_gifts_upgradable", false) || args.getInt("open_gifts_collection", 0) != 0) return false;
+            if (args.getBoolean("open_common", false)) return false;
+            if (args.getBoolean("similar", false)) return false;
+            if (args.getBoolean("expandPhoto", false)) return false;
+            if (args.getInt("report_reaction_message_id", 0) != 0) return false;
+            if (args.getBoolean("reportSpam", false)) return false;
+            boolean hasMainTabs = args.getBoolean("hasMainTabs", false);
+            long did = args.getLong("dialog_id", 0);
+            if (did == 0) {
+                long uid = args.getLong("user_id", 0);
+                long cid = args.getLong("chat_id", 0);
+                if (uid != 0) did = uid;
+                else if (cid != 0) did = -cid;
+            }
             if (did != 0 && org.telegram.messenger.DialogObject.isEncryptedDialog(did)) return false;
-            if (getClass() != ProfileActivity.class) return false;
             return true;
         } catch (Throwable ignore) {
             return false;
+        }
+    }
+
+    public static BaseFragment maybeSwapToHudgramProfileV2(BaseFragment fragment) {
+        try {
+            if (fragment == null || fragment.getClass() != ProfileActivity.class) return fragment;
+            Bundle args = fragment.getArguments();
+            if (!shouldUseHudgramProfileV2(args)) return fragment;
+            return new ProfileActivity2(new Bundle(args));
+        } catch (Throwable ignore) {
+            return fragment;
         }
     }
 
@@ -2140,20 +2156,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 currentExpandAnimatorValue = 1f;
                 needSendMessage = true;
             }
-        }
-        if (shouldUseHudgramProfileV2()) {
-            final android.os.Bundle args = new android.os.Bundle(arguments);
-            if (getParentLayout() != null) {
-                AndroidUtilities.runOnUIThread(() -> {
-                    try {
-                        if (getParentLayout() != null) {
-                            getParentLayout().presentFragment(new ProfileActivity2(args), true);
-                        }
-                    } catch (Throwable ignore) {}
-                });
-                return false;
-            }
-            // no parent layout yet: fall back to legacy profile for this open
         }
         if (userId != 0) {
             dialogId = arguments.getLong("dialog_id", 0);
@@ -11504,6 +11506,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 } : null);
                 Drawable leftIcon = currentEncryptedChat != null ? getLockIconDrawable() : null;
                 boolean rightIconIsPremium = false, rightIconIsStatus = false;
+                boolean hudgramDevBadge = false;
+                boolean hudgramLeftBadge = false;
                 nameTextView[a].setRightDrawableOutside(a == 0);
                 if (a == 0 && !copyFromChatActivity) {
                     if (user.scam || user.fake) {
@@ -11513,6 +11517,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (user.id == getUserConfig().getClientUserId() && HudgramBadges.isVerificationActive(getContext())) {
                             nameTextView[a].setRightDrawable2(HudgramBadges.createDeveloperBadge(getContext()));
                             nameTextViewRightDrawable2ContentDescription = "Разработчик Hudgram";
+                            hudgramDevBadge = true;
                         } else {
                             nameTextView[a].setRightDrawable2(getVerifiedCrossfadeDrawable(a));
                             nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.AccDescrVerified);
@@ -11544,6 +11549,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else if (user.verified) {
                         if (user.id == getUserConfig().getClientUserId() && HudgramBadges.isVerificationActive(getContext())) {
                             nameTextView[a].setRightDrawable2(HudgramBadges.createDeveloperBadge(getContext()));
+                            hudgramDevBadge = true;
                         } else {
                             nameTextView[a].setRightDrawable2(getVerifiedCrossfadeDrawable(a));
                         }
@@ -11573,6 +11579,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (hudgramBadge != null) {
                         nameTextView[a].setLeftDrawableOutside(true);
                         leftIcon = hudgramBadge;
+                        hudgramLeftBadge = true;
                     } else {
                         nameTextView[a].setLeftDrawableOutside(false);
                     }
@@ -11580,6 +11587,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     nameTextView[a].setLeftDrawableOutside(false);
                 }
                 nameTextView[a].setLeftDrawable(leftIcon);
+                final String hudgramLeftDesc = String.valueOf(HudgramBadges.getContentDescription(getContext(), HudgramBadges.getSelfVerificationMode(getContext())));
+                nameTextView[a].setLeftDrawableOnClick(hudgramLeftBadge ? v -> {
+                    try {
+                        BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(R.raw.contact_check, hudgramLeftDesc).show();
+                    } catch (Throwable ignore) {}
+                } : null);
+                nameTextView[a].setRightDrawable2OnClick(hudgramDevBadge ? v -> {
+                    try {
+                        BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(R.raw.contact_check, "разработчик hudgram").show();
+                    } catch (Throwable ignore) {}
+                } : null);
                 if (a == 1 && (rightIconIsStatus || rightIconIsPremium)) {
                     nameTextView[a].setRightDrawableOutside(true);
                 }
@@ -11842,8 +11860,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 nameTextView[a].setLeftDrawableOutside(false);
                 nameTextView[a].setLeftDrawable(null);
+                nameTextView[a].setLeftDrawableOnClick(null);
                 nameTextView[a].setRightDrawableOutside(a == 0);
                 nameTextView[a].setRightDrawableOnClick(null);
+                nameTextView[a].setRightDrawable2OnClick(null);
                 if (a != 0) {
                     if (chat.scam || chat.fake) {
                         nameTextView[a].setRightDrawable2(getScamDrawable(chat.scam ? 0 : 1));

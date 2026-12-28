@@ -2180,23 +2180,18 @@ public final class HudgramLocalGifts {
     }
 
     private static int[] pickBackdropColors(String slug, int index, String name) {
-        // deterministic pleasant palettes: center, edge, pattern, text
-        int[][] palettes = new int[][] {
-                {0xFF5EA8FF, 0xFF1F4F99, 0x66FFFFFF, 0xFFFFFFFF},
-                {0xFFFF8FB1, 0xFF8A2E52, 0x66FFFFFF, 0xFFFFFFFF},
-                {0xFF7ED98F, 0xFF2E6B45, 0x66FFFFFF, 0xFFFFFFFF},
-                {0xFFFFC36A, 0xFF8A4B16, 0x66FFFFFF, 0xFFFFFFFF},
-                {0xFFB38CFF, 0xFF4D2E8A, 0x66FFFFFF, 0xFFFFFFFF},
-                {0xFF76D6E3, 0xFF1F6C7A, 0x66FFFFFF, 0xFFFFFFFF},
-                {0xFFFF7A7A, 0xFF7A1F2A, 0x66FFFFFF, 0xFFFFFFFF},
-                {0xFF9EA7B3, 0xFF3E4652, 0x66FFFFFF, 0xFFFFFFFF}
-        };
-        int h = Math.abs((slug + "|" + name + "|" + index).hashCode());
-        int[] p = palettes[h % palettes.length];
-        // make pattern color a softer tint of center
-        int center = p[0];
-        int pattern = (center & 0x00FFFFFF) | 0x33000000;
-        return new int[] { p[0], p[1], pattern, p[3] };
+        // Deterministic but varied backdrop colors per (gift,name). Avoid tiny fixed palette so upgrades don't look identical.
+        String key = String.valueOf(slug) + "|" + String.valueOf(name) + "|" + index;
+        int h = Math.abs(key.hashCode());
+        float hue = (h % 3600) / 10f;
+        float sat = 0.38f + ((h >>> 6) % 28) / 100f;      // 0.38..0.65
+        float valCenter = 0.72f + ((h >>> 11) % 18) / 100f; // 0.72..0.89
+        float valEdge = Math.max(0.24f, valCenter - 0.36f);
+        int center = android.graphics.Color.HSVToColor(new float[]{hue, Math.min(0.72f, sat), Math.min(0.92f, valCenter)});
+        int edge = android.graphics.Color.HSVToColor(new float[]{hue, Math.min(0.82f, sat + 0.12f), valEdge});
+        int pattern = (center & 0x00FFFFFF) | 0x3A000000;
+        int text = 0xFFFFFFFF;
+        return new int[] { center, edge, pattern, text };
     }
 
     // --------------------- local state ---------------------

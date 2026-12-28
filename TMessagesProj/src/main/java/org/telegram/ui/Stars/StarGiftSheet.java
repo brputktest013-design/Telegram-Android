@@ -4979,8 +4979,8 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             can_craft_at = savedStarGift.can_craft_at;
         }
         if (HudgramLocalGifts.isLocalGift(gift)) {
-            // Hudgram local: allow craft only when explicitly marked craftable or when local craft flag is enabled.
-            return can_craft_at > 0 && HudgramLocalGifts.hasUsableModel(gift.gift_id);
+            // Hudgram local: local unique gifts are craftable whenever a real .tgs model exists.
+            return HudgramLocalGifts.hasUsableModel(gift.gift_id);
         }
         return can_craft_at > 0;
     }
@@ -5003,7 +5003,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             return false;
         }
         if (HudgramLocalGifts.isLocalGift(gift)) {
-            return can_craft_at > 0 && HudgramLocalGifts.hasUsableModel(gift.gift_id);
+            return HudgramLocalGifts.hasUsableModel(gift.gift_id);
         }
         final int now = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
         return can_craft_at > 0 && now >= can_craft_at;
@@ -6403,14 +6403,14 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         if (isLocalGift) {
             final long _localGiftId = localGiftId;
             AndroidUtilities.runOnUIThread(() -> {
+                // Hudgram local: upgrades are free locally (stars/premium are local-only).
                 if (stars > 0) {
-                    long bonus = StarsController.getInstance(currentAccount).getLocalStarsBonus();
-                    if (bonus < stars) {
-                        button.setLoading(false);
-                        getBulletinFactory().createSimpleBulletin(R.raw.error, formatString(R.string.UnknownErrorCode, "BALANCE_TOO_LOW")).ignoreDetach().show();
-                        return;
-                    }
-                    StarsController.getInstance(currentAccount).addLocalStarsBonus(-stars);
+                    try {
+                        long bonus = StarsController.getInstance(currentAccount).getLocalStarsBonus();
+                        if (bonus >= stars) {
+                            StarsController.getInstance(currentAccount).addLocalStarsBonus(-stars);
+                        }
+                    } catch (Throwable ignore) {}
                 }
                 if (messageObject != null && messageObject.messageOwner != null) {
                     org.telegram.ui.Stars.HudgramLocalGifts.markUpgraded(messageObject.getDialogId(), messageObject.getId(), _localGiftId);

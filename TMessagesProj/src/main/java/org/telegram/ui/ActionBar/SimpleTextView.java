@@ -98,6 +98,10 @@ public class SimpleTextView extends View implements Drawable.Callback {
     private int textHeight;
     public int rightDrawableX;
     public int rightDrawableY;
+    public int leftDrawableX;
+    public int leftDrawableY;
+    public int rightDrawable2X;
+    public int rightDrawable2Y;
     private boolean wasLayout;
 
     private boolean leftDrawableOutside, rightDrawableOutside;
@@ -128,7 +132,11 @@ public class SimpleTextView extends View implements Drawable.Callback {
     private boolean canHideRightDrawable;
     private boolean rightDrawableHidden;
     private OnClickListener rightDrawableOnClickListener;
+    private OnClickListener leftDrawableOnClickListener;
+    private OnClickListener rightDrawable2OnClickListener;
     private boolean maybeClick;
+    private boolean maybeLeftClick;
+    private boolean maybeClick2;
     private float touchDownX, touchDownY;
 
     private AnimatedEmojiSpan.EmojiGroupedSpans emojiStack;
@@ -863,6 +871,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                 y = getPaddingTop() + (textHeight - leftDrawable.getIntrinsicHeight()) / 2 + leftDrawableTopPadding;
             }
             leftDrawable.setBounds(x, y, x + leftDrawable.getIntrinsicWidth(), y + leftDrawable.getIntrinsicHeight());
+            leftDrawableX = x + (leftDrawable.getIntrinsicWidth() >> 1);
+            leftDrawableY = y + (leftDrawable.getIntrinsicHeight() >> 1);
             leftDrawable.draw(canvas);
             if ((gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT || (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.CENTER_HORIZONTAL) {
                 textOffsetX += drawablePadding + leftDrawable.getIntrinsicWidth();
@@ -930,6 +940,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                 y = getPaddingTop() + (textHeight - dh) / 2 + rightDrawableTopPadding;
             }
             rightDrawable2.setBounds(x, y, x + dw, y + dh);
+            rightDrawable2X = x + (dw >> 1);
+            rightDrawable2Y = y + (dh >> 1);
             rightDrawable2.draw(canvas);
             totalWidth += drawablePadding + dw;
         }
@@ -945,6 +957,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                     y = getPaddingTop() + (textHeight - leftDrawable.getIntrinsicHeight()) / 2 + leftDrawableTopPadding;
                 }
                 leftDrawable.setBounds(x, y, x + leftDrawable.getIntrinsicWidth(), y + leftDrawable.getIntrinsicHeight());
+                leftDrawableX = x + (leftDrawable.getIntrinsicWidth() >> 1);
+                leftDrawableY = y + (leftDrawable.getIntrinsicHeight() >> 1);
                 leftDrawable.draw(canvas);
             }
             if (rightDrawable != null && !rightDrawableOutside) {
@@ -976,6 +990,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                     y = getPaddingTop() + (textHeight - dh) / 2 + rightDrawableTopPadding;
                 }
                 rightDrawable2.setBounds(x, y, x + dw, y + dh);
+            rightDrawable2X = x + (dw >> 1);
+            rightDrawable2Y = y + (dh >> 1);
                 rightDrawable2.draw(canvas);
             }
         }
@@ -1071,6 +1087,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                     y = getPaddingTop() + (textHeight - dh) / 2 + rightDrawableTopPadding;
                 }
                 rightDrawable2.setBounds(x, y, x + dw, y + dh);
+            rightDrawable2X = x + (dw >> 1);
+            rightDrawable2Y = y + (dh >> 1);
                 rightDrawable2.draw(canvas);
                 totalWidth += drawablePadding + dw;
             }
@@ -1115,6 +1133,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                 y = getPaddingTop() + (textHeight - dh) / 2 + leftDrawableTopPadding;
             }
             leftDrawable.setBounds(x, y, x + dw, y + dh);
+            leftDrawableX = x + (dw >> 1);
+            leftDrawableY = y + (dh >> 1);
             leftDrawable.draw(canvas);
         }
         if (rightDrawable != null && rightDrawableOutside) {
@@ -1149,6 +1169,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                 y = getPaddingTop() + (textHeight - dh) / 2 + rightDrawableTopPadding;
             }
             rightDrawable2.setBounds(x, y, x + dw, y + dh);
+            rightDrawable2X = x + (dw >> 1);
+            rightDrawable2Y = y + (dh >> 1);
             rightDrawable2.draw(canvas);
         }
     }
@@ -1328,38 +1350,108 @@ public class SimpleTextView extends View implements Drawable.Callback {
         rightDrawableOnClickListener = onClickListener;
     }
 
+    public void setLeftDrawableOnClick(OnClickListener onClickListener) {
+        leftDrawableOnClickListener = onClickListener;
+    }
+
+    public void setRightDrawable2OnClick(OnClickListener onClickListener) {
+        rightDrawable2OnClickListener = onClickListener;
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (rightDrawableOnClickListener != null && rightDrawable != null) {
-            AndroidUtilities.rectTmp.set(rightDrawableX - dp(16), rightDrawableY - dp(16), rightDrawableX + dp(16), rightDrawableY + dp(16));
-            if (event.getAction() == MotionEvent.ACTION_DOWN && AndroidUtilities.rectTmp.contains((int) event.getX(), (int) event.getY())) {
-                maybeClick = true;
-                touchDownX = event.getX();
-                touchDownY = event.getY();
-                getParent().requestDisallowInterceptTouchEvent(true);
-                if (rightDrawable instanceof PressableDrawable) {
-                    ((PressableDrawable) rightDrawable).setPressed(true);
+        final boolean hasRight2Click = rightDrawable2OnClickListener != null && rightDrawable2 != null;
+        final boolean hasRightClick = rightDrawableOnClickListener != null && rightDrawable != null;
+        final boolean hasLeftClick = leftDrawableOnClickListener != null && leftDrawable != null;
+        if (hasRight2Click || hasRightClick || hasLeftClick) {
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                boolean hitRight2 = false, hitRight = false, hitLeft = false;
+                final int ex = (int) event.getX();
+                final int ey = (int) event.getY();
+                if (hasRight2Click) {
+                    AndroidUtilities.rectTmp.set(rightDrawable2X - dp(16), rightDrawable2Y - dp(16), rightDrawable2X + dp(16), rightDrawable2Y + dp(16));
+                    hitRight2 = AndroidUtilities.rectTmp.contains(ex, ey);
                 }
-            } else if (event.getAction() == MotionEvent.ACTION_MOVE && maybeClick) {
+                if (!hitRight2 && hasRightClick) {
+                    AndroidUtilities.rectTmp.set(rightDrawableX - dp(16), rightDrawableY - dp(16), rightDrawableX + dp(16), rightDrawableY + dp(16));
+                    hitRight = AndroidUtilities.rectTmp.contains(ex, ey);
+                }
+                if (!hitRight2 && !hitRight && hasLeftClick) {
+                    AndroidUtilities.rectTmp.set(leftDrawableX - dp(16), leftDrawableY - dp(16), leftDrawableX + dp(16), leftDrawableY + dp(16));
+                    hitLeft = AndroidUtilities.rectTmp.contains(ex, ey);
+                }
+                if (hitRight2 || hitRight || hitLeft) {
+                    maybeClick2 = hitRight2;
+                    maybeClick = hitRight;
+                    maybeLeftClick = hitLeft;
+                    touchDownX = event.getX();
+                    touchDownY = event.getY();
+                    if (getParent() != null) {
+                        getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                    if (hitRight2 && rightDrawable2 instanceof PressableDrawable) {
+                        ((PressableDrawable) rightDrawable2).setPressed(true);
+                    }
+                    if (hitRight && rightDrawable instanceof PressableDrawable) {
+                        ((PressableDrawable) rightDrawable).setPressed(true);
+                    }
+                    if (hitLeft && leftDrawable instanceof PressableDrawable) {
+                        ((PressableDrawable) leftDrawable).setPressed(true);
+                    }
+                }
+            } else if (event.getAction() == MotionEvent.ACTION_MOVE && (maybeClick2 || maybeClick || maybeLeftClick)) {
                 if (Math.abs(event.getX() - touchDownX) >= AndroidUtilities.touchSlop || Math.abs(event.getY() - touchDownY) >= AndroidUtilities.touchSlop) {
+                    maybeClick2 = false;
                     maybeClick = false;
-                    getParent().requestDisallowInterceptTouchEvent(false);
+                    maybeLeftClick = false;
+                    if (getParent() != null) {
+                        getParent().requestDisallowInterceptTouchEvent(false);
+                    }
+                    if (rightDrawable2 instanceof PressableDrawable) {
+                        ((PressableDrawable) rightDrawable2).setPressed(false);
+                    }
                     if (rightDrawable instanceof PressableDrawable) {
                         ((PressableDrawable) rightDrawable).setPressed(false);
+                    }
+                    if (leftDrawable instanceof PressableDrawable) {
+                        ((PressableDrawable) leftDrawable).setPressed(false);
                     }
                 }
             } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
-                if (maybeClick && event.getAction() == MotionEvent.ACTION_UP) {
-                    rightDrawableOnClickListener.onClick(this);
-                    if (rightDrawable instanceof PressableDrawable) {
-                        ((PressableDrawable) rightDrawable).setPressed(false);
+                boolean handled = false;
+                if (event.getAction() == MotionEvent.ACTION_UP) {
+                    if (maybeClick2 && hasRight2Click) {
+                        rightDrawable2OnClickListener.onClick(this);
+                        handled = true;
+                    } else if (maybeClick && hasRightClick) {
+                        rightDrawableOnClickListener.onClick(this);
+                        handled = true;
+                    } else if (maybeLeftClick && hasLeftClick) {
+                        leftDrawableOnClickListener.onClick(this);
+                        handled = true;
                     }
                 }
+                maybeClick2 = false;
                 maybeClick = false;
-                getParent().requestDisallowInterceptTouchEvent(false);
+                maybeLeftClick = false;
+                if (getParent() != null) {
+                    getParent().requestDisallowInterceptTouchEvent(false);
+                }
+                if (rightDrawable2 instanceof PressableDrawable) {
+                    ((PressableDrawable) rightDrawable2).setPressed(false);
+                }
+                if (rightDrawable instanceof PressableDrawable) {
+                    ((PressableDrawable) rightDrawable).setPressed(false);
+                }
+                if (leftDrawable instanceof PressableDrawable) {
+                    ((PressableDrawable) leftDrawable).setPressed(false);
+                }
+                if (handled) {
+                    return true;
+                }
             }
         }
-        return super.onTouchEvent(event) || maybeClick;
+        return super.onTouchEvent(event) || maybeClick || maybeLeftClick || maybeClick2;
     }
 
     public static interface PressableDrawable {
