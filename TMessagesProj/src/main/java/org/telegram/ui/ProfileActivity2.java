@@ -227,6 +227,32 @@ public class ProfileActivity2 extends BaseFragment implements
     private boolean hoursExpanded;
     private boolean hoursShownMine;
 
+    // Hudgram: profile v2 accent from collectible emoji status background
+    private int statusColor1;
+    private int statusColor2;
+    private boolean hasStatusColor;
+
+    private void updateStatusColors() {
+        hasStatusColor = false;
+        statusColor1 = 0;
+        statusColor2 = 0;
+        try {
+            TLRPC.EmojiStatus status = null;
+            if (user != null) status = user.emoji_status;
+            else if (chat != null) status = chat.emoji_status;
+            if (status instanceof TLRPC.TL_emojiStatusCollectible) {
+                TLRPC.TL_emojiStatusCollectible s = (TLRPC.TL_emojiStatusCollectible) status;
+                statusColor1 = s.center_color | 0xFF000000;
+                statusColor2 = s.edge_color | 0xFF000000;
+                hasStatusColor = true;
+            }
+        } catch (Throwable ignore) {}
+    }
+
+    private int profileAccentColor() {
+        return hasStatusColor ? statusColor2 : getThemedColor(Theme.key_avatar_backgroundActionBarBlue);
+    }
+
     @Override
     public View createView(Context context) {
         actionBar.setCastShadows(false);
@@ -451,7 +477,7 @@ public class ProfileActivity2 extends BaseFragment implements
         title.setTranslationY(lerp3(dpf2(8.333f), dpf2(114), h - dpf2(32) - title.getHeight(), top));
         final float titleAvailableWidth = width - lerp3(dpf2(118 + 32), dpf2(32 + 32), dpf2(18.66f + 18.66f), top);
         title.setRightPadding((int) (Math.max(0, (width - dpf2(18.66f + 18.66f)) * titleScale - titleAvailableWidth) / titleScale));
-        title.setTextColor(lerpColor3(
+        title.setTextColor(hasStatusColor ? 0xFFFFFFFF : lerpColor3(
             getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
             getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
             0xFFFFFFFF,
@@ -463,7 +489,7 @@ public class ProfileActivity2 extends BaseFragment implements
         subtitle.setTranslationY(lerp3(dpf2(31), dpf2(143.66f), h - dpf2(12) - subtitle.getHeight(), top));
         final float subtitleAvailableWidth = width - lerp3(dpf2(118 + 32), dpf2(32 + 32), dpf2(18.66f + 18.66f), top);
         subtitle.setRightPadding((int) Math.max(0, (width - dpf2(18.66f + 18.66f)) - subtitleAvailableWidth));
-        subtitle.setTextColor(lerpColor3(
+        subtitle.setTextColor(hasStatusColor ? multAlpha(0xFFFFFFFF, 0.85f) : lerpColor3(
             getThemedColor(Theme.key_windowBackgroundWhiteGrayText),
             getThemedColor(Theme.key_windowBackgroundWhiteGrayText),
             multAlpha(0xFFFFFFFF, 0.85f),
@@ -494,6 +520,129 @@ public class ProfileActivity2 extends BaseFragment implements
     private static final int ID_NOTE = 11;
     private static final int ID_WALLET = 12;
 
+    private ProfileButtonsView buttonsRow;
+
+    private class ProfileButtonsView extends android.widget.LinearLayout {
+        public ProfileButtonsView(Context context) {
+            super(context);
+            setOrientation(HORIZONTAL);
+            setPadding(dp(8), dp(4), dp(8), dp(4));
+            setClipToPadding(false);
+        }
+        public void bind() {
+            removeAllViews();
+            boolean isUser = user != null;
+            boolean isChat = chat != null;
+            if (isUser && !self && user.id != getUserConfig().getClientUserId()) {
+                addBtn(R.drawable.msg_msg2, getString(R.string.AccDescrOpenChat), v -> openChat());
+                addBtn(R.drawable.msg_calls, getString(R.string.Call), v -> startCall(false));
+                addBtn(R.drawable.msg_video, getString(R.string.VideoCall), v -> startCall(true));
+                addBtn(R.drawable.input_notify_on, getString(R.string.Notifications), v -> openNotifications());
+                addBtn(R.drawable.input_gift_s, getString(R.string.SendGift), v -> openGift());
+                addBtn(R.drawable.msg_share, getString(R.string.StickersShare), v -> shareContact());
+            } else if (isUser) {
+                addBtn(R.drawable.menu_premium_main, getString(R.string.ProfileStories), v -> openMyStories());
+                addBtn(R.drawable.input_gift_s, getString(R.string.Gifts), v -> openGift());
+                addBtn(R.drawable.msg_share, getString(R.string.StickersShare), v -> shareContact());
+                addBtn(R.drawable.msg_edit, getString(R.string.Edit), v -> openEditProfile());
+            } else if (isChat) {
+                addBtn(R.drawable.msg_msg2, getString(R.string.AccDescrOpenChat), v -> openChat());
+                addBtn(R.drawable.input_notify_on, getString(R.string.Notifications), v -> openNotifications());
+                addBtn(R.drawable.msg_share, getString(R.string.StickersShare), v -> shareContact());
+                addBtn(R.drawable.msg_discussion, getString(R.string.Info), v -> openProfileInfo());
+            }
+        }
+        private void addBtn(int icon, CharSequence text, View.OnClickListener click) {
+            android.widget.LinearLayout b = new android.widget.LinearLayout(getContext());
+            b.setOrientation(android.widget.LinearLayout.VERTICAL);
+            b.setGravity(Gravity.CENTER);
+            b.setPadding(dp(2), dp(10), dp(2), dp(10));
+            android.widget.ImageView iv = new android.widget.ImageView(getContext());
+            iv.setImageResource(icon);
+            int accent = hasStatusColor ? profileAccentColor() : getThemedColor(Theme.key_featuredStickers_buttonText);
+            iv.setColorFilter(new android.graphics.PorterDuffColorFilter(accent, android.graphics.PorterDuff.Mode.SRC_IN));
+            b.addView(iv, LayoutHelper.createLinear(24, 24, Gravity.CENTER));
+            android.widget.TextView tv = new android.widget.TextView(getContext());
+            tv.setText(text);
+            tv.setTextSize(11);
+            tv.setMaxLines(1);
+            tv.setEllipsize(TextUtils.TruncateAt.END);
+            tv.setGravity(Gravity.CENTER);
+            tv.setTextColor(accent);
+            b.addView(tv, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 0, 5, 0, 0));
+            int bg = hasStatusColor ? android.graphics.Color.argb(45, 255, 255, 255) : getThemedColor(Theme.key_listSelector);
+            int pressed = hasStatusColor ? android.graphics.Color.argb(80, 255, 255, 255) : Theme.multAlpha(getThemedColor(Theme.key_listSelector), 2f);
+            b.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(18), bg, pressed));
+            b.setClickable(true);
+            b.setOnClickListener(click);
+            addView(b, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, 4, 0, 4, 0));
+        }
+    }
+
+    private void openChat() {
+        if (user != null) presentFragment(org.telegram.ui.ChatActivity.of(user.id));
+        else if (chat != null) presentFragment(org.telegram.ui.ChatActivity.of(-chat.id));
+    }
+    private void startCall(boolean video) {
+        if (user == null || getParentActivity() == null) return;
+        try {
+            org.telegram.ui.Components.voip.VoIPHelper.startCall(user, video, user.video_calls_available, getParentActivity(), userInfo, getAccountInstance());
+        } catch (Throwable ignore) {}
+    }
+    private void openNotifications() {
+        if (getParentActivity() == null) return;
+        try {
+            Bundle args = new Bundle();
+            if (user != null) args.putLong("dialog_id", user.id);
+            else if (chat != null) args.putLong("dialog_id", -chat.id);
+            presentFragment(new org.telegram.ui.ProfileNotificationsActivity(args));
+        } catch (Throwable ignore) {}
+    }
+    private void openGift() {
+        if (getParentActivity() == null) return;
+        try {
+            if (user != null) {
+                // safe fallback: open dialog where gift/send flow is available
+                presentFragment(org.telegram.ui.ChatActivity.of(user.id));
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.SendGift)).show();
+            } else if (chat != null) {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.Gifts)).show();
+            }
+        } catch (Throwable ignore) {
+            try { BulletinFactory.of(this).createErrorBulletin("Gift screen unavailable"); } catch (Throwable ignore2) {}
+        }
+    }
+    private void shareContact() {
+        try {
+            String link;
+            if (user != null) {
+                String username = UserObject.getPublicUsername(user);
+                link = !TextUtils.isEmpty(username) ? "https://" + getMessagesController().linkPrefix + "/" + username : null;
+            } else if (chat != null) {
+                String username = ChatObject.getPublicUsername(chat);
+                link = !TextUtils.isEmpty(username) ? "https://" + getMessagesController().linkPrefix + "/" + username : null;
+            } else link = null;
+            if (link != null) {
+                showDialog(new org.telegram.ui.Components.ShareAlert(getParentActivity(), null, link, false, link, false));
+            } else {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.LinkCopied)).show();
+            }
+        } catch (Throwable ignore) {}
+    }
+    private void openMyStories() {
+        try {
+            if (getParentActivity() != null && getMessagesController().getStoriesController().hasSelfStories()) {
+                getOrCreateStoryViewer().doOnAnimationReady(() -> getOrCreateStoryViewer().open(getContext(), null, 0, null));
+            }
+        } catch (Throwable ignore) {}
+    }
+    private void openEditProfile() {
+        try { presentFragment(new org.telegram.ui.SettingsActivity()); } catch (Throwable ignore) {}
+    }
+    private void openProfileInfo() {
+        try { BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.Info)).show(); } catch (Throwable ignore) {}
+    }
+
     private boolean isSection(View view) {
         if (view == null) return false;
         final int id = view.getId();
@@ -503,8 +652,12 @@ public class ProfileActivity2 extends BaseFragment implements
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asSpace(ID_TOP_EXPANDED, dp(152)));
         items.add(UItem.asSpace(ID_TOP_DEFAULT, dp(122)));
-        items.add(UItem.asSpace(ID_BUTTONS, dp(58)));
-        items.add(UItem.asSpace(ID_MUSIC, dp(30)));
+        if (buttonsRow == null) {
+            buttonsRow = new ProfileButtonsView(getContext());
+        }
+        buttonsRow.bind();
+        items.add(UItem.asCustom(ID_BUTTONS, buttonsRow));
+        items.add(UItem.asSpace(ID_MUSIC, dp(12)));
 
         if (user != null) {
             addPhoneRow(items);
@@ -754,6 +907,8 @@ public class ProfileActivity2 extends BaseFragment implements
     }
 
     public void updateInfo() {
+        updateStatusColors();
+        if (fragmentView != null) fragmentView.invalidate();
 
         if (user != null) {
             title.setText(UserObject.getUserName(user));
@@ -1061,10 +1216,34 @@ public class ProfileActivity2 extends BaseFragment implements
     private class ContainerView extends SizeNotifierFrameLayout implements NestedScrollingParent3 {
 
         private NestedScrollingParentHelper nestedScrollingParentHelper;
+        private final Paint statusBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint glassPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         public ContainerView(Context context) {
             super(context);
             nestedScrollingParentHelper = new NestedScrollingParentHelper(this);
+        }
+
+        @Override
+        protected void dispatchDraw(Canvas canvas) {
+            if (hasStatusColor) {
+                int w = getMeasuredWidth();
+                int h = getMeasuredHeight();
+                int headerH = Math.max(dp(360), (int) (w * 1.0f));
+                android.graphics.LinearGradient g = new android.graphics.LinearGradient(0, 0, 0, headerH,
+                        statusColor1, statusColor2, android.graphics.Shader.TileMode.CLAMP);
+                statusBgPaint.setShader(g);
+                canvas.drawRect(0, 0, w, h, statusBgPaint);
+                // glassy dark veil over whole profile
+                glassPaint.setColor(android.graphics.Color.argb(70, 255, 255, 255));
+                canvas.drawRect(0, 0, w, h, glassPaint);
+                // fade bottom into theme background for readability
+                Paint fade = new Paint();
+                fade.setShader(new android.graphics.LinearGradient(0, headerH - dp(160), 0, headerH + dp(60),
+                        0x00000000, getThemedColor(Theme.key_windowBackgroundWhite), android.graphics.Shader.TileMode.CLAMP));
+                canvas.drawRect(0, Math.max(0, headerH - dp(160)), w, Math.min(h, headerH + dp(60)), fade);
+            }
+            super.dispatchDraw(canvas);
         }
 
         @Override
