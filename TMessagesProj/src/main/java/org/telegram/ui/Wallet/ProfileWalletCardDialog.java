@@ -8,6 +8,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Dialog;
 import android.graphics.Bitmap;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -45,13 +46,6 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.ProfileBalanceView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
-import org.telegram.ui.Components.ScrimOptions;
-import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
-import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
-import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed;
-import org.telegram.utils.glass.source.GlassSourceBitmap;
-import org.telegram.ui.Components.blur3.utils.Blur3Utils;
-import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import org.telegram.ui.GradientClip;
 import org.telegram.ui.ProfileActivity;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
@@ -69,16 +63,10 @@ public class ProfileWalletCardDialog extends Dialog {
     private final boolean isSelf;
     private final RectF source = new RectF();
     private final FrameLayout root;
-    private final View blurView;
     private final WalletCardComponent card;
     private final WalletGiftStickers stickers;
     private final ProfileActivity.Button2 sendPill;
     private final TextView publicNote;
-    private final Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private final RectF blurBounds = new RectF();
-    private final GlassSourceBitmap buttonBlur = new GlassSourceBitmap();
-    private final BlurredBackgroundDrawableViewFactory buttonBlurFactory;
-    private Bitmap blurBitmap;
     private Insets insets = Insets.NONE;
     private float progress;
     private float clipTop;
@@ -130,8 +118,6 @@ public class ProfileWalletCardDialog extends Dialog {
                 }
                 stickers.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                         MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
-                blurView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                        MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
             }
 
             @Override
@@ -152,8 +138,6 @@ public class ProfileWalletCardDialog extends Dialog {
                 final int cardLeft = centerX - card.getMeasuredWidth() / 2;
                 card.layout(cardLeft, cardTop, cardLeft + card.getMeasuredWidth(), cardTop + card.getMeasuredHeight());
                 stickers.layout(0, 0, getWidth(), getHeight());
-                blurView.layout(0, 0, getWidth(), getHeight());
-                Blur3Utils.checkBitmapSourceMatrixScale(buttonBlur, this);
                 updateProgress();
             }
 
@@ -183,23 +167,6 @@ public class ProfileWalletCardDialog extends Dialog {
             }
 
         };
-        // Its own view: fading is a RenderNode alpha change, the bitmap draw is recorded once.
-        blurView = new View(getContext()) {
-            @Override
-            protected void onDraw(Canvas canvas) {
-                if (blurBitmap != null && !blurBitmap.isRecycled()) {
-                    blurBounds.set(0, 0, getWidth(), getHeight());
-                    canvas.drawBitmap(blurBitmap, null, blurBounds, blurPaint);
-                }
-            }
-
-            @Override
-            public boolean hasOverlappingRendering() {
-                return false;
-            }
-        };
-        blurView.setAlpha(0);
-        root.addView(blurView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         root.setClipChildren(false);
         root.setClipToPadding(false);
         root.setOnClickListener(v -> dismiss());
@@ -229,14 +196,11 @@ public class ProfileWalletCardDialog extends Dialog {
         stickers = new WalletGiftStickers(fragment, card, profileCard);
         root.addView(stickers, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
-        buttonBlurFactory = new BlurredBackgroundDrawableViewFactory(buttonBlur);
-        buttonBlurFactory.setSourceRootView(new ViewPositionWatcher(root), root);
         sendPill = new ProfileActivity.Button2(getContext());
-        BlurredBackgroundDrawable background = buttonBlurFactory.create(sendPill,
-                new BlurredBackgroundColorProviderThemed(fragment.getResourceProvider(), Theme.key_windowBackgroundWhite));
-        background.setPadding(dp(8));
-        background.setRadius(dp(22));
-        sendPill.setBackground(background);
+        GradientDrawable sendPillBackground = new GradientDrawable();
+        sendPillBackground.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, fragment.getResourceProvider()));
+        sendPillBackground.setCornerRadius(dp(22));
+        sendPill.setBackground(sendPillBackground);
         ScaleStateListAnimator.apply(sendPill, .02f, 1.2f);
         ButtonWithCounterView send = new ButtonWithCounterView(getContext(), fragment.getResourceProvider());
         send.setUseWrapContent(true);
@@ -294,14 +258,9 @@ public class ProfileWalletCardDialog extends Dialog {
         root.addView(publicNote, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
     }
 
-    /** Picks black or white note text by the brightness of the blur under it. */
+    /** Picks black or white note text to match the current theme. */
     private void updateNoteColor() {
-        boolean dark = Theme.isCurrentThemeDark();
-        if (blurBitmap != null && !blurBitmap.isRecycled() && root.getWidth() > 0 && root.getHeight() > 0) {
-            final int x = Utilities.clamp((int) ((publicNote.getLeft() + publicNote.getRight()) / 2f / root.getWidth() * blurBitmap.getWidth()), blurBitmap.getWidth() - 1, 0);
-            final int y = Utilities.clamp((int) ((publicNote.getTop() + publicNote.getBottom()) / 2f / root.getHeight() * blurBitmap.getHeight()), blurBitmap.getHeight() - 1, 0);
-            dark = AndroidUtilities.computePerceivedBrightness(blurBitmap.getPixel(x, y)) < .5f;
-        }
+        final boolean dark = Theme.isCurrentThemeDark();
         publicNote.setTextColor(Theme.multAlpha(dark ? Color.WHITE : Color.BLACK, .41f));
     }
 
@@ -359,7 +318,6 @@ public class ProfileWalletCardDialog extends Dialog {
         card.setUseGyroscope(gyroscope * settle);
         clipTop = Math.max(0, clipY * (1 - settle));
         anchor.setEjectProgress(slide);
-        blurView.setAlpha(progress);
         stickers.setAlpha(settle);
         sendPill.setAlpha(settle);
         publicNote.setAlpha(settle);
@@ -391,8 +349,8 @@ public class ProfileWalletCardDialog extends Dialog {
         WindowManager.LayoutParams params = window.getAttributes();
         params.width = params.height = ViewGroup.LayoutParams.MATCH_PARENT;
         params.gravity = Gravity.FILL;
-        params.dimAmount = 0;
-        params.flags &= ~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
+        params.dimAmount = 0.4f;
+        params.flags |= WindowManager.LayoutParams.FLAG_DIM_BEHIND;
         params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR
                 | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
@@ -408,23 +366,11 @@ public class ProfileWalletCardDialog extends Dialog {
     @Override
     public void show() {
         if (!AndroidUtilities.isSafeToShow(getContext())) return;
-        // Capture before attaching this window, so the card never enters its own blur.
-        ScrimOptions.makeGlobalBlurBitmaps((background, button) -> {
-            if (closed || dismissing) {
-                background.recycle();
-                button.recycle();
-                return;
-            }
-            background.recycle();
-            updateNoteColor();
-            buttonBlur.setBitmap(button);
-            root.post(() -> {
-                if (closed || dismissing) return;
-                Blur3Utils.checkBitmapSourceMatrixScale(buttonBlur, root);
-                buttonBlurFactory.invalidateAllLinkedViews();
-                card.whenMaterialReady(() -> {
-                    if (!closed && !dismissing) animateTo(1);
-                });
+        updateNoteColor();
+        root.post(() -> {
+            if (closed || dismissing) return;
+            card.whenMaterialReady(() -> {
+                if (!closed && !dismissing) animateTo(1);
             });
         });
         super.show();
@@ -485,9 +431,6 @@ public class ProfileWalletCardDialog extends Dialog {
         anchor.setEjectProgress(0);
         super.dismiss();
         stickers.dispose();
-        buttonBlur.setBitmap(null);
-        // Drop references after the window is detached; RenderThread may still hold the last frame.
-        blurBitmap = null;
         if (afterDismiss != null && fragment.getParentActivity() != null) {
             Runnable action = afterDismiss;
             afterDismiss = null;
