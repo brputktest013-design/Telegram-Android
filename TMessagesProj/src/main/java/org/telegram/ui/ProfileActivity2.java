@@ -220,7 +220,7 @@ public class ProfileActivity2 extends BaseFragment implements
     private int onlineCount = -1;
     private SimpleTextView title;
     private SimpleTextView subtitle;
-    private org.telegram.ui.Wallet.WalletProfileCard walletCard;
+    private org.telegram.ui.Components.ProfileBalanceView walletPill;
 
     private ImageLocation prevLoadedImageLocation;
 
@@ -251,6 +251,52 @@ public class ProfileActivity2 extends BaseFragment implements
 
     private int profileAccentColor() {
         return hasStatusColor ? statusColor2 : getThemedColor(Theme.key_avatar_backgroundActionBarBlue);
+    }
+
+    private boolean hasWallet() {
+        return user != null && (self || user.id == getUserConfig().getClientUserId());
+    }
+
+    private org.telegram.tgnet.tl.TL_wallet.card buildWalletCard() {
+        try {
+            if (userInfo != null && userInfo.wallet_card != null) return userInfo.wallet_card;
+        } catch (Throwable ignore) {}
+        try {
+            if (hasWallet()) {
+                org.telegram.ui.Wallet.GramWallet w = org.telegram.ui.Wallet.GramWallet.getInstance(currentAccount);
+                org.telegram.tgnet.tl.TL_wallet.card c = new org.telegram.tgnet.tl.TL_wallet.card();
+                c.balance = w.getBalance();
+                c.address = w.getAddress();
+                return c;
+            }
+        } catch (Throwable ignore) {}
+        return null;
+    }
+
+    private void updateWalletPill() {
+        if (walletPill == null) return;
+        try {
+            org.telegram.tgnet.tl.TL_wallet.card c = buildWalletCard();
+            if (c == null || !hasWallet()) {
+                walletPill.setVisibility(View.GONE);
+                return;
+            }
+            walletPill.setVisibility(View.VISIBLE);
+            walletPill.setBalance(c.balance);
+            walletPill.setButtonColor(getThemedColor(Theme.key_avatar_backgroundActionBarBlue), false);
+            walletPill.setParentExpanded(0f);
+            walletPill.updatePosition(AndroidUtilities.dp(12), AndroidUtilities.dp(37));
+            walletPill.invalidate();
+        } catch (Throwable ignore) {}
+    }
+
+    private void openWalletCard() {
+        if (getParentActivity() == null || walletPill == null) return;
+        try {
+            org.telegram.tgnet.tl.TL_wallet.card c = buildWalletCard();
+            if (c == null) return;
+            showDialog(new org.telegram.ui.Wallet.ProfileWalletCardDialog(this, walletPill, user, c));
+        } catch (Throwable ignore) {}
     }
 
     @Override
@@ -396,13 +442,10 @@ public class ProfileActivity2 extends BaseFragment implements
         container.addView(actionBar);
 
         try {
-            walletCard = new org.telegram.ui.Wallet.WalletProfileCard(context, currentAccount, () -> {
-                try {
-                    presentFragment(new org.telegram.ui.Wallet.WalletActivity());
-                } catch (Throwable ignore) {}
-            });
+            walletPill = new org.telegram.ui.Components.ProfileBalanceView(context, resourceProvider);
+            walletPill.setOnClickListener(v -> openWalletCard());
         } catch (Throwable ignore) {
-            walletCard = null;
+            walletPill = null;
         }
 
         updateLayout();
@@ -534,19 +577,19 @@ public class ProfileActivity2 extends BaseFragment implements
             boolean isUser = user != null;
             boolean isChat = chat != null;
             if (isUser && !self && user.id != getUserConfig().getClientUserId()) {
-                addBtn(R.drawable.msg_msg2, getString(R.string.AccDescrOpenChat), v -> openChat());
+                addBtn(R.drawable.msg_send, getString(R.string.AccDescrOpenChat), v -> openChat());
                 addBtn(R.drawable.msg_calls, getString(R.string.Call), v -> startCall(false));
                 addBtn(R.drawable.msg_video, getString(R.string.VideoCall), v -> startCall(true));
                 addBtn(R.drawable.input_notify_on, getString(R.string.Notifications), v -> openNotifications());
-                addBtn(R.drawable.input_gift_s, getString(R.string.SendGift), v -> openGift());
+                addBtn(R.drawable.input_gift_s, getString(R.string.SendAGift), v -> openGift());
                 addBtn(R.drawable.msg_share, getString(R.string.StickersShare), v -> shareContact());
             } else if (isUser) {
                 addBtn(R.drawable.menu_premium_main, getString(R.string.ProfileStories), v -> openMyStories());
-                addBtn(R.drawable.input_gift_s, getString(R.string.Gifts), v -> openGift());
+                addBtn(R.drawable.input_gift_s, getString(R.string.ProfileGifts), v -> openGift());
                 addBtn(R.drawable.msg_share, getString(R.string.StickersShare), v -> shareContact());
                 addBtn(R.drawable.msg_edit, getString(R.string.Edit), v -> openEditProfile());
             } else if (isChat) {
-                addBtn(R.drawable.msg_msg2, getString(R.string.AccDescrOpenChat), v -> openChat());
+                addBtn(R.drawable.msg_send, getString(R.string.AccDescrOpenChat), v -> openChat());
                 addBtn(R.drawable.input_notify_on, getString(R.string.Notifications), v -> openNotifications());
                 addBtn(R.drawable.msg_share, getString(R.string.StickersShare), v -> shareContact());
                 addBtn(R.drawable.msg_discussion, getString(R.string.Info), v -> openProfileInfo());
@@ -586,7 +629,7 @@ public class ProfileActivity2 extends BaseFragment implements
     private void startCall(boolean video) {
         if (user == null || getParentActivity() == null) return;
         try {
-            org.telegram.ui.Components.voip.VoIPHelper.startCall(user, video, user.video_calls_available, getParentActivity(), userInfo, getAccountInstance());
+            org.telegram.ui.Components.voip.VoIPHelper.startCall(user, video, userInfo != null && userInfo.video_calls_available, getParentActivity(), userInfo, getAccountInstance());
         } catch (Throwable ignore) {}
     }
     private void openNotifications() {
@@ -604,9 +647,9 @@ public class ProfileActivity2 extends BaseFragment implements
             if (user != null) {
                 // safe fallback: open dialog where gift/send flow is available
                 presentFragment(org.telegram.ui.ChatActivity.of(user.id));
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.SendGift)).show();
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.SendAGift)).show();
             } else if (chat != null) {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.Gifts)).show();
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.ProfileGifts)).show();
             }
         } catch (Throwable ignore) {
             try { BulletinFactory.of(this).createErrorBulletin("Gift screen unavailable"); } catch (Throwable ignore2) {}
@@ -632,7 +675,8 @@ public class ProfileActivity2 extends BaseFragment implements
     private void openMyStories() {
         try {
             if (getParentActivity() != null && getMessagesController().getStoriesController().hasSelfStories()) {
-                getOrCreateStoryViewer().doOnAnimationReady(() -> getOrCreateStoryViewer().open(getContext(), null, 0, null));
+                final long did = getDialogId();
+                getOrCreateStoryViewer().doOnAnimationReady(() -> getOrCreateStoryViewer().open(getContext(), did, null));
             }
         } catch (Throwable ignore) {}
     }
@@ -652,6 +696,14 @@ public class ProfileActivity2 extends BaseFragment implements
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asSpace(ID_TOP_EXPANDED, dp(152)));
         items.add(UItem.asSpace(ID_TOP_DEFAULT, dp(122)));
+        if (walletPill != null && hasWallet()) {
+            UItem walletItem = UItem.asCustom(ID_WALLET, walletPill);
+            walletItem.bind = v -> {
+                v.setTag(org.telegram.ui.Components.RecyclerListView.TAG_NOT_SECTION);
+                updateWalletPill();
+            };
+            items.add(walletItem);
+        }
         if (buttonsRow == null) {
             buttonsRow = new ProfileButtonsView(getContext());
         }
@@ -707,19 +759,6 @@ public class ProfileActivity2 extends BaseFragment implements
                 }
             }
             items.add(UItem.asSpace(dp(10)));
-        }
-
-        if (user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null) {
-            UItem walletItem = UItem.asCustom(ID_WALLET, walletCard);
-            walletItem.bind = v -> {
-                v.setTag(org.telegram.ui.Components.RecyclerListView.TAG_NOT_SECTION);
-                if (v instanceof android.view.ViewGroup) {
-                    ((android.view.ViewGroup) v).setClipToPadding(false);
-                }
-                walletCard.bind(currentAccount);
-            };
-            items.add(walletItem);
-            items.add(UItem.asSpace(dp(6)));
         }
 
         items.add(UItem.asSpace(dp(10)));
@@ -931,9 +970,7 @@ public class ProfileActivity2 extends BaseFragment implements
                             .show();
                 } catch (Throwable ignore) {}
             } : null);
-            if (walletCard != null && (self || user.id == getUserConfig().getClientUserId())) {
-                walletCard.bind(currentAccount);
-            }
+            updateWalletPill();
             if (self) {
                 subtitle.setText(getString(R.string.Online));
             } else if (dialogId == UserObject.VERIFY) {
@@ -1225,23 +1262,20 @@ public class ProfileActivity2 extends BaseFragment implements
         }
 
         @Override
-        protected void dispatchDraw(Canvas canvas) {
+        protected void dispatchDraw(@NonNull Canvas canvas) {
+            drawBackground(canvas);
             if (hasStatusColor) {
                 int w = getMeasuredWidth();
                 int h = getMeasuredHeight();
                 int headerH = Math.max(dp(360), (int) (w * 1.0f));
-                android.graphics.LinearGradient g = new android.graphics.LinearGradient(0, 0, 0, headerH,
-                        statusColor1, statusColor2, android.graphics.Shader.TileMode.CLAMP);
-                statusBgPaint.setShader(g);
-                canvas.drawRect(0, 0, w, h, statusBgPaint);
-                // glassy dark veil over whole profile
-                glassPaint.setColor(android.graphics.Color.argb(70, 255, 255, 255));
-                canvas.drawRect(0, 0, w, h, glassPaint);
-                // fade bottom into theme background for readability
-                Paint fade = new Paint();
-                fade.setShader(new android.graphics.LinearGradient(0, headerH - dp(160), 0, headerH + dp(60),
+                int bottom = Math.min(h, headerH);
+                statusBgPaint.setShader(new android.graphics.LinearGradient(0, 0, 0, bottom,
+                        statusColor1, statusColor2, android.graphics.Shader.TileMode.CLAMP));
+                canvas.drawRect(0, 0, w, bottom, statusBgPaint);
+                Paint fade = new Paint(Paint.ANTI_ALIAS_FLAG);
+                fade.setShader(new android.graphics.LinearGradient(0, Math.max(0, bottom - dp(120)), 0, bottom,
                         0x00000000, getThemedColor(Theme.key_windowBackgroundWhite), android.graphics.Shader.TileMode.CLAMP));
-                canvas.drawRect(0, Math.max(0, headerH - dp(160)), w, Math.min(h, headerH + dp(60)), fade);
+                canvas.drawRect(0, Math.max(0, bottom - dp(120)), w, bottom, fade);
             }
             super.dispatchDraw(canvas);
         }
@@ -1358,11 +1392,6 @@ public class ProfileActivity2 extends BaseFragment implements
             blurCanvas.restore();
         }
 
-        @Override
-        protected void dispatchDraw(@NonNull Canvas canvas) {
-            drawBackground(canvas);
-            super.dispatchDraw(canvas);
-        }
     }
 
 

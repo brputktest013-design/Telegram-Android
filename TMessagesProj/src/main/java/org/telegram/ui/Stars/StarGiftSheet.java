@@ -1117,8 +1117,8 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     if (giftUnique.resell_amount != null && !giftUnique.resell_amount.isEmpty()) {
                         AmountUtils.Amount a = giftUnique.getResellAmount(giftUnique.resale_ton_only ? AmountUtils.Currency.TON : AmountUtils.Currency.STARS);
                         price = (a.currency == AmountUtils.Currency.TON ? "TON " : "⭐ ") + StarsIntroActivity.formatStarsAmount(a.toTl(), 1, ',');
-                    } else if (giftUnique.last_sale_on_fragment_stars > 0) {
-                        price = "⭐ " + LocaleController.formatNumber(giftUnique.last_sale_on_fragment_stars, ',');
+                    } else if (giftUnique.last_sale_date > 0) {
+                        price = LocaleController.formatYearMonthDay(giftUnique.last_sale_date, true);
                     } else {
                         price = "нет цены";
                     }

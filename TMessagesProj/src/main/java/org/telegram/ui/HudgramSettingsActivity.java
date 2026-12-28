@@ -463,7 +463,7 @@ public class HudgramSettingsActivity extends BaseFragment {
                     try {
                         org.telegram.ui.Stars.HudgramLocalGifts.clearLocalData(true);
                         org.telegram.ui.Components.BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "Локальные данные Hudgram очищены").show();
-                        updateValueLabels();
+                        refresh();
                     } catch (Throwable e) {
                         org.telegram.ui.Components.BulletinFactory.of(this).createErrorBulletin("Ошибка очистки");
                     }

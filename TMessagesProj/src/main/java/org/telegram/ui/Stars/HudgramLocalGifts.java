@@ -865,7 +865,6 @@ public final class HudgramLocalGifts {
             o.put("document_id", s.document_id);
             o.put("slug", s.slug);
             o.put("title", s.title);
-            o.put("subtitle", s.subtitle);
             o.put("until", s.until);
             o.put("pattern_document_id", s.pattern_document_id);
             o.put("center_color", s.center_color);
@@ -890,7 +889,6 @@ public final class HudgramLocalGifts {
             s.document_id = o.optLong("document_id", 0);
             s.slug = o.optString("slug", "");
             s.title = o.optString("title", "");
-            s.subtitle = o.optString("subtitle", "");
             s.until = o.optInt("until", 0);
             s.pattern_document_id = o.optLong("pattern_document_id", 0);
             s.center_color = o.optInt("center_color", 0);
@@ -901,7 +899,6 @@ public final class HudgramLocalGifts {
             if (s.collectible_id != 0) s.flags |= 1;
             if (!TextUtils.isEmpty(s.title)) s.flags |= 2;
             if (!TextUtils.isEmpty(s.slug)) s.flags |= 4;
-            if (!TextUtils.isEmpty(s.subtitle)) s.flags |= 32;
             return s;
         } catch (Throwable e) {
             return null;
