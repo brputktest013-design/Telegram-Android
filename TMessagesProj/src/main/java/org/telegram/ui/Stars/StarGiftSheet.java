@@ -5921,9 +5921,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         }
         if (__localUpgrade && paid_stars <= 0) {
             try {
-                long __s = 0;
-                org.telegram.ui.Stars.HudgramLocalGifts.GiftDef __def = org.telegram.ui.Stars.HudgramLocalGifts.getDef(gift_id);
-                if (__def != null) __s = __def.upgradeStars > 0 ? __def.upgradeStars : 25;
+                long __s = org.telegram.ui.Stars.HudgramLocalGifts.getLocalUpgradeStars(gift_id);
                 if (__s > 0) paid_stars = __s;
             } catch (Throwable ignore) {}
         }

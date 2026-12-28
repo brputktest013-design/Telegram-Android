@@ -888,6 +888,13 @@ public final class HudgramLocalGifts {
         return def.upgradeStars > 0 ? def.upgradeStars : 25;
     }
 
+    public static long getLocalUpgradeStars(long giftId) {
+        ensureDefs();
+        GiftDef def = DEFS.get(giftId);
+        if (def == null) return 25;
+        return localUpgradeStars(def);
+    }
+
     private static synchronized void decrementSupply(long giftId, int total) {
         try {
             int rem = getRemaining(giftId, total);
