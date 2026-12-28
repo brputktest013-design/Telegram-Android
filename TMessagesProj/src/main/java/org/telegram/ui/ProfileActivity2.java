@@ -405,25 +405,16 @@ public class ProfileActivity2 extends BaseFragment implements
         walletPill.setSingleLine(true);
         walletPill.setVisibility(View.GONE);
         walletPill.setOnClickListener(v -> {
-            walletCardVisible = !walletCardVisible;
-            updateWalletPill();
-            if (listView != null && listView.adapter != null) {
-                listView.adapter.update(true);
-            }
+            try {
+                presentFragment(new org.telegram.ui.Wallet.WalletActivity());
+            } catch (Throwable ignore) {}
         });
         container.addView(walletPill, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 18.66f, 0, 18.66f, 0));
 
         container.addView(actionBar);
 
-        try {
-            walletCard = new org.telegram.ui.Wallet.WalletProfileCard(context, currentAccount, () -> {
-                try {
-                    presentFragment(new org.telegram.ui.Wallet.WalletActivity());
-                } catch (Throwable ignore) {}
-            });
-        } catch (Throwable ignore) {
-            walletCard = null;
-        }
+        // No full wallet card in profile list (takes too much space). Compact pill opens wallet.
+        walletCard = null;
 
         updateLayout();
         updateInfo();
@@ -717,33 +708,29 @@ public class ProfileActivity2 extends BaseFragment implements
     private void updateWalletPill() {
         if (walletPill == null) return;
         final int accent = hasStatusColor ? 0xFFFFFFFF : getThemedColor(Theme.key_featuredStickers_buttonText);
-        final int bg = hasStatusColor ? android.graphics.Color.argb(walletCardVisible ? 72 : 40, 255, 255, 255)
-                : (walletCardVisible ? Theme.multAlpha(getThemedColor(Theme.key_featuredStickers_addButton), 0.18f) : Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteGrayText), 0.12f));
-        final int stroke = hasStatusColor ? android.graphics.Color.argb(70, 255, 255, 255) : Theme.multAlpha(accent, 0.18f);
+        final int bg = hasStatusColor ? android.graphics.Color.argb(40, 255, 255, 255)
+                : Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteGrayText), 0.12f);
         walletPill.setTextColor(accent);
         walletPill.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(14), bg, Theme.multAlpha(accent, 0.12f)));
-        walletPill.setText(walletCardVisible ? "Gram Wallet ▴" : "Gram Wallet ▾");
+        String text = "Gram Wallet";
+        try {
+            org.telegram.ui.Wallet.GramWallet w = org.telegram.ui.Wallet.GramWallet.getInstance(currentAccount);
+            long balance = w != null ? w.getBalance() : 0;
+            if (balance > 0) {
+                java.math.BigDecimal grams = new java.math.BigDecimal(balance).divide(new java.math.BigDecimal(1000000000L));
+                text = "Gram " + new java.text.DecimalFormat("0.##").format(grams);
+            }
+        } catch (Throwable ignore) {}
+        walletPill.setText(text);
     }
 
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asSpace(ID_TOP_EXPANDED, dp(152)));
         items.add(UItem.asSpace(ID_TOP_DEFAULT, dp(122)));
         if (walletPill != null) {
-            boolean show = user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null;
+            boolean show = user != null && (self || user.id == getUserConfig().getClientUserId());
             walletPill.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show) updateWalletPill();
-        }
-        if (user != null && (self || user.id == getUserConfig().getClientUserId()) && walletCard != null && walletCardVisible) {
-            UItem walletItem = UItem.asCustom(ID_WALLET, walletCard);
-            walletItem.bind = v -> {
-                v.setTag(org.telegram.ui.Components.RecyclerListView.TAG_NOT_SECTION);
-                if (v instanceof android.view.ViewGroup) {
-                    ((android.view.ViewGroup) v).setClipToPadding(false);
-                }
-                walletCard.bind(currentAccount);
-            };
-            items.add(walletItem);
-            items.add(UItem.asSpace(dp(6)));
         }
         if (buttonsRow == null) {
             buttonsRow = new ProfileButtonsView(getContext());

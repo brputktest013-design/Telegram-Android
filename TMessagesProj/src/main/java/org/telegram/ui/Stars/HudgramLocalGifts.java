@@ -1765,8 +1765,16 @@ public final class HudgramLocalGifts {
             TL_stars.starGiftAttributeModel ma = buildModelAttribute(def, model);
             if (ma != null) u.attributes.add(ma);
         }
-        if (back != null) u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back.name)));
-        else u.attributes.add(buildFallbackBackdropAttribute(def, (int) (u.num % 20)));
+        if (back != null) {
+            u.attributes.add(buildBackdropAttribute(def, back, indexOf(backs, back.name)));
+        } else {
+            String selBack = sel.optString("backdrop", "");
+            if (!TextUtils.isEmpty(selBack)) {
+                u.attributes.add(buildFallbackBackdropAttributeByName(def, selBack));
+            } else {
+                u.attributes.add(buildFallbackBackdropAttribute(def, (int) (u.num % 20)));
+            }
+        }
         if (pat != null) {
             TL_stars.starGiftAttributePattern pa = buildPatternAttribute(def, pat, indexOf(pats, pat.name));
             if (pa != null) u.attributes.add(pa);
@@ -1816,7 +1824,14 @@ public final class HudgramLocalGifts {
             }
             ArrayList<ModelDef> modelPool = !readable.isEmpty() ? readable : models;
             if (!modelPool.isEmpty()) o.put("model", modelPool.get(rnd.nextInt(modelPool.size())).name);
-            if (!backs.isEmpty()) o.put("backdrop", backs.get(rnd.nextInt(backs.size())).name);
+            if (!backs.isEmpty()) {
+                o.put("backdrop", backs.get(rnd.nextInt(backs.size())).name);
+            } else {
+                // no config backdrops: pick from fallback palette names so each upgrade gets varied background
+                String[] names = new String[] {"Black","Graphite","Silver","Navy","Blue","Cyan","Sky","Emerald","Mint","Green","Lime","Amber","Gold","Orange","Coral","Red","Burgundy","Pink","Violet","Indigo"};
+                o.put("backdrop", names[rnd.nextInt(names.length)]);
+                o.put("backdrop_fallback", true);
+            }
             if (!pats.isEmpty()) o.put("pattern", pats.get(rnd.nextInt(pats.size())).name);
             return o;
         } catch (Throwable e) {
@@ -2001,7 +2016,8 @@ public final class HudgramLocalGifts {
         if (!TextUtils.isEmpty(name)) {
             for (NameRarity m : list) if (name.equals(m.name)) return m;
         }
-        return list.get(0);
+        // unknown/missing selection: pick random (avoid always-first => identical backgrounds)
+        return list.get(new java.util.Random().nextInt(list.size()));
     }
 
     private static int indexOf(ArrayList<NameRarity> list, String name) {
@@ -2131,6 +2147,20 @@ public final class HudgramLocalGifts {
         return p;
     }
 
+
+    private static TL_stars.starGiftAttributeBackdrop buildFallbackBackdropAttributeByName(GiftDef def, String name) {
+        String[] names = new String[] {"Black","Graphite","Silver","Navy","Blue","Cyan","Sky","Emerald","Mint","Green","Lime","Amber","Gold","Orange","Coral","Red","Burgundy","Pink","Violet","Indigo"};
+        int idx = 0;
+        if (name != null) {
+            for (int i = 0; i < names.length; i++) {
+                if (names[i].equalsIgnoreCase(name)) { idx = i; break; }
+            }
+            if (idx == 0 && name != null && !name.equalsIgnoreCase(names[0])) {
+                idx = Math.abs(name.hashCode()) % names.length;
+            }
+        }
+        return buildFallbackBackdropAttribute(def, idx);
+    }
 
     private static TL_stars.starGiftAttributeBackdrop buildFallbackBackdropAttribute(GiftDef def, int index) {
         String[] names = new String[] {"Black","Graphite","Silver","Navy","Blue","Cyan","Sky","Emerald","Mint","Green","Lime","Amber","Gold","Orange","Coral","Red","Burgundy","Pink","Violet","Indigo"};
