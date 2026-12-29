@@ -135,6 +135,7 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Установить рейтинг (локально)", v -> setLocalRating());
         addRow(context, "Маркет подарков (локально)", v -> toggleLocalMarket());
         addRow(context, "Разрешить перепродажу локальных подарков", v -> toggleLocalResale());
+        addRow(context, "Создать/включить локальный HG аккаунт", v -> createLocalHgAccount());
         addRow(context, "Очистить локальные данные Hudgram (всё)", v -> clearAllHudgramLocalData());
         archiveInfo = addInfo(context, "");
         addInfo(context, "Модели апгрейдов читаются из Download/all-tgs.zip напрямую. Апгрейд доступен только при наличии реальной модели подарка — базовая модель больше не используется. На Android 11+ нужно выдать приложению доступ «Ко всем файлам».");
@@ -765,6 +766,31 @@ public class HudgramSettingsActivity extends BaseFragment {
                 })
                 .setNegativeButton("Отмена", null)
                 .show();
+    }
+
+    private void createLocalHgAccount() {
+        try {
+            org.telegram.messenger.UserConfig uc = getUserConfig();
+            if (uc == null) { toast("Нет UserConfig"); return; }
+            org.telegram.tgnet.TLRPC.User u = uc.getCurrentUser();
+            if (u == null) {
+                u = new org.telegram.tgnet.TLRPC.TL_user();
+                u.id = 700000000L + (System.currentTimeMillis() % 1000000L);
+                u.first_name = "Hudgram";
+                u.last_name = "Local";
+                u.username = "hudgram_local";
+                u.phone = "70000000000";
+                u.mutual_contact = true;
+                u.contact = true;
+            }
+            uc.setCurrentUser(u);
+            uc.saveConfig(true);
+            org.telegram.messenger.MessagesController.getInstance(currentAccount).putUser(u, false);
+            toast("Локальный HG аккаунт включён: " + u.first_name);
+            refresh();
+        } catch (Throwable e) {
+            toast("Ошибка: " + e.getMessage());
+        }
     }
 
     private void clearAllHudgramLocalData() {
