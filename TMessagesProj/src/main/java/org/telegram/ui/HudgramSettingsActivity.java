@@ -132,7 +132,9 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Очистить локальную базу подарков", v -> clearLocalGiftsDb());
         addRow(context, "Снег: выкл/слабый/сильный/снегопад", v -> cycleSnowMode());
         addRow(context, "Сбросить таймер рейтинга (локально)", v -> resetRatingTimer());
+        addRow(context, "Установить рейтинг (локально)", v -> setLocalRating());
         addRow(context, "Маркет подарков (локально)", v -> toggleLocalMarket());
+        addRow(context, "Разрешить перепродажу локальных подарков", v -> toggleLocalResale());
         addRow(context, "Очистить локальные данные Hudgram (всё)", v -> clearAllHudgramLocalData());
         archiveInfo = addInfo(context, "");
         addInfo(context, "Модели апгрейдов читаются из Download/all-tgs.zip напрямую. Апгрейд доступен только при наличии реальной модели подарка — базовая модель больше не используется. На Android 11+ нужно выдать приложению доступ «Ко всем файлам».");
@@ -517,6 +519,41 @@ public class HudgramSettingsActivity extends BaseFragment {
         boolean on = !p.getBoolean("hudgram_market_enabled", true);
         p.edit().putBoolean("hudgram_market_enabled", on).apply();
         toast("Маркет подарков: " + (on ? "вкл" : "выкл"));
+    }
+
+    private void toggleLocalResale() {
+        Context c = getContext(); if (c == null) return;
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean on = !p.getBoolean("hudgram_resale_enabled", true);
+        p.edit().putBoolean("hudgram_resale_enabled", on).apply();
+        toast("Перепродажа локальных подарков: " + (on ? "вкл" : "выкл"));
+    }
+
+    private void setLocalRating() {
+        final Context context = getContext(); if (context == null) return;
+        long current = 0;
+        try {
+            TL_stars.Tl_starsRating r = getMessagesController().getStarsRating(getUserConfig().getClientUserId());
+            if (r != null) current = r.rating;
+        } catch (Throwable ignore) {}
+        showInputDialog("Рейтинг (текущее " + current + ")", String.valueOf(current), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED, value -> {
+            try {
+                long v = Long.parseLong(value.trim());
+                long uid = getUserConfig().getClientUserId();
+                TL_stars.Tl_starsRating r = getMessagesController().getStarsRating(uid);
+                if (r == null) { r = new TL_stars.Tl_starsRating(); getMessagesController().putStarsRating(uid, r); }
+                r.rating = v;
+                r.level = Math.max(0, (int)(v / 100));
+                r.current_level_rating = v;
+                r.next_level_rating = v + 100;
+                r.flags |= 1;
+                getMessagesController().putStarsRating(uid, r);
+                toast("Рейтинг установлен: " + v);
+                refresh();
+            } catch (Throwable e) {
+                toast("Ошибка: " + e.getMessage());
+            }
+        });
     }
 
     private void editGrams() {
