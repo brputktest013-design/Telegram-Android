@@ -399,8 +399,8 @@ public class ProfileActivity2 extends BaseFragment implements
         walletPill = new android.widget.TextView(context);
         walletPill.setTextSize(12);
         walletPill.setTypeface(AndroidUtilities.bold());
-        walletPill.setPadding(dp(10), dp(5), dp(10), dp(5));
-        walletPill.setGravity(Gravity.CENTER);
+        walletPill.setPadding(dp(12), dp(6), dp(12), dp(6));
+        walletPill.setGravity(Gravity.CENTER_VERTICAL);
         walletPill.setText("Gram Wallet");
         walletPill.setSingleLine(true);
         walletPill.setVisibility(View.GONE);
@@ -707,11 +707,11 @@ public class ProfileActivity2 extends BaseFragment implements
 
     private void updateWalletPill() {
         if (walletPill == null) return;
-        final int accent = hasStatusColor ? 0xFFFFFFFF : getThemedColor(Theme.key_featuredStickers_buttonText);
-        final int bg = hasStatusColor ? android.graphics.Color.argb(40, 255, 255, 255)
-                : Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteGrayText), 0.12f);
+        final int accent = hasStatusColor ? 0xFFFFFFFF : getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
+        final int bg = hasStatusColor ? android.graphics.Color.argb(48, 255, 255, 255)
+                : Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteGrayText), 0.14f);
         walletPill.setTextColor(accent);
-        walletPill.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(14), bg, Theme.multAlpha(accent, 0.12f)));
+        walletPill.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(16), bg, Theme.multAlpha(accent, 0.12f)));
         String text = "Gram Wallet";
         try {
             org.telegram.ui.Wallet.GramWallet w = org.telegram.ui.Wallet.GramWallet.getInstance(currentAccount);

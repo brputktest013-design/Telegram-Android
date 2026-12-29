@@ -411,6 +411,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private ProfileGooeyView avatarGooey;
     private ProfileStoriesView storyView;
     public ProfileGiftsView giftsView;
+    private android.widget.TextView hudgramWalletPill;
 
     private View scrimView = null;
     private Paint scrimPaint = new Paint(Paint.ANTI_ALIAS_FLAG) {
@@ -5712,6 +5713,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         };
         mediaCounterTextView.setAlpha(0.0f);
         avatarContainer2.addView(mediaCounterTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 109.33f, -2, 8, 0));
+
+        if (myProfile) {
+            hudgramWalletPill = new android.widget.TextView(context);
+            hudgramWalletPill.setTextSize(12);
+            hudgramWalletPill.setTypeface(AndroidUtilities.bold());
+            hudgramWalletPill.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(5), AndroidUtilities.dp(10), AndroidUtilities.dp(5));
+            hudgramWalletPill.setGravity(Gravity.CENTER);
+            hudgramWalletPill.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+            hudgramWalletPill.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(14), Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteGrayText), 0.14f), Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteBlackText), 0.10f)));
+            hudgramWalletPill.setText("Gram Wallet");
+            hudgramWalletPill.setSingleLine(true);
+            hudgramWalletPill.setOnClickListener(v -> {
+                try { presentFragment(new org.telegram.ui.Wallet.WalletActivity()); } catch (Throwable ignore) {}
+            });
+            avatarContainer2.addView(hudgramWalletPill, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 105, 22, 8, 0));
+        }
         storyView = new ProfileStoriesView(context, currentAccount, getDialogId(), isTopic, avatarContainer, avatarImage, resourcesProvider) {
             @Override
             protected void onTap(StoryViewer.PlaceProvider provider) {
