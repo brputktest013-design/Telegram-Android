@@ -669,7 +669,7 @@ public class HudgramSettingsActivity extends BaseFragment {
                     org.telegram.tgnet.TLRPC.Document doc = org.telegram.ui.Stars.HudgramLocalGifts.getModelPreviewDocument(gid, model);
                     if (doc != null) {
                         org.telegram.messenger.ImageLocation loc = org.telegram.messenger.ImageLocation.getForDocument(doc);
-                        imageView.setImage(loc, "120_120", "tgs", null, 0, null);
+                        imageView.setImage(loc, "120_120", null, null, 0, null);
                     }
                 }
             } catch (Throwable ignore) {}
