@@ -2816,6 +2816,7 @@ public final class HudgramLocalGifts {
                     if (ovState.has("pinned")) pinned = ovState.optBoolean("pinned", pinned);
                     if (ovState.has("saved")) unsaved = !ovState.optBoolean("saved", !unsaved);
                     if (ovState.has("unsaved")) unsaved = ovState.optBoolean("unsaved", unsaved);
+                    if (ovState.optBoolean("uniq", false) || ovState.optBoolean("upgraded", false)) uniq = true;
                 }
                 s.unsaved = unsaved;
                 s.refunded = false;
@@ -2940,9 +2941,12 @@ public final class HudgramLocalGifts {
         } catch (Throwable e) {
             FileLog.e(e);
         }
-        // newest first
+        // pinned first, then newest first
         try {
-            java.util.Collections.sort(out, (a, b) -> Integer.compare(b.date, a.date));
+            java.util.Collections.sort(out, (a, b) -> {
+                if (a.pinned_to_top != b.pinned_to_top) return a.pinned_to_top ? -1 : 1;
+                return Integer.compare(b.date, a.date);
+            });
         } catch (Throwable ignore) {}
         return out;
     }

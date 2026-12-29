@@ -124,6 +124,7 @@ public class HudgramSettingsActivity extends BaseFragment {
 
         addHeader(context, "ЗВЁЗДЫ И ПОДАРКИ");
         addRow(context, "Локальный баланс звёзд", v -> editStars());
+        addRow(context, "Локальный баланс Gram", v -> editGrams());
         addRow(context, "Доступ ко всем файлам", v -> onStorageAccessRow());
         addRow(context, "Архив моделей all-tgs.zip", v -> onArchiveRow());
         addRow(context, "Выдать себе подарок (локально)", v -> giveLocalGiftDialog());
@@ -483,6 +484,34 @@ public class HudgramSettingsActivity extends BaseFragment {
             try {
                 StarsController c = StarsController.getInstance(currentAccount);
                 c.addLocalStarsBonus(target - c.getLocalStarsBonus());
+            } catch (Throwable ignore) {}
+            refresh();
+        });
+    }
+
+    private void editGrams() {
+        final Context context = getContext();
+        if (context == null) return;
+        long current = 0;
+        try {
+            org.telegram.ui.Wallet.GramWallet w = org.telegram.ui.Wallet.GramWallet.getInstance(currentAccount);
+            if (w != null) current = w.getBalance() / 1000000000L;
+        } catch (Throwable ignore) {}
+        showInputDialog("Локальный баланс Gram (сейчас " + current + ")", "", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED, value -> {
+            double target;
+            try {
+                target = Double.parseDouble(value.trim().replace(',', '.'));
+            } catch (Throwable ignore) {
+                toast("Введите число");
+                return;
+            }
+            try {
+                org.telegram.ui.Wallet.GramWallet w = org.telegram.ui.Wallet.GramWallet.getInstance(currentAccount);
+                if (w != null) {
+                    long nano = (long) (target * 1000000000L);
+                    long delta = nano - w.getBalance();
+                    if (delta != 0) w.addBalance(delta, "Hudgram local grant");
+                }
             } catch (Throwable ignore) {}
             refresh();
         });
