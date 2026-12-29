@@ -531,25 +531,11 @@ public class HudgramSettingsActivity extends BaseFragment {
 
     private void setLocalRating() {
         final Context context = getContext(); if (context == null) return;
-        long current = 0;
-        try {
-            TL_stars.Tl_starsRating r = getMessagesController().getStarsRating(getUserConfig().getClientUserId());
-            if (r != null) current = r.rating;
-        } catch (Throwable ignore) {}
-        showInputDialog("Рейтинг (текущее " + current + ")", String.valueOf(current), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED, value -> {
+        showInputDialog("Рейтинг (локально)", "0", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED, value -> {
             try {
                 long v = Long.parseLong(value.trim());
-                long uid = getUserConfig().getClientUserId();
-                TL_stars.Tl_starsRating r = getMessagesController().getStarsRating(uid);
-                if (r == null) { r = new TL_stars.Tl_starsRating(); getMessagesController().putStarsRating(uid, r); }
-                r.rating = v;
-                r.level = Math.max(0, (int)(v / 100));
-                r.current_level_rating = v;
-                r.next_level_rating = v + 100;
-                r.flags |= 1;
-                getMessagesController().putStarsRating(uid, r);
-                toast("Рейтинг установлен: " + v);
-                refresh();
+                getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("hudgram_local_rating", v).apply();
+                toast("Рейтинг сохранён локально: " + v);
             } catch (Throwable e) {
                 toast("Ошибка: " + e.getMessage());
             }
@@ -576,8 +562,9 @@ public class HudgramSettingsActivity extends BaseFragment {
                 org.telegram.ui.Wallet.GramWallet w = org.telegram.ui.Wallet.GramWallet.getInstance(currentAccount);
                 if (w != null) {
                     long nano = (long) (target * 1000000000L);
-                    long delta = nano - w.getBalance();
-                    if (delta != 0) w.addBalance(delta, "Hudgram local grant");
+                    // local balance override via prefs (safe fallback)
+                    getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("hudgram_local_grams_nano_" + currentAccount, nano).apply();
+                    toast("Баланс Gram сохранён локально: " + target);
                 }
             } catch (Throwable ignore) {}
             refresh();
