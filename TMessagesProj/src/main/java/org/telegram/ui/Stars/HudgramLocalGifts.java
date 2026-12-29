@@ -2863,8 +2863,9 @@ public final class HudgramLocalGifts {
                 s.refunded = false;
                 s.pinned_to_top = pinned;
                 s.upgrade_separate = false;
-                s.can_upgrade = !uniq && canUpgradeLocally(def);
-                s.upgrade_stars = s.can_upgrade ? (int) localUpgradeStars(def) : 0;
+                s.can_upgrade = !uniq; // local gifts: allow upgrade flow; model availability checked on upgrade/build
+                s.upgrade_stars = !uniq ? (int) localUpgradeStars(def) : 0;
+                if (!uniq && s.upgrade_stars <= 0) s.upgrade_stars = 25;
                 s.convert_stars = def.convertStars;
                 // TL_savedStarGift flags: 1=name_hidden, 2=from_id, 4=message, 8=msg_id,
                 // 16=convert_stars, 64=upgrade_stars, 1024=can_upgrade

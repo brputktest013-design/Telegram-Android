@@ -130,6 +130,9 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Выдать себе подарок (локально)", v -> giveLocalGiftDialog());
         addRow(context, "Удалить один локальный подарок", v -> deleteOneLocalGiftDialog());
         addRow(context, "Очистить локальную базу подарков", v -> clearLocalGiftsDb());
+        addRow(context, "Снег: выкл/слабый/сильный/снегопад", v -> cycleSnowMode());
+        addRow(context, "Сбросить таймер рейтинга (локально)", v -> resetRatingTimer());
+        addRow(context, "Маркет подарков (локально)", v -> toggleLocalMarket());
         addRow(context, "Очистить локальные данные Hudgram (всё)", v -> clearAllHudgramLocalData());
         archiveInfo = addInfo(context, "");
         addInfo(context, "Модели апгрейдов читаются из Download/all-tgs.zip напрямую. Апгрейд доступен только при наличии реальной модели подарка — базовая модель больше не используется. На Android 11+ нужно выдать приложению доступ «Ко всем файлам».");
@@ -488,6 +491,32 @@ public class HudgramSettingsActivity extends BaseFragment {
             } catch (Throwable ignore) {}
             refresh();
         });
+    }
+
+    private void cycleSnowMode() {
+        Context c = getContext(); if (c == null) return;
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int mode = p.getInt("hudgram_snow_mode", 0); // 0 off,1 light,2 strong,3 blizzard
+        mode = (mode + 1) % 4;
+        p.edit().putInt("hudgram_snow_mode", mode).apply();
+        String[] names = new String[]{"выкл", "снег", "сильный снег", "снегопад"};
+        toast("Снег: " + names[mode]);
+    }
+
+    private void resetRatingTimer() {
+        try {
+            Context c = getContext(); if (c == null) return;
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("hudgram_rating_reset_at", System.currentTimeMillis()).apply();
+            toast("Таймер рейтинга сброшен локально");
+        } catch (Throwable e) { toast("Ошибка"); }
+    }
+
+    private void toggleLocalMarket() {
+        Context c = getContext(); if (c == null) return;
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean on = !p.getBoolean("hudgram_market_enabled", true);
+        p.edit().putBoolean("hudgram_market_enabled", on).apply();
+        toast("Маркет подарков: " + (on ? "вкл" : "выкл"));
     }
 
     private void editGrams() {
