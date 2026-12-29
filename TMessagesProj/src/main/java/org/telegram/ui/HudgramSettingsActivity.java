@@ -584,9 +584,47 @@ public class HudgramSettingsActivity extends BaseFragment {
                     + "\nФон: " + (TextUtils.isEmpty(backdrop) ? "Авто" : backdrop)
                     + "\nПаттерн: " + ("__none__".equals(pattern) ? "Нет" : (TextUtils.isEmpty(pattern) ? "Авто" : pattern))
                     + "\nНомер: " + num;
+
+            android.widget.LinearLayout ll = new android.widget.LinearLayout(getParentActivity());
+            ll.setOrientation(android.widget.LinearLayout.VERTICAL);
+            ll.setPadding(AndroidUtilities.dp(20), AndroidUtilities.dp(12), AndroidUtilities.dp(20), AndroidUtilities.dp(4));
+
+            org.telegram.ui.Components.BackupImageView imageView = new org.telegram.ui.Components.BackupImageView(getParentActivity());
+            imageView.setRoundRadius(AndroidUtilities.dp(16));
+            try {
+                long gid = 0;
+                try { gid = Long.parseLong(String.valueOf(giftIdOrSlug).trim()); } catch (Throwable ignore) {}
+                if (gid == 0) {
+                    org.telegram.ui.Stars.HudgramLocalGifts.GiftDef d = null;
+                    // try resolve by slug/title via give result not needed; just search
+                    java.util.ArrayList<org.telegram.ui.Stars.HudgramLocalGifts.GiftDef> defs = org.telegram.ui.Stars.HudgramLocalGifts.listGiftDefs();
+                    if (defs != null) {
+                        for (org.telegram.ui.Stars.HudgramLocalGifts.GiftDef dd : defs) {
+                            if (dd != null && (String.valueOf(dd.giftId).equals(String.valueOf(giftIdOrSlug)) || (dd.slug != null && dd.slug.equalsIgnoreCase(String.valueOf(giftIdOrSlug))) || (dd.title != null && dd.title.equalsIgnoreCase(String.valueOf(giftIdOrSlug))))) {
+                                gid = dd.giftId; break;
+                            }
+                        }
+                    }
+                }
+                if (gid != 0) {
+                    org.telegram.tgnet.TLRPC.Document doc = org.telegram.ui.Stars.HudgramLocalGifts.getModelPreviewDocument(gid, model);
+                    if (doc != null) {
+                        org.telegram.messenger.ImageLocation loc = org.telegram.messenger.ImageLocation.getForDocument(doc);
+                        imageView.setImage(loc, "120_120", "tgs", null, 0, null);
+                    }
+                }
+            } catch (Throwable ignore) {}
+            ll.addView(imageView, new android.widget.LinearLayout.LayoutParams(AndroidUtilities.dp(120), AndroidUtilities.dp(120)));
+            android.widget.TextView tv = new android.widget.TextView(getParentActivity());
+            tv.setText(preview);
+            tv.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+            tv.setTextSize(14);
+            tv.setPadding(0, AndroidUtilities.dp(10), 0, 0);
+            ll.addView(tv);
+
             new AlertDialog.Builder(getParentActivity())
                     .setTitle("Превью / подтверждение")
-                    .setMessage(preview)
+                    .setView(ll)
                     .setPositiveButton("Выдать", (dialog, which) -> {
                         String res = org.telegram.ui.Stars.HudgramLocalGifts.giveLocalGift(selfId, giftIdOrSlug, model, backdrop, "__none__".equals(pattern) ? "" : pattern, num);
                         try {

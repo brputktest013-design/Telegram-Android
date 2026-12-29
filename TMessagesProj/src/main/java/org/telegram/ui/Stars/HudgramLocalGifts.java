@@ -846,6 +846,20 @@ public final class HudgramLocalGifts {
         usableModelCache.clear();
     }
 
+    public static TLRPC.Document getModelPreviewDocument(long giftId, String modelName) {
+        try {
+            ensureDefs();
+            GiftDef def = DEFS.get(giftId);
+            if (def == null) return null;
+            ArrayList<ModelDef> models = loadModels(def);
+            ModelDef md = pickModel(def, models, modelName);
+            if (md == null) return null;
+            TL_stars.starGiftAttributeModel attr = buildModelAttribute(def, md);
+            return attr != null ? attr.document : null;
+        } catch (Throwable ignore) {}
+        return null;
+    }
+
     public static ArrayList<String> listGiftTitles() {
         ensureDefs();
         ArrayList<String> out = new ArrayList<>();
