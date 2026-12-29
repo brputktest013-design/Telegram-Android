@@ -423,6 +423,13 @@ public class ProfileActivity2 extends BaseFragment implements
         listView.adapter.update(false);
         listView.scrollToPosition(1);
 
+        try {
+            int snowMode = getContext().getSharedPreferences("hudgram_settings", android.content.Context.MODE_PRIVATE).getInt("hudgram_snow_mode", 0);
+            org.telegram.ui.Components.SnowEffectView snow = new org.telegram.ui.Components.SnowEffectView(context);
+            snow.setMode(snowMode);
+            container.addView(snow, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
+        } catch (Throwable ignore) {}
+
         return fragmentView = container;
     }
 
