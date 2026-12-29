@@ -846,6 +846,49 @@ public final class HudgramLocalGifts {
         usableModelCache.clear();
     }
 
+    public static synchronized ArrayList<String> listLocalGiftEntries(long dialogId) {
+        ArrayList<String> out = new ArrayList<>();
+        try {
+            ensureDefs();
+            JSONObject list = registry().optJSONObject(String.valueOf(dialogId));
+            if (list == null) return out;
+            java.util.Iterator<String> keys = list.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                JSONObject o = list.optJSONObject(k);
+                if (o == null) continue;
+                long giftId = o.optLong("giftId");
+                GiftDef def = DEFS.get(giftId);
+                String title = def != null ? def.title : String.valueOf(giftId);
+                boolean uniq = o.optBoolean("uniq", false);
+                out.add(k + " | " + title + (uniq ? " (unique)" : "") + " | #" + giftId);
+            }
+        } catch (Throwable ignore) {}
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    public static synchronized String deleteLocalGiftEntry(long dialogId, String msgIdKey) {
+        try {
+            JSONObject root = registry();
+            JSONObject list = root.optJSONObject(String.valueOf(dialogId));
+            if (list == null || !list.has(msgIdKey)) return "Не найдено";
+            list.remove(msgIdKey);
+            if (list.length() == 0) root.remove(String.valueOf(dialogId));
+            saveRegistry();
+            // also remove state override
+            try {
+                JSONObject st = states();
+                st.remove(dialogId + "_" + msgIdKey);
+                st.remove("0_" + msgIdKey);
+                saveStates();
+            } catch (Throwable ignore) {}
+            return "OK";
+        } catch (Throwable e) {
+            return "Ошибка: " + e.getMessage();
+        }
+    }
+
     public static TLRPC.Document getModelPreviewDocument(long giftId, String modelName) {
         try {
             ensureDefs();
@@ -1892,10 +1935,8 @@ public final class HudgramLocalGifts {
                 } else {
                     try { u.num = Integer.parseInt(txt.trim()); } catch (Throwable ignore) {}
                 }
-                if (!TextUtils.isEmpty(txt) && !txt.matches("-?\\d+")) {
-                    // text label (e.g. "Larp") - keep visible in title
-                    u.title = def.title + " #" + txt;
-                }
+                // keep original title; numeric custom nums (including negative) are applied to u.num.
+                // non-numeric labels are stored in override (displayed where UI allows).
             }
         } catch (Throwable ignore) {}
         u.owner_id = makePeer(getRecipientDialogId(msg));

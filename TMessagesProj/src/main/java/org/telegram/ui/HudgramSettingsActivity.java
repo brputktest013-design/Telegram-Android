@@ -128,6 +128,7 @@ public class HudgramSettingsActivity extends BaseFragment {
         addRow(context, "Доступ ко всем файлам", v -> onStorageAccessRow());
         addRow(context, "Архив моделей all-tgs.zip", v -> onArchiveRow());
         addRow(context, "Выдать себе подарок (локально)", v -> giveLocalGiftDialog());
+        addRow(context, "Удалить один локальный подарок", v -> deleteOneLocalGiftDialog());
         addRow(context, "Очистить локальную базу подарков", v -> clearLocalGiftsDb());
         addRow(context, "Очистить локальные данные Hudgram (всё)", v -> clearAllHudgramLocalData());
         archiveInfo = addInfo(context, "");
@@ -669,6 +670,32 @@ public class HudgramSettingsActivity extends BaseFragment {
                     .setNegativeButton("Отмена", null)
                     .show();
         });
+    }
+
+    private void deleteOneLocalGiftDialog() {
+        final long selfId = getUserConfig().getClientUserId();
+        java.util.ArrayList<String> entries = org.telegram.ui.Stars.HudgramLocalGifts.listLocalGiftEntries(selfId);
+        if (entries.isEmpty()) {
+            toast("Локальных подарков нет");
+            return;
+        }
+        CharSequence[] arr = entries.toArray(new CharSequence[0]);
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Удалить подарок")
+                .setItems(arr, (d, w) -> {
+                    String row = entries.get(w);
+                    String msgIdKey = row.split("\\|")[0].trim();
+                    String res = org.telegram.ui.Stars.HudgramLocalGifts.deleteLocalGiftEntry(selfId, msgIdKey);
+                    try { org.telegram.ui.Stars.StarsController.getInstance(currentAccount).invalidateProfileGifts(selfId); } catch (Throwable ignore) {}
+                    if ("OK".equals(res)) {
+                        org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createSimpleBulletin(R.raw.contact_check, "Подарок удалён").show();
+                    } else {
+                        org.telegram.ui.Components.BulletinFactory.of(HudgramSettingsActivity.this).createErrorBulletin(String.valueOf(res));
+                    }
+                    refresh();
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
     }
 
     private void clearLocalGiftsDb() {
