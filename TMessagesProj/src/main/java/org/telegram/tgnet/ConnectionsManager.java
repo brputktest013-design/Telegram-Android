@@ -693,9 +693,7 @@ public class ConnectionsManager extends BaseController {
             packageId = "";
         }
 
-        org.telegram.messenger.LocalConfig.ensureKeyFiles(ApplicationLoader.applicationContext);
         native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
-        org.telegram.messenger.LocalConfig.applyToConnections(currentAccount, this);
         checkConnection();
     }
 
@@ -881,8 +879,33 @@ public class ConnectionsManager extends BaseController {
     }
 
     public static void onRequestNewServerIpAndPort(final int second, final int currentAccount) {
-        // Local-server build: never resolve Telegram DC addresses via DoH DNS.
-        // Server addresses are provided by LocalConfig / LocalConfigReceiver instead.
+        Utilities.globalQueue.postRunnable(() -> {
+            boolean networkOnline = ApplicationLoader.isNetworkOnline();
+            Utilities.stageQueue.postRunnable(() -> {
+                if (currentTask != null || second == 0 && Math.abs(lastDnsRequestTime - System.currentTimeMillis()) < 10000 || !networkOnline) {
+                    if (BuildVars.LOGS_ENABLED) {
+                        FileLog.d("don't start task, current task = " + currentTask + " next task = " + second + " time diff = " + Math.abs(lastDnsRequestTime - System.currentTimeMillis()) + " network = " + ApplicationLoader.isNetworkOnline());
+                    }
+                    return;
+                }
+                lastDnsRequestTime = System.currentTimeMillis();
+                if (second == 2) {
+                    if (BuildVars.LOGS_ENABLED) {
+                        FileLog.d("start mozilla txt task");
+                    }
+                    MozillaDnsLoadTask task = new MozillaDnsLoadTask(currentAccount);
+                    task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, null, null, null);
+                    currentTask = task;
+                } else if (second == 1) {
+                    if (BuildVars.LOGS_ENABLED) {
+                        FileLog.d("start google txt task");
+                    }
+                    GoogleDnsLoadTask task = new GoogleDnsLoadTask(currentAccount);
+                    task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, null, null, null);
+                    currentTask = task;
+
+            });
+        });
     }
 
     public static void onProxyError() {
