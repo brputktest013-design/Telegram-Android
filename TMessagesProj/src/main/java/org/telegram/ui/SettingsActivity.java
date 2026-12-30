@@ -827,7 +827,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
         switch (item.id) {
             case 99:
-                presentSettingFragment(new HudgramModActivity());
+                try {
+                    new HudgramModBottomSheet(this).show();
+                } catch (Throwable t) {
+                    presentSettingFragment(new HudgramModActivity());
+                }
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
