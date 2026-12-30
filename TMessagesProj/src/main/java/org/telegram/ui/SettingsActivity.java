@@ -489,7 +489,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         // Hudgram: hidden settings via long-press on version
         versionView.setOnLongClickListener(v -> {
             if (getParentActivity() != null) {
-                presentFragment(new HudgramSettingsActivity());
+/* Hudgram local menu removed */
                 return true;
             }
             return false;
@@ -705,6 +705,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
+        items.add(SettingCell.Factory.of(99, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_settings, "Hudgram Mod", "Оформление, стиль, диагностика"));
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
         items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
         items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
@@ -825,6 +826,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return;
         }
         switch (item.id) {
+            case 99:
+                presentSettingFragment(new HudgramModActivity());
+                break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
                 break;
@@ -1803,7 +1807,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 SharedSettings.experimentalSettingsAllowed.toggle();
                 listView.adapter.update(true);
             } else if (which == 43) {
-                presentFragment(new HudgramSettingsActivity());
+/* Hudgram local menu removed */
             }
         });
         builder.setNegativeButton(getString(R.string.Cancel), null);
