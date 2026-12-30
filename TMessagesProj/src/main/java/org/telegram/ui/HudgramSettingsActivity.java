@@ -21,6 +21,12 @@ import org.telegram.ui.Components.LayoutHelper;
  */
 public class HudgramSettingsActivity extends BaseFragment {
 
+    public static boolean isProfileV2Enabled(Context context) {
+        if (context == null) context = org.telegram.messenger.ApplicationLoader.applicationContext;
+        if (context == null) return false;
+        return context.getSharedPreferences("hudgram_settings", Context.MODE_PRIVATE).getBoolean("profile_v2_enabled", true);
+    }
+
     @Override
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);

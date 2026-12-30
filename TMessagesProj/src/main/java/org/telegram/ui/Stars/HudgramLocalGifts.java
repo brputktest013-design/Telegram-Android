@@ -59,6 +59,9 @@ public final class HudgramLocalGifts {
     public static long getLocalUpgradeStars(long giftId) { return 0; }
     public static void sendGift(int currentAccount, long dialogId, TL_stars.StarGift gift, boolean anonymous, boolean upgrade, String text, Utilities.Callback<Void> done, Utilities.Callback<String> error) { if (error != null) error.run("Локальные подарки отключены"); }
     public static void sendGift(int currentAccount, long dialogId, TL_stars.StarGift gift, boolean anonymous, boolean upgrade, String text, Utilities.Callback<Void> done, Utilities.Callback<String> error, Object... ignored) { if (error != null) error.run("Локальные подарки отключены"); }
+    public static void sendGift(int currentAccount, TL_stars.StarGift gift, long dialogId, boolean anonymous, boolean upgrade, String text, Runnable whenDone) { if (whenDone != null) whenDone.run(); }
+    public static void sendGift(int currentAccount, TL_stars.StarGift gift, long dialogId, boolean anonymous, boolean upgrade, String text, Utilities.Callback<Void> whenDone) { if (whenDone != null) whenDone.run(null); }
+    public static void sendGift(int currentAccount, TL_stars.StarGift gift, long dialogId, boolean anonymous, boolean upgrade, String text, Object whenDone) { }
     public static boolean canAffordLocal(int currentAccount, TL_stars.StarGift gift, boolean upgrade) { return false; }
     public static String extractMarker(String message) { return null; }
     public static JSONObject parseMarker(String message) { return null; }

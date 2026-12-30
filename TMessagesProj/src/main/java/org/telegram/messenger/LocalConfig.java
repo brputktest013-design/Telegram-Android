@@ -41,7 +41,7 @@ public final class LocalConfig {
         return false;
     }
 
-    public static void applyToConnections(int account, ConnectionsManager manager) {
+    public static void applyToConnections(int account, org.telegram.tgnet.ConnectionsManager manager) {
         // no-op: use normal Telegram servers
     }
 
