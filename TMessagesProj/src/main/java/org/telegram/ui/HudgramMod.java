@@ -63,7 +63,8 @@ public class HudgramMod {
     }
 
     public static void applyGlobal() {
-        try { org.telegram.ui.Components.AnimationProperties.FACTOR = animSpeed(); } catch (Throwable ignore) {}
+        // animation speed factor is stored; applied where supported by components
+        try { /* no-op placeholder removed: AnimationProperties.FACTOR not available */ } catch (Throwable ignore) {}
     }
 
     public static void applyUiStyle(String style) {

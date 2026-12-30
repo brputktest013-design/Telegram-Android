@@ -4859,23 +4859,6 @@ public class Theme {
         return new BaseCell.RippleDrawableSafe(colorStateList, defaultDrawable, pressedDrawable);
     }
 
-    private static int blendOver(int base, int over) {
-        int oa = (over >>> 24) & 0xff;
-        if (oa == 0) return base;
-        int or = (over >> 16) & 0xff;
-        int og = (over >> 8) & 0xff;
-        int ob = over & 0xff;
-        int ba = (base >>> 24) & 0xff;
-        int br = (base >> 16) & 0xff;
-        int bg = (base >> 8) & 0xff;
-        int bb = base & 0xff;
-        float a = oa / 255f;
-        int r = (int) (or * a + br * (1f - a));
-        int g = (int) (og * a + bg * (1f - a));
-        int b = (int) (ob * a + bb * (1f - a));
-        return (ba << 24) | ((r & 0xff) << 16) | ((g & 0xff) << 8) | (b & 0xff);
-    }
-
     public static Drawable createSelectorDrawableFromDrawables(Drawable normal, Drawable pressed) {
         StateListDrawable stateListDrawable = new StateListDrawable();
         stateListDrawable.addState(new int[]{android.R.attr.state_pressed}, pressed);
