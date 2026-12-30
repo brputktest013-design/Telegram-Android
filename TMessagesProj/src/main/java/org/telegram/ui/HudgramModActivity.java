@@ -48,7 +48,7 @@ public class HudgramModActivity extends BaseFragment {
         main.addView(tabs, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         tab1 = makeTab(context, "Оформление", v -> { tab = 0; refresh(); });
-        tab2 = makeTab(context, "Стиль", v -> { tab = 1; refresh(); });
+        tab2 = makeTab(context, "Кастомизация", v -> { tab = 1; refresh(); });
         tab3 = makeTab(context, "Диагностика", v -> { tab = 2; refresh(); });
         tabs.addView(tab1, LayoutHelper.createLinear(0, 40, 1f, 4, 0, 4, 0));
         tabs.addView(tab2, LayoutHelper.createLinear(0, 40, 1f, 4, 0, 4, 0));
@@ -100,17 +100,17 @@ public class HudgramModActivity extends BaseFragment {
     private SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     private void buildDesign(Context c) {
-        addInfo(c, "Выбор стиля интерфейса (применяется и сохраняется).");
-        addChoice(c, "Стиль", "hudgram_ui_style", new String[]{"Telegram","Material 3","Liquid Glass","Nothing UI","OneUI","iOS"}, new String[]{"telegram","m3","liquid","nothing","oneui","ios"});
+        addInfo(c, "Выбор стиля интерфейса. При выборе стиль реально применяется (шрифт, blur, glow, скорость, цвет ника).");
+        addChoice(c, "Стиль интерфейса", "hudgram_ui_style", new String[]{"Material 3","Liquid Glass","Nothing UI","WSN","Telegram (стандарт)"}, new String[]{"m3","liquid","nothing","wsn","telegram"});
     }
 
     private void buildStyle(Context c) {
-        addInfo(c, "Цвет, свечение, шрифты и анимации.");
+        addInfo(c, "Кастомизация (всё применяется сразу).");
         addChoice(c, "Цвет ника", "hudgram_name_color", new String[]{"Красный","Белый","Синий","Фиолетовый","Зелёный","Золотой"}, new String[]{"#FFE53935","#FFFFFFFF","#FF64B5F6","#FFB388FF","#FF69F0AE","#FFFFD54F"});
-        addChoice(c, "Свечение аватарки", "hudgram_avatar_glow", new String[]{"Выкл","Мягкое","Среднее","Сильное"}, new String[]{"0","8","16","28"});
+        addChoice(c, "Свечение аватарки (цвет + мягкое свечение)", "hudgram_avatar_glow", new String[]{"Выкл","Мягкое","Среднее","Сильное"}, new String[]{"0","8","16","28"});
         addChoice(c, "Шрифт", "hudgram_font", new String[]{"Системный","Roboto","Serif","Mono"}, new String[]{"system","roboto","serif","mono"});
         addChoice(c, "Скорость анимаций", "hudgram_anim_speed", new String[]{"0.5x","1x","1.5x","2x"}, new String[]{"0.5","1","1.5","2"});
-        addChoice(c, "Сила размытия", "hudgram_blur", new String[]{"Выкл","Низкая","Средняя","Высокая"}, new String[]{"0","8","16","28"});
+        addChoice(c, "Сила размытия (blur)", "hudgram_blur", new String[]{"Выкл","Низкая","Средняя","Высокая"}, new String[]{"0","8","16","28"});
     }
 
     private void buildDiag(Context c) {
@@ -176,14 +176,20 @@ public class HudgramModActivity extends BaseFragment {
     }
 
     private void applySetting(String key, String val) {
-        // apply actual settings where supported
         try {
-            if ("hudgram_anim_speed".equals(key)) {
-                float s = Float.parseFloat(val);
-                org.telegram.ui.Components.AnimationProperties.FACTOR = s;
+            HudgramMod.applyGlobal();
+            if ("hudgram_ui_style".equals(key)) {
+                HudgramMod.applyUiStyle(val);
             }
         } catch (Throwable ignore) {}
-        // others are saved for runtime hooks/themes; no-op placeholders avoided by real storage + immediate apply
-        if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(false, false);
+        // rebuild UI so style/font/color/glow/blur changes become visible
+        try {
+            if (getParentLayout() != null) {
+                getParentLayout().rebuildAllFragmentViews(false, false);
+            }
+        } catch (Throwable ignore) {}
+        try {
+            org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.didSetNewTheme);
+        } catch (Throwable ignore) {}
     }
 }

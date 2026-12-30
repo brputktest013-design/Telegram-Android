@@ -190,6 +190,23 @@ public class ApplicationLoader extends Application {
 
     public static void postInitApplication() {
         try { org.telegram.ui.HudgramMod.applyGlobal(); } catch (Throwable ignore) {}
+        try {
+            final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+            Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+                try {
+                    java.io.StringWriter sw = new java.io.StringWriter();
+                    e.printStackTrace(new java.io.PrintWriter(sw));
+                    String text = sw.toString();
+                    if (text.length() > 8000) text = text.substring(0, 8000);
+                    android.content.Context ctx = applicationContext;
+                    if (ctx != null) {
+                        ctx.getSharedPreferences("hudgram_mod", android.content.Context.MODE_PRIVATE)
+                            .edit().putString("hudgram_last_crash", text).apply();
+                    }
+                } catch (Throwable ignore) {}
+                if (prev != null) prev.uncaughtException(t, e);
+            });
+        } catch (Throwable ignore) {}
         if (applicationInited || applicationContext == null) {
             return;
         }

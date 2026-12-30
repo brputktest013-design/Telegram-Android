@@ -377,6 +377,20 @@ public class ProfileActivity2 extends BaseFragment implements
 
         avatarImage = new AvatarImage(context, resourceProvider);
         container.addView(avatarImage, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 400, Gravity.FILL_HORIZONTAL | Gravity.TOP));
+        try {
+            final int glow = org.telegram.ui.HudgramMod.avatarGlow();
+            if (glow > 0 && android.os.Build.VERSION.SDK_INT >= 28) {
+                avatarImage.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                    @Override public void getOutline(android.view.View view, android.graphics.Outline outline) {
+                        int pad = AndroidUtilities.dp(40);
+                        outline.setOval(pad, pad, view.getWidth() - pad, view.getHeight() - pad);
+                    }
+                });
+                avatarImage.setOutlineAmbientShadowColor(org.telegram.ui.HudgramMod.nameColor());
+                avatarImage.setOutlineSpotShadowColor(org.telegram.ui.HudgramMod.nameColor());
+                avatarImage.setElevation(AndroidUtilities.dp(glow));
+            }
+        } catch (Throwable ignore) {}
 
         title = new SimpleTextView(context);
         title.setTextSize(25);
