@@ -4774,6 +4774,39 @@ public class Theme {
         return createSimpleSelectorRoundRectDrawable(rad, defaultColor, pressedColor, maskColor, 0);
     }
     private static Drawable createSimpleSelectorRoundRectDrawable(float[] rad, int defaultColor, int pressedColor, int maskColor, int inset) {
+        try {
+            String style = org.telegram.ui.HudgramMod.uiStyle();
+            if (style != null && !"telegram".equals(style)) {
+                float mul = 1f;
+                int def = defaultColor;
+                int press = pressedColor;
+                int mask = maskColor;
+                if ("m3".equals(style)) {
+                    mul = 1.35f;
+                } else if ("liquid".equals(style)) {
+                    mul = 1.5f;
+                    def = blendOver(def, 0x22FFFFFF);
+                    press = blendOver(press, 0x33FFFFFF);
+                    mask = blendOver(mask, 0x33FFFFFF);
+                } else if ("nothing".equals(style)) {
+                    mul = 0.55f;
+                    def = blendOver(def, 0x22000000);
+                } else if ("wsn".equals(style)) {
+                    mul = 1.0f;
+                    def = blendOver(def, 0x22B71C1C);
+                    press = blendOver(press, 0x44B71C1C);
+                    mask = blendOver(mask, 0x44B71C1C);
+                }
+                if (mul != 1f) {
+                    float[] r2 = new float[rad.length];
+                    for (int i = 0; i < rad.length; i++) r2[i] = rad[i] * mul;
+                    rad = r2;
+                }
+                defaultColor = def;
+                pressedColor = press;
+                maskColor = mask;
+            }
+        } catch (Throwable ignore) {}
         ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
         defaultDrawable.setPadding(inset, inset, inset, inset);
         defaultDrawable.getPaint().setColor(defaultColor);
@@ -4785,6 +4818,23 @@ public class Theme {
                 new int[]{pressedColor}
         );
         return new BaseCell.RippleDrawableSafe(colorStateList, defaultDrawable, pressedDrawable);
+    }
+
+    private static int blendOver(int base, int over) {
+        int oa = (over >>> 24) & 0xff;
+        if (oa == 0) return base;
+        int or = (over >> 16) & 0xff;
+        int og = (over >> 8) & 0xff;
+        int ob = over & 0xff;
+        int ba = (base >>> 24) & 0xff;
+        int br = (base >> 16) & 0xff;
+        int bg = (base >> 8) & 0xff;
+        int bb = base & 0xff;
+        float a = oa / 255f;
+        int r = (int) (or * a + br * (1f - a));
+        int g = (int) (og * a + bg * (1f - a));
+        int b = (int) (ob * a + bb * (1f - a));
+        return (ba << 24) | ((r & 0xff) << 16) | ((g & 0xff) << 8) | (b & 0xff);
     }
 
     public static Drawable createSelectorDrawableFromDrawables(Drawable normal, Drawable pressed) {
