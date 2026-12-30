@@ -1736,6 +1736,10 @@ public class SharedConfig {
     }
 
     public static boolean chatBlurEnabled() {
+        try {
+            int b = org.telegram.ui.HudgramMod.blurStrength();
+            if (b <= 0) return false;
+        } catch (Throwable ignore) {}
         return canBlurChat() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
     }
 

@@ -495,9 +495,10 @@ public class ProfileActivity2 extends BaseFragment implements
         title.setTranslationY(lerp3(dpf2(8.333f), dpf2(114), h - dpf2(32) - title.getHeight(), top));
         final float titleAvailableWidth = width - lerp3(dpf2(118 + 32), dpf2(32 + 32), dpf2(18.66f + 18.66f), top);
         title.setRightPadding((int) (Math.max(0, (width - dpf2(18.66f + 18.66f)) * titleScale - titleAvailableWidth) / titleScale));
+        int nameColor = org.telegram.ui.HudgramMod.nameColor();
         title.setTextColor(hasStatusColor ? 0xFFFFFFFF : lerpColor3(
-            getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
-            getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
+            nameColor != 0 ? nameColor : getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
+            nameColor != 0 ? nameColor : getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
             0xFFFFFFFF,
             top
         ));
