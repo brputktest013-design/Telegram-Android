@@ -903,7 +903,7 @@ public class ConnectionsManager extends BaseController {
                     GoogleDnsLoadTask task = new GoogleDnsLoadTask(currentAccount);
                     task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, null, null, null);
                     currentTask = task;
-
+                }
             });
         });
     }
