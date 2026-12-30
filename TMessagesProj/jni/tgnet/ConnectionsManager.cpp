@@ -1845,56 +1845,103 @@ void ConnectionsManager::applyLocalDatacenterAddress(Datacenter *datacenter, con
 }
 
 void ConnectionsManager::initDatacenters() {
-    Datacenter *datacenter;
-    if (!testBackend) {
-        if (datacenters.find(1) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 1);
-            datacenter->addAddressAndPort("149.154.175.50", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23d:f001:0000:0000:0000:000a", 443, 1, "");
-            datacenters[1] = datacenter;
+    int count = testBackend ? 3 : 5;
+    auto addDefaults = [&](Datacenter *datacenter) {
+        if (datacenter == nullptr) {
+            return;
         }
-        if (datacenters.find(2) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 2);
-            datacenter->addAddressAndPort("149.154.167.51", 443, 0, "");
-            datacenter->addAddressAndPort("2001:67c:4e8:f002:0000:0000:0000:000a", 443, 1, "");
-            datacenters[2] = datacenter;
+        datacenter->addressesIpv4.clear();
+        datacenter->addressesIpv6.clear();
+        datacenter->addressesIpv4Download.clear();
+        datacenter->addressesIpv6Download.clear();
+        datacenter->addressesIpv4Temp.clear();
+        datacenter->currentAddressNumIpv4 = 0;
+        datacenter->currentPortNumIpv4 = 0;
+        datacenter->currentAddressNumIpv6 = 0;
+        datacenter->currentPortNumIpv6 = 0;
+        datacenter->currentAddressNumIpv4Download = 0;
+        datacenter->currentPortNumIpv4Download = 0;
+        datacenter->currentAddressNumIpv6Download = 0;
+        datacenter->currentPortNumIpv6Download = 0;
+        datacenter->currentAddressNumIpv4Temp = 0;
+        datacenter->currentPortNumIpv4Temp = 0;
+        uint32_t id = datacenter->getDatacenterId();
+        if (!testBackend) {
+            switch (id) {
+                case 1:
+                    datacenter->addAddressAndPort("149.154.175.50", 443, 0, "");
+                    datacenter->addAddressAndPort("2001:b28:f23d:f001:0000:0000:0000:000a", 443, 1, "");
+                    break;
+                case 2:
+                    datacenter->addAddressAndPort("149.154.167.51", 443, 0, "");
+                    datacenter->addAddressAndPort("2001:67c:4e8:f002:0000:0000:0000:000a", 443, 1, "");
+                    break;
+                case 3:
+                    datacenter->addAddressAndPort("149.154.175.100", 443, 0, "");
+                    datacenter->addAddressAndPort("2001:b28:f23d:f003:0000:0000:0000:000a", 443, 1, "");
+                    break;
+                case 4:
+                    datacenter->addAddressAndPort("149.154.167.91", 443, 0, "");
+                    datacenter->addAddressAndPort("2001:67c:4e8:f004:0000:0000:0000:000a", 443, 1, "");
+                    break;
+                case 5:
+                    datacenter->addAddressAndPort("91.108.56.130", 443, 0, "");
+                    datacenter->addAddressAndPort("2001:b28:f23f:f005:0000:0000:0000:000a", 443, 1, "");
+                    break;
+                default:
+                    break;
+            }
+        } else {
+            switch (id) {
+                case 1:
+                    datacenter->addAddressAndPort("149.154.175.40", 443, 0, "");
+                    datacenter->addAddressAndPort("2001:b28:f23d:f001:0000:0000:0000:000e", 443, 1, "");
+                    break;
+                case 2:
+                    datacenter->addAddressAndPort("149.154.167.40", 443, 0, "");
+                    datacenter->addAddressAndPort("2001:67c:4e8:f002:0000:0000:0000:000e", 443, 1, "");
+                    break;
+                case 3:
+                    datacenter->addAddressAndPort("149.154.175.117", 443, 0, "");
+                    datacenter->addAddressAndPort("2001:b28:f23d:f003:0000:0000:0000:000e", 443, 1, "");
+                    break;
+                default:
+                    break;
+            }
         }
-        if (datacenters.find(3) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 3);
-            datacenter->addAddressAndPort("149.154.175.100", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23d:f003:0000:0000:0000:000a", 443, 1, "");
-            datacenters[3] = datacenter;
+    };
+    auto hasLocalhost = [&](Datacenter *datacenter) -> bool {
+        if (datacenter == nullptr) {
+            return false;
         }
-        if (datacenters.find(4) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 4);
-            datacenter->addAddressAndPort("149.154.167.91", 443, 0, "");
-            datacenter->addAddressAndPort("2001:67c:4e8:f004:0000:0000:0000:000a", 443, 1, "");
-            datacenters[4] = datacenter;
+        for (auto &a : datacenter->addressesIpv4) {
+            if (a.address == "127.0.0.1" || a.address == "localhost") {
+                return true;
+            }
         }
-        if (datacenters.find(5) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 5);
-            datacenter->addAddressAndPort("91.108.56.130", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23f:f005:0000:0000:0000:000a", 443, 1, "");
-            datacenters[5] = datacenter;
+        for (auto &a : datacenter->addressesIpv4Temp) {
+            if (a.address == "127.0.0.1" || a.address == "localhost") {
+                return true;
+            }
         }
-    } else {
-        if (datacenters.find(1) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 1);
-            datacenter->addAddressAndPort("149.154.175.40", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23d:f001:0000:0000:0000:000e", 443, 1, "");
-            datacenters[1] = datacenter;
+        return false;
+    };
+
+    for (int id = 1; id <= count; id++) {
+        auto it = datacenters.find((uint32_t) id);
+        if (it == datacenters.end()) {
+            Datacenter *datacenter = new Datacenter(instanceNum, (uint32_t) id);
+            datacenters[(uint32_t) id] = datacenter;
+            addDefaults(datacenter);
+        } else if (hasLocalhost(it->second)) {
+            // Fix persisted localhost config from old local-server builds.
+            addDefaults(it->second);
         }
-        if (datacenters.find(2) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 2);
-            datacenter->addAddressAndPort("149.154.167.40", 443, 0, "");
-            datacenter->addAddressAndPort("2001:67c:4e8:f002:0000:0000:0000:000e", 443, 1, "");
-            datacenters[2] = datacenter;
-        }
-        if (datacenters.find(3) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 3);
-            datacenter->addAddressAndPort("149.154.175.117", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23d:f003:0000:0000:0000:000e", 443, 1, "");
-            datacenters[3] = datacenter;
+    }
+    // Also sanitize any extra datacenters loaded from persisted config.
+    for (auto &entry : datacenters) {
+        if (hasLocalhost(entry.second)) {
+            addDefaults(entry.second);
         }
     }
 }
