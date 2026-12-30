@@ -183,13 +183,6 @@ public class HudgramModActivity extends BaseFragment {
             }
         } catch (Throwable ignore) {}
         // rebuild UI so style/font/color/glow/blur changes become visible
-        try {
-            if (getParentLayout() != null) {
-                getParentLayout().rebuildAllFragmentViews(false, false);
-            }
-        } catch (Throwable ignore) {}
-        try {
-            org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.didSetNewTheme);
-        } catch (Throwable ignore) {}
+        // apply only inside mod menu (no global TG UI rebuild)
     }
 }

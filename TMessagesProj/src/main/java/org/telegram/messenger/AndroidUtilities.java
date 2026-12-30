@@ -2390,12 +2390,6 @@ public class AndroidUtilities {
     }
 
     public static Typeface getTypeface(String assetPath) {
-        try {
-            if (assetPath != null && !assetPath.contains("rmedium") && !assetPath.contains("ritalic") && !assetPath.contains("rmono") && !assetPath.contains("rextrabold") && !assetPath.contains("rmediumitalic") && !assetPath.contains("rcondensed")) {
-                android.graphics.Typeface t = org.telegram.ui.HudgramMod.typeface();
-                if (t != null) return t;
-            }
-        } catch (Throwable ignore) {}
         synchronized (typefaceCache) {
             if (!typefaceCache.containsKey(assetPath)) {
                 try {

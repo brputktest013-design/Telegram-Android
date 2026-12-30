@@ -377,20 +377,6 @@ public class ProfileActivity2 extends BaseFragment implements
 
         avatarImage = new AvatarImage(context, resourceProvider);
         container.addView(avatarImage, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 400, Gravity.FILL_HORIZONTAL | Gravity.TOP));
-        try {
-            final int glow = org.telegram.ui.HudgramMod.avatarGlow();
-            if (glow > 0 && android.os.Build.VERSION.SDK_INT >= 28) {
-                avatarImage.setOutlineProvider(new android.view.ViewOutlineProvider() {
-                    @Override public void getOutline(android.view.View view, android.graphics.Outline outline) {
-                        int pad = AndroidUtilities.dp(40);
-                        outline.setOval(pad, pad, view.getWidth() - pad, view.getHeight() - pad);
-                    }
-                });
-                avatarImage.setOutlineAmbientShadowColor(org.telegram.ui.HudgramMod.nameColor());
-                avatarImage.setOutlineSpotShadowColor(org.telegram.ui.HudgramMod.nameColor());
-                avatarImage.setElevation(AndroidUtilities.dp(glow));
-            }
-        } catch (Throwable ignore) {}
 
         title = new SimpleTextView(context);
         title.setTextSize(25);
@@ -509,10 +495,9 @@ public class ProfileActivity2 extends BaseFragment implements
         title.setTranslationY(lerp3(dpf2(8.333f), dpf2(114), h - dpf2(32) - title.getHeight(), top));
         final float titleAvailableWidth = width - lerp3(dpf2(118 + 32), dpf2(32 + 32), dpf2(18.66f + 18.66f), top);
         title.setRightPadding((int) (Math.max(0, (width - dpf2(18.66f + 18.66f)) * titleScale - titleAvailableWidth) / titleScale));
-        int nameColor = org.telegram.ui.HudgramMod.nameColor();
         title.setTextColor(hasStatusColor ? 0xFFFFFFFF : lerpColor3(
-            nameColor != 0 ? nameColor : getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
-            nameColor != 0 ? nameColor : getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
+            getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
+            getThemedColor(Theme.key_windowBackgroundWhiteBlackText),
             0xFFFFFFFF,
             top
         ));
