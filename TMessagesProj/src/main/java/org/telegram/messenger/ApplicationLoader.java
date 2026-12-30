@@ -189,6 +189,7 @@ public class ApplicationLoader extends Application {
     }
 
     public static void postInitApplication() {
+        try { org.telegram.ui.HudgramMod.applyGlobal(); } catch (Throwable ignore) {}
         if (applicationInited || applicationContext == null) {
             return;
         }
