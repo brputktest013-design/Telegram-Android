@@ -2,12 +2,13 @@ package org.telegram.ui;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.graphics.Typeface;
-import android.os.Build;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.ui.ActionBar.Theme;
 
 public class HudgramMod {
     public static final String PREFS = "hudgram_mod";
@@ -57,26 +58,23 @@ public class HudgramMod {
             case "serif": return Typeface.SERIF;
             case "mono": return Typeface.MONOSPACE;
             case "roboto": return Typeface.DEFAULT;
-            default: return null; // system/default app
+            default: return null;
         }
     }
 
     public static void applyGlobal() {
         try { org.telegram.ui.Components.AnimationProperties.FACTOR = animSpeed(); } catch (Throwable ignore) {}
-        // blur on/off is respected by SharedConfig.chatBlurEnabled() hook;
-        // radius is exposed via blurRadius() for components that read it.
     }
 
     public static void applyUiStyle(String style) {
         if (style == null) style = "telegram";
-        // Real presets: they set concrete working parameters (blur/anim/font/name/glow).
         switch (style) {
             case "m3":
-                put("hudgram_blur", "16");
+                put("hudgram_blur", "8");
                 put("hudgram_anim_speed", "1");
                 put("hudgram_font", "roboto");
-                put("hudgram_avatar_glow", "8");
-                put("hudgram_name_color", "#FF64B5F6");
+                put("hudgram_avatar_glow", "0");
+                put("hudgram_name_color", "#FFD0BCFF");
                 break;
             case "liquid":
                 put("hudgram_blur", "28");
@@ -114,4 +112,107 @@ public class HudgramMod {
     public static boolean useBlur() {
         return blurStrength() > 0 && SharedConfig.canBlurChat();
     }
+
+    // ===== UI tokens (based on tg_screens_html) =====
+    public static int cardRadiusDp() {
+        switch (uiStyle()) {
+            case "m3": return 24;
+            case "liquid": return 24;
+            case "nothing": return 24;
+            case "wsn": return 20;
+            default: return 16;
+        }
+    }
+
+    public static int buttonRadiusDp() {
+        switch (uiStyle()) {
+            case "m3": return 16; // acts buttons
+            case "liquid": return 16;
+            case "nothing": return 16;
+            case "wsn": return 14;
+            default: return 10;
+        }
+    }
+
+    public static int cardColor() {
+        switch (uiStyle()) {
+            case "m3": return 0xFF211F26;
+            case "liquid": return 0x2FFFFFFF; // #ffffff1c
+            case "nothing": return 0xFF1B1B1D;
+            case "wsn": return 0xFF1A1010;
+            default: return Theme.getColor(Theme.key_windowBackgroundWhite);
+        }
+    }
+
+    public static int bgColor() {
+        switch (uiStyle()) {
+            case "m3": return 0xFF141218;
+            case "liquid": return 0xFF1B1030;
+            case "nothing": return 0xFF000000;
+            case "wsn": return 0xFF120B0B;
+            default: return Theme.getColor(Theme.key_windowBackgroundGray);
+        }
+    }
+
+    public static int accentColor() {
+        switch (uiStyle()) {
+            case "m3": return 0xFFD0BCFF;
+            case "liquid": return 0xFFFFFFFF;
+            case "nothing": return 0xFFFFFFFF;
+            case "wsn": return 0xFFEF5350;
+            default: return Theme.getColor(Theme.key_featuredStickers_addButton);
+        }
+    }
+
+    public static int accentOnColor() {
+        switch (uiStyle()) {
+            case "m3": return 0xFF381E72;
+            case "liquid": return 0xFF2A1250;
+            case "nothing": return 0xFF000000;
+            case "wsn": return 0xFFFFFFFF;
+            default: return 0xFFFFFFFF;
+        }
+    }
+
+    public static int tonalColor() {
+        switch (uiStyle()) {
+            case "m3": return 0xFF4F378B;
+            case "liquid": return 0x26FFFFFF;
+            case "nothing": return 0xFF2A2A2D;
+            case "wsn": return 0xFF3A1515;
+            default: return Theme.getColor(Theme.key_windowBackgroundWhite);
+        }
+    }
+
+    public static int subTextColor() {
+        switch (uiStyle()) {
+            case "m3": return 0xFFCAC4D0;
+            case "liquid": return 0xFFE6DCF5;
+            case "nothing": return 0xFF8E8E93;
+            case "wsn": return 0xFFCCBABA;
+            default: return Theme.getColor(Theme.key_windowBackgroundWhiteGrayText);
+        }
+    }
+
+    public static int mainTextColor() {
+        switch (uiStyle()) {
+            case "m3": return 0xFFF3EAFF;
+            case "liquid": return 0xFFFFFFFF;
+            case "nothing": return 0xFFFFFFFF;
+            case "wsn": return 0xFFFFF1F1;
+            default: return Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
+        }
+    }
+
+    public static int dangerColor() {
+        switch (uiStyle()) {
+            case "nothing": return 0xFFD71921;
+            case "wsn": return 0xFFD71921;
+            default: return 0xFFD71921;
+        }
+    }
+
+    public static boolean isNothing() { return "nothing".equals(uiStyle()); }
+    public static boolean isGlass() { return "liquid".equals(uiStyle()); }
+    public static boolean isM3() { return "m3".equals(uiStyle()); }
 }

@@ -1,6 +1,8 @@
 package org.telegram.ui;
 
 import android.content.Context;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -9,7 +11,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.LocaleController;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
@@ -26,22 +27,24 @@ public class HudgramModBottomSheet extends BottomSheet {
         super(fragment.getParentActivity(), false);
         this.fragment = fragment;
         Context context = fragment.getParentActivity();
+        fixNavigationBar(Theme.getColor(Theme.key_windowBackgroundWhite));
 
         LinearLayout main = new LinearLayout(context);
         main.setOrientation(LinearLayout.VERTICAL);
         main.setPadding(0, AndroidUtilities.dp(8), 0, AndroidUtilities.dp(8));
+        main.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(28), AndroidUtilities.dp(28), HudgramMod.cardColor()));
 
         View handle = new View(context);
-        handle.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(2), Theme.multAlpha(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText), 0.4f)));
+        handle.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(2), HudgramMod.subTextColor()));
         FrameLayout handleWrap = new FrameLayout(context);
         handleWrap.addView(handle, LayoutHelper.createFrame(36, 4, Gravity.CENTER, 0, 4, 0, 8));
         main.addView(handleWrap, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         TextView title = new TextView(context);
         title.setText("Hudgram Mod");
-        title.setTextSize(20);
+        title.setTextSize(22);
         title.setTypeface(AndroidUtilities.bold());
-        title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        title.setTextColor(HudgramMod.mainTextColor());
         title.setPadding(AndroidUtilities.dp(18), AndroidUtilities.dp(4), AndroidUtilities.dp(18), AndroidUtilities.dp(10));
         main.addView(title);
 
@@ -58,13 +61,19 @@ public class HudgramModBottomSheet extends BottomSheet {
         tabs.addView(tab3, LayoutHelper.createLinear(0, 40, 1f, 4, 0, 4, 0));
 
         ScrollView scroll = new ScrollView(context);
-        main.addView(scroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 420));
+        main.addView(scroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 460));
         content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(8), AndroidUtilities.dp(12), AndroidUtilities.dp(24));
         scroll.addView(content);
 
         setCustomView(main);
+        // make sheet bg match style
+        try {
+            if (containerView != null) {
+                containerView.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(28), AndroidUtilities.dp(28), HudgramMod.cardColor()));
+            }
+        } catch (Throwable ignore) {}
         refresh();
     }
 
@@ -89,14 +98,16 @@ public class HudgramModBottomSheet extends BottomSheet {
     }
 
     private void updateTabs() {
-        int accent = 0xFFB71C1C;
-        styleTab(tab1, tab == 0, accent);
-        styleTab(tab2, tab == 1, accent);
-        styleTab(tab3, tab == 2, accent);
+        styleTab(tab1, tab == 0);
+        styleTab(tab2, tab == 1);
+        styleTab(tab3, tab == 2);
     }
-    private void styleTab(TextView t, boolean on, int accent) {
-        t.setTextColor(on ? 0xFFFFFFFF : Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-        t.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(20), on ? accent : Theme.getColor(Theme.key_windowBackgroundWhite), Theme.multAlpha(accent, 0.2f)));
+    private void styleTab(TextView t, boolean on) {
+        int bg = on ? HudgramMod.tonalColor() : 0x00000000;
+        int fg = on ? HudgramMod.mainTextColor() : HudgramMod.subTextColor();
+        if (HudgramMod.isNothing() && on) { bg = HudgramMod.dangerColor(); fg = 0xFFFFFFFF; }
+        t.setTextColor(fg);
+        t.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(18), bg, Theme.multAlpha(HudgramMod.accentColor(), 0.2f)));
     }
 
     private void buildDesign(Context c) {
@@ -118,10 +129,10 @@ public class HudgramModBottomSheet extends BottomSheet {
         String log = HudgramMod.get("hudgram_last_crash", "");
         TextView tv = new TextView(c);
         tv.setText(log == null || log.trim().isEmpty() ? "Логов пока нет." : log);
-        tv.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        tv.setTextColor(HudgramMod.mainTextColor());
         tv.setTextSize(13);
         tv.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(14), AndroidUtilities.dp(14), AndroidUtilities.dp(14));
-        tv.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(14), Theme.getColor(Theme.key_windowBackgroundWhite)));
+        tv.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(HudgramMod.cardRadiusDp()), HudgramMod.tonalColor()));
         content.addView(tv, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 8, 0, 0));
         addAction(c, "Очистить лог", () -> { HudgramMod.put("hudgram_last_crash", ""); refresh(); });
     }
@@ -129,7 +140,7 @@ public class HudgramModBottomSheet extends BottomSheet {
     private void addInfo(Context c, String text) {
         TextView tv = new TextView(c);
         tv.setText(text);
-        tv.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
+        tv.setTextColor(HudgramMod.subTextColor());
         tv.setTextSize(14);
         tv.setPadding(AndroidUtilities.dp(6), AndroidUtilities.dp(4), AndroidUtilities.dp(6), AndroidUtilities.dp(10));
         content.addView(tv);
@@ -139,10 +150,11 @@ public class HudgramModBottomSheet extends BottomSheet {
         TextView b = new TextView(c);
         b.setText(text);
         b.setGravity(Gravity.CENTER);
-        b.setTextColor(0xFFFFFFFF);
+        b.setTextColor(HudgramMod.isNothing() ? 0xFFFFFFFF : HudgramMod.accentOnColor());
         b.setTypeface(AndroidUtilities.bold());
         b.setPadding(0, AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12));
-        b.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(14), 0xFFB71C1C, 0xFFD32F2F));
+        int bg = HudgramMod.isNothing() ? HudgramMod.dangerColor() : HudgramMod.accentColor();
+        b.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(20), bg, Theme.multAlpha(bg, 0.7f)));
         b.setOnClickListener(v -> action.run());
         content.addView(b, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 12, 0, 0));
     }
@@ -150,7 +162,7 @@ public class HudgramModBottomSheet extends BottomSheet {
     private void addChoice(Context c, String title, String key, String[] labels, String[] values, boolean isStyle) {
         TextView t = new TextView(c);
         t.setText(title);
-        t.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        t.setTextColor(HudgramMod.mainTextColor());
         t.setTextSize(15);
         t.setTypeface(AndroidUtilities.bold());
         t.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(10), AndroidUtilities.dp(4), AndroidUtilities.dp(6));
@@ -163,16 +175,20 @@ public class HudgramModBottomSheet extends BottomSheet {
             final String val = values[i];
             TextView row = new TextView(c);
             boolean on = val.equals(cur);
-            row.setText((on ? "● " : "○ \u200A") + labels[i]);
-            row.setTextColor(on ? 0xFFFFFFFF : Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            row.setText((on ? "● " : "○  ") + labels[i]);
+            row.setTextColor(on ? (HudgramMod.isNothing() ? 0xFFFFFFFF : HudgramMod.accentOnColor()) : HudgramMod.mainTextColor());
             row.setTextSize(14);
             row.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(12), AndroidUtilities.dp(14), AndroidUtilities.dp(12));
-            row.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(12), on ? 0xFFB71C1C : Theme.getColor(Theme.key_windowBackgroundWhite), Theme.multAlpha(0xFFB71C1C, 0.2f)));
+            int onBg = HudgramMod.isNothing() ? HudgramMod.dangerColor() : HudgramMod.accentColor();
+            int offBg = HudgramMod.tonalColor();
+            row.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(HudgramMod.buttonRadiusDp()), on ? onBg : offBg, Theme.multAlpha(onBg, 0.25f)));
             row.setOnClickListener(v -> {
                 HudgramMod.put(key, val);
                 if (isStyle) HudgramMod.applyUiStyle(val); else HudgramMod.applyGlobal();
                 applyNow();
-                refresh();
+                dismiss();
+                // reopen to apply new style to sheet itself
+                try { new HudgramModBottomSheet(fragment).show(); } catch (Throwable ignore) {}
             });
             LinearLayout.LayoutParams lp = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT);
             lp.bottomMargin = AndroidUtilities.dp(8);
