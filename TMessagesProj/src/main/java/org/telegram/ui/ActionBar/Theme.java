@@ -4781,21 +4781,37 @@ public class Theme {
                 int def = defaultColor;
                 int press = pressedColor;
                 int mask = maskColor;
+                int strokeColor = 0;
+                int strokeWidth = 0;
                 if ("m3".equals(style)) {
-                    mul = 1.35f;
+                    // Material 3: larger rounded corners, softer pressed state
+                    mul = 1.6f;
+                    press = blendOver(press, 0x1AFFFFFF);
+                    mask = blendOver(mask, 0x1AFFFFFF);
                 } else if ("liquid".equals(style)) {
-                    mul = 1.5f;
-                    def = blendOver(def, 0x22FFFFFF);
-                    press = blendOver(press, 0x33FFFFFF);
-                    mask = blendOver(mask, 0x33FFFFFF);
+                    // Liquid Glass: rounder, translucent glass overlay + light border
+                    mul = 1.8f;
+                    def = blendOver(def, 0x26FFFFFF);
+                    press = blendOver(press, 0x3DFFFFFF);
+                    mask = blendOver(mask, 0x3DFFFFFF);
+                    strokeColor = 0x55FFFFFF;
+                    strokeWidth = AndroidUtilities.dp(1);
                 } else if ("nothing".equals(style)) {
-                    mul = 0.55f;
-                    def = blendOver(def, 0x22000000);
+                    // Nothing: flatter/darker, subtle border, restrained radius
+                    mul = 0.7f;
+                    def = blendOver(def, 0x33000000);
+                    press = blendOver(press, 0x33D71921);
+                    mask = blendOver(mask, 0x33D71921);
+                    strokeColor = 0x44FFFFFF;
+                    strokeWidth = AndroidUtilities.dp(1);
                 } else if ("wsn".equals(style)) {
-                    mul = 1.0f;
-                    def = blendOver(def, 0x22B71C1C);
+                    // WSN: red accent
+                    mul = 1.1f;
+                    def = blendOver(def, 0x18B71C1C);
                     press = blendOver(press, 0x44B71C1C);
                     mask = blendOver(mask, 0x44B71C1C);
+                    strokeColor = 0x55D32F2F;
+                    strokeWidth = AndroidUtilities.dp(1);
                 }
                 if (mul != 1f) {
                     float[] r2 = new float[rad.length];
@@ -4805,6 +4821,29 @@ public class Theme {
                 defaultColor = def;
                 pressedColor = press;
                 maskColor = mask;
+                ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
+                defaultDrawable.setPadding(inset, inset, inset, inset);
+                defaultDrawable.getPaint().setColor(defaultColor);
+                if (strokeWidth > 0) {
+                    // stroke via outline drawable layer
+                    ShapeDrawable strokeDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
+                    strokeDrawable.getPaint().setStyle(android.graphics.Paint.Style.STROKE);
+                    strokeDrawable.getPaint().setStrokeWidth(strokeWidth);
+                    strokeDrawable.getPaint().setColor(strokeColor);
+                    android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new Drawable[]{defaultDrawable, strokeDrawable});
+                    ld.setLayerInset(1, inset, inset, inset, inset);
+                    ShapeDrawable pressedDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
+                    pressedDrawable.getPaint().setColor(maskColor);
+                    pressedDrawable.setPadding(inset, inset, inset, inset);
+                    ShapeDrawable pressedStroke = new ShapeDrawable(new RoundRectShape(rad, null, null));
+                    pressedStroke.getPaint().setStyle(android.graphics.Paint.Style.STROKE);
+                    pressedStroke.getPaint().setStrokeWidth(strokeWidth);
+                    pressedStroke.getPaint().setColor(strokeColor);
+                    android.graphics.drawable.LayerDrawable ldp = new android.graphics.drawable.LayerDrawable(new Drawable[]{pressedDrawable, pressedStroke});
+                    ldp.setLayerInset(1, inset, inset, inset, inset);
+                    ColorStateList colorStateList = new ColorStateList(new int[][]{StateSet.WILD_CARD}, new int[]{pressedColor});
+                    return new BaseCell.RippleDrawableSafe(colorStateList, ld, ldp);
+                }
             }
         } catch (Throwable ignore) {}
         ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
