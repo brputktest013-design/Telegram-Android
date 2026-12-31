@@ -234,6 +234,7 @@ public class ActionBarMenuItem extends FrameLayout {
     private OnClickListener onClickListener;
 
     private boolean fixBackground;
+    private int hudIconTint;
 
     public ActionBarMenuItem(Context context, ActionBarMenu menu, int backgroundColor, int iconColor) {
         this(context, menu, backgroundColor, iconColor, false);
@@ -250,6 +251,7 @@ public class ActionBarMenuItem extends FrameLayout {
     public ActionBarMenuItem(Context context, ActionBarMenu menu, int backgroundColor, int iconColor, boolean text, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;
+        hudIconTint = iconColor;
         if (backgroundColor != 0) {
             setBackgroundDrawable(Theme.createSelectorDrawable(backgroundColor, text ? 5 : 1));
         }
@@ -386,6 +388,7 @@ public class ActionBarMenuItem extends FrameLayout {
     }
 
     public void setIconColor(int color) {
+        hudIconTint = color;
         if (iconView != null) {
             iconView.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
         }
@@ -1253,6 +1256,9 @@ public class ActionBarMenuItem extends FrameLayout {
         }
         if (org.telegram.ui.HudgramIcons.isStyleIconRes(getContext(), resId)) {
             iconView.setImageDrawable(org.telegram.ui.HudgramIcons.get(getContext(), resId));
+            if (hudIconTint != 0) {
+                iconView.setColorFilter(new PorterDuffColorFilter(hudIconTint, PorterDuff.Mode.SRC_IN));
+            }
             iconViewResId = resId;
             return;
         }
@@ -1265,6 +1271,9 @@ public class ActionBarMenuItem extends FrameLayout {
         }
         if (org.telegram.ui.HudgramIcons.isStyleIconRes(getContext(), resId)) {
             iconView.setImageDrawable(org.telegram.ui.HudgramIcons.get(getContext(), resId));
+            if (hudIconTint != 0) {
+                iconView.setColorFilter(new PorterDuffColorFilter(hudIconTint, PorterDuff.Mode.SRC_IN));
+            }
             iconViewResId = resId;
             return;
         }

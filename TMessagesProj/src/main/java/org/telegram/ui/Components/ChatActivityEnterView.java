@@ -2845,7 +2845,12 @@ public class ChatActivityEnterView extends FrameLayout implements
             attachButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.MULTIPLY));
             {
                 android.graphics.drawable.Drawable hudAttach = org.telegram.ui.HudgramIcons.get(context, R.drawable.msg_input_attach2);
-                if (hudAttach != null) attachButton.setImageDrawable(hudAttach); else attachButton.setImageResource(R.drawable.msg_input_attach2);
+                if (hudAttach != null) {
+                    hudAttach.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.MULTIPLY));
+                    attachButton.setImageDrawable(hudAttach);
+                } else {
+                    attachButton.setImageResource(R.drawable.msg_input_attach2);
+                }
             }
             attachButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)));
             messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));
