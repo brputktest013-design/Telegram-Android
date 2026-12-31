@@ -213,6 +213,25 @@ public class HudgramMod {
         }
     }
 
+    public static android.graphics.drawable.Drawable glassPill(int radiusDp) {
+        android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0x73FFFFFF, 0x24FFFFFF, 0x4DFFFFFF});
+        gd.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        gd.setCornerRadius(AndroidUtilities.dp(radiusDp));
+        int accent = accentColor();
+        gd.setStroke(Math.max(1, AndroidUtilities.dp(1)), (0x66FFFFFF));
+        android.graphics.drawable.GradientDrawable glow = new android.graphics.drawable.GradientDrawable();
+        glow.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        glow.setCornerRadius(AndroidUtilities.dp(radiusDp + 1));
+        glow.setColor(0x00000000);
+        glow.setStroke(Math.max(1, AndroidUtilities.dp(1)), (accent & 0x00FFFFFF) | 0x55000000);
+        android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{glow, gd});
+        ld.setLayerInset(0, 0, 0, 0, 0);
+        ld.setLayerInset(1, AndroidUtilities.dp(1.5f), AndroidUtilities.dp(1.5f), AndroidUtilities.dp(1.5f), AndroidUtilities.dp(1.5f));
+        return ld;
+    }
+
     public static boolean isNothing() { return "nothing".equals(uiStyle()); }
     public static boolean isGlass() { return "liquid".equals(uiStyle()); }
     public static boolean isM3() { return "m3".equals(uiStyle()); }

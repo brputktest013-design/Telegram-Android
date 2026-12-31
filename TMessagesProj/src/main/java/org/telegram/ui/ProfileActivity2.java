@@ -223,6 +223,7 @@ public class ProfileActivity2 extends BaseFragment implements
     private org.telegram.ui.Wallet.WalletProfileCard walletCard;
 
     private android.widget.TextView walletPill;
+    private android.widget.TextView rolePill;
     private boolean walletCardVisible = false;
 
     private ImageLocation prevLoadedImageLocation;
@@ -425,6 +426,20 @@ public class ProfileActivity2 extends BaseFragment implements
         });
         container.addView(walletPill, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 18.66f, 0, 18.66f, 0));
 
+        rolePill = new android.widget.TextView(context);
+        rolePill.setTextSize(11.5f);
+        rolePill.setTypeface(AndroidUtilities.bold());
+        rolePill.setPadding(dp(13), dp(5), dp(13), dp(5));
+        rolePill.setGravity(Gravity.CENTER_VERTICAL);
+        rolePill.setSingleLine(true);
+        rolePill.setIncludeFontPadding(false);
+        rolePill.setLetterSpacing(0.03f);
+        rolePill.setTextColor(0xFFFFFFFF);
+        rolePill.setBackground(org.telegram.ui.HudgramMod.glassPill(18));
+        rolePill.setShadowLayer(dp(6), 0, dp(1), 0x55000000);
+        rolePill.setVisibility(View.GONE);
+        container.addView(rolePill, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 18.66f, 0, 18.66f, 0));
+
         container.addView(actionBar);
 
         // No full wallet card in profile list (takes too much space). Compact pill opens wallet.
@@ -462,6 +477,12 @@ public class ProfileActivity2 extends BaseFragment implements
         lp.topMargin = statusBarHeight;
 
         lp = (FrameLayout.LayoutParams) subtitle.getLayoutParams();
+        lp.topMargin = statusBarHeight;
+
+        lp = (FrameLayout.LayoutParams) rolePill.getLayoutParams();
+        lp.topMargin = statusBarHeight;
+
+        lp = (FrameLayout.LayoutParams) walletPill.getLayoutParams();
         lp.topMargin = statusBarHeight;
 
         updateScrollLayout();
@@ -542,6 +563,23 @@ public class ProfileActivity2 extends BaseFragment implements
             final float pillW = walletPill.getMeasuredWidth();
             walletPill.setTranslationX(lerp3(dpf2(118), (width - pillW) / 2f, dpf2(18.66f), top) - walletPill.getLeft());
             walletPill.setAlpha(1f);
+        }
+
+        if (rolePill != null && rolePill.getVisibility() == View.VISIBLE) {
+            if (rolePill.getMeasuredWidth() == 0 || rolePill.getMeasuredHeight() == 0) {
+                rolePill.measure(View.MeasureSpec.makeMeasureSpec((int) width, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(dp(40), View.MeasureSpec.AT_MOST));
+                rolePill.layout(0, 0, rolePill.getMeasuredWidth(), rolePill.getMeasuredHeight());
+            }
+            final float subtitleY = subtitle.getTranslationY();
+            final float subtitleH = subtitle.getHeight() > 0 ? subtitle.getHeight() : dp(18);
+            float pillY = subtitleY + subtitleH + dp(7);
+            if (walletPill != null && walletPill.getVisibility() == View.VISIBLE) {
+                pillY = Math.max(pillY, walletPill.getTranslationY() + walletPill.getMeasuredHeight() + dp(6));
+            }
+            rolePill.setTranslationY(pillY);
+            final float pillW = rolePill.getMeasuredWidth();
+            rolePill.setTranslationX(lerp3(dpf2(118), (width - pillW) / 2f, dpf2(18.66f), top) - rolePill.getLeft());
+            rolePill.setAlpha(Utilities.clamp01(top * 5f));
         }
     }
 
@@ -1038,12 +1076,21 @@ public class ProfileActivity2 extends BaseFragment implements
                 walletPill.setVisibility(show ? View.VISIBLE : View.GONE);
                 if (show) updateWalletPill();
             }
+            final long uidForRole = user != null ? user.id : 0;
+            final String unameForRole = (user != null && user.username != null) ? user.username : "";
+            final boolean isSelfNow = self || user.id == getUserConfig().getClientUserId();
+            final String roleLabel = org.telegram.messenger.HudgramVerification.labelFor(uidForRole, unameForRole, isSelfNow);
+            if (rolePill != null) {
+                if (roleLabel != null && !roleLabel.isEmpty()) {
+                    rolePill.setText("✦  " + roleLabel);
+                    rolePill.setVisibility(View.VISIBLE);
+                } else {
+                    rolePill.setVisibility(View.GONE);
+                }
+            }
             if (self) {
                 long uid = user != null ? user.id : 0;
-                String uname = (user != null && user.username != null) ? user.username : "";
-                String role = org.telegram.messenger.HudgramVerification.labelFor(uid, uname, true);
                 String st = getString(R.string.Online);
-                if (role != null && !role.isEmpty()) st = st + "  •  " + role;
                 if (uid != 0) st = st + "  •  ID " + uid;
                 subtitle.setText(st);
             } else if (dialogId == UserObject.VERIFY) {
@@ -1061,14 +1108,12 @@ public class ProfileActivity2 extends BaseFragment implements
             } else {
                 CharSequence st = LocaleController.formatUserStatus(currentAccount, user, isOnline, null);
                 long uid = user != null ? user.id : 0;
-                String uname = (user != null && user.username != null) ? user.username : "";
-                String role = org.telegram.messenger.HudgramVerification.labelFor(uid, uname, false);
                 String out = st.toString();
-                if (role != null && !role.isEmpty()) out = out + "  •  " + role;
                 if (uid != 0) out = out + "  •  ID " + uid;
                 subtitle.setText(out);
             }
         } else if (chat != null) {
+            if (rolePill != null) rolePill.setVisibility(View.GONE);
             title.setText(chat.title);
             title.setLeftDrawable(null);
             title.setLeftDrawableOnClick(null);
