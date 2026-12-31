@@ -326,50 +326,9 @@ void Handshake::cleanupServerKeys() {
     serverPublicKeysFingerprints.clear();
 }
 
-// Local-server build: server public keys are read from <configPath>/local_server_keys.pem
-// instead of relying only on the hardcoded Telegram keys.
+// Use official Telegram server keys only.
 std::vector<std::string> Handshake::loadCustomServerKeys(const std::string &configPath) {
     std::vector<std::string> keys;
-    if (configPath.empty()) {
-        return keys;
-    }
-    std::string path = configPath;
-    if (path[path.size() - 1] != '/') {
-        path += '/';
-    }
-    path += "local_server_keys.pem";
-    std::ifstream file(path.c_str(), std::ios::in | std::ios::binary);
-    if (!file.is_open()) {
-        return keys;
-    }
-    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-    file.close();
-    size_t pos = 0;
-    while (pos < content.size()) {
-        size_t begin = content.find("-----BEGIN", pos);
-        if (begin == std::string::npos) {
-            break;
-        }
-        size_t end = content.find("-----END", begin);
-        if (end == std::string::npos) {
-            break;
-        }
-        end = content.find("-----", end + 8);
-        if (end == std::string::npos) {
-            break;
-        }
-        size_t lineEnd = content.find('\n', end);
-        size_t keyEnd = lineEnd == std::string::npos ? content.size() : lineEnd + 1;
-        std::string pem = content.substr(begin, keyEnd - begin);
-        pem.erase(std::remove(pem.begin(), pem.end(), '\r'), pem.end());
-        if (!pem.empty() && pem[pem.size() - 1] != '\n') {
-            pem += '\n';
-        }
-        if (!pem.empty()) {
-            keys.push_back(pem);
-        }
-        pos = keyEnd;
-    }
     return keys;
 }
 
