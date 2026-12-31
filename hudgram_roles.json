@@ -1,7 +1,5 @@
 {
   "roles": {
-    "123456789": "owner",
-    "@username": "moderator",
-    "example_user": "hud"
+    "@weepek": "owner"
   }
 }
