@@ -9077,6 +9077,11 @@ public class Theme {
                     if (key == key_actionBarDefaultIcon) return 0xFFD0BCFF;
                     if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD0BCFF;
                     if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFD0BCFF;
+                    if (key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2 || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon) return 0xFFD0BCFF;
+                    if (key == key_chat_messagePanelSend) return 0xFFD0BCFF;
+                    if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText) return 0xFF381E72;
+                    if (key == key_featuredStickers_addButtonPressed) return 0xFFC4B0F5;
+                    if (key == key_divider) return 0x24FFFFFF;
                 } else if ("liquid".equals(hs)) {
                     if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0x2FFFFFFF;
                     if (key == key_windowBackgroundGray) return 0xFF1B1030;
@@ -9087,6 +9092,11 @@ public class Theme {
                     if (key == key_actionBarDefaultIcon) return 0xFFFFFFFF;
                     if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFFFFFFF;
                     if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFFFFFFF;
+                    if (key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2 || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon) return 0xFFFFFFFF;
+                    if (key == key_chat_messagePanelSend) return 0xFFFFFFFF;
+                    if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText) return 0xFF2A1250;
+                    if (key == key_featuredStickers_addButtonPressed) return 0xE6FFFFFF;
+                    if (key == key_divider) return 0x33FFFFFF;
                 } else if ("nothing".equals(hs)) {
                     if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0xFF1B1B1D;
                     if (key == key_windowBackgroundGray) return 0xFF000000;
@@ -9097,6 +9107,11 @@ public class Theme {
                     if (key == key_actionBarDefaultIcon) return 0xFFFFFFFF;
                     if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD71921;
                     if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFD71921;
+                    if (key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2 || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon) return 0xFFFFFFFF;
+                    if (key == key_chat_messagePanelSend) return 0xFFD71921;
+                    if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText) return 0xFFFFFFFF;
+                    if (key == key_featuredStickers_addButtonPressed) return 0xFFB71C1C;
+                    if (key == key_divider) return 0x33FFFFFF;
                 } else if ("wsn".equals(hs)) {
                     if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0xFF1A1010;
                     if (key == key_windowBackgroundGray) return 0xFF120B0B;
@@ -9107,6 +9122,11 @@ public class Theme {
                     if (key == key_actionBarDefaultIcon) return 0xFFEF5350;
                     if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD71921;
                     if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFEF5350;
+                    if (key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2 || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon) return 0xFFEF5350;
+                    if (key == key_chat_messagePanelSend) return 0xFFEF5350;
+                    if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText) return 0xFFFFFFFF;
+                    if (key == key_featuredStickers_addButtonPressed) return 0xFFB71C1C;
+                    if (key == key_divider) return 0x33FF8A80;
                 }
             }
         } catch (Throwable ignore) {}
