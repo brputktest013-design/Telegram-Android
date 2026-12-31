@@ -167,7 +167,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             int c2 = Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider);
             if ("heart".equals(org.telegram.ui.HudgramMod.buttonShape())) {
                 setBackground(org.telegram.ui.HudgramMod.heartSelector(c1, c2));
-                setPadding(0, 0, 0, AndroidUtilities.dp(4));
+                setPadding(0, 0, 0, dp(4));
             } else {
                 setBackground(Theme.createSimpleSelectorCircleDrawable(dp(48), c1, c2));
             }
