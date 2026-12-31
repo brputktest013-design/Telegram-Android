@@ -122,7 +122,6 @@ public class HudgramModBottomSheet extends BottomSheet {
         addChoice(c, "Шрифт", "hudgram_font", new String[]{"Системный","Roboto","Serif","Mono"}, new String[]{"system","roboto","serif","mono"}, false);
         addChoice(c, "Скорость анимаций", "hudgram_anim_speed", new String[]{"0.5x","1x","1.5x","2x"}, new String[]{"0.5","1","1.5","2"}, false);
         addChoice(c, "Сила размытия (blur)", "hudgram_blur", new String[]{"Выкл","Низкая","Средняя","Высокая"}, new String[]{"0","8","16","28"}, false);
-        addChoice(c, "Метка (верификация)", "hudgram_role", new String[]{"Нет","Владелец Hudgram","Модератор Hudgram","Верифицирован Hudgram"}, new String[]{"none","owner","moderator","verified"}, false);
     }
 
     private void buildDiag(Context c) {

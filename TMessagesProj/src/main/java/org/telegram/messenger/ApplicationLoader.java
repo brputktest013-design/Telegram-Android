@@ -190,6 +190,7 @@ public class ApplicationLoader extends Application {
 
     public static void postInitApplication() {
         try { org.telegram.ui.HudgramMod.applyGlobal(); } catch (Throwable ignore) {}
+        try { org.telegram.messenger.HudgramVerification.init(applicationContext); } catch (Throwable ignore) {}
         try {
             final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
             Thread.setDefaultUncaughtExceptionHandler((t, e) -> {

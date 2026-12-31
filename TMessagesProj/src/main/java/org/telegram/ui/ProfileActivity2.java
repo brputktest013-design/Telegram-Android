@@ -1039,7 +1039,7 @@ public class ProfileActivity2 extends BaseFragment implements
                 if (show) updateWalletPill();
             }
             if (self) {
-                String role = org.telegram.ui.HudgramMod.roleLabel();
+                String role = org.telegram.messenger.HudgramVerification.labelFor(user != null ? user.id : 0, true);
                 String st = getString(R.string.Online);
                 if (role != null && !role.isEmpty()) st = st + "  •  " + role;
                 subtitle.setText(st);
@@ -1056,7 +1056,13 @@ public class ProfileActivity2 extends BaseFragment implements
                     subtitle.setText(getString(R.string.Bot));
                 }
             } else {
-                subtitle.setText(LocaleController.formatUserStatus(currentAccount, user, isOnline, null));
+                CharSequence st = LocaleController.formatUserStatus(currentAccount, user, isOnline, null);
+                String role = org.telegram.messenger.HudgramVerification.labelFor(user != null ? user.id : 0, false);
+                if (role != null && !role.isEmpty()) {
+                    subtitle.setText(st + "  •  " + role);
+                } else {
+                    subtitle.setText(st);
+                }
             }
         } else if (chat != null) {
             title.setText(chat.title);
