@@ -5255,6 +5255,12 @@ public class Theme {
         }
         public static Drawable createRect(int backgroundColor, int rippleColor, float ...radii) {
             Drawable background = null;
+            try {
+                if (org.telegram.ui.HudgramMod.styleActive()) {
+                    if (backgroundColor != 0) backgroundColor = hudgramStyleTint(-1, backgroundColor);
+                    rippleColor = hudgramStyleTint(-1, rippleColor);
+                }
+            } catch (Throwable ignore) {}
             if (backgroundColor != 0) {
                 if (hasNonzeroRadii(radii)) {
                     background = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
@@ -5270,6 +5276,14 @@ public class Theme {
             );
         }
         private static Drawable createRect(Drawable background, int rippleColor, float ...radii) {
+            try {
+                if (org.telegram.ui.HudgramMod.styleActive()) {
+                    rippleColor = hudgramStyleTint(-1, rippleColor);
+                    if (background instanceof ColorDrawable) {
+                        ((ColorDrawable) background).setColor(hudgramStyleTint(-1, ((ColorDrawable) background).getColor()));
+                    }
+                }
+            } catch (Throwable ignore) {}
             Drawable maskDrawable = null;
             if (hasNonzeroRadii(radii)) {
                 maskDrawable = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
@@ -5357,19 +5371,31 @@ public class Theme {
             }
         }
 
+        private static float hudgramBtnMul() {
+            try { return hudgramRadiusMul(); } catch (Throwable ignore) { return 1f; }
+        }
+
         private static float[] calcRadii(float ...radii) {
+            float mul = 1f;
+            try {
+                if (org.telegram.ui.HudgramMod.styleActive() || !"default".equals(org.telegram.ui.HudgramMod.buttonShape())) mul = hudgramBtnMul();
+            } catch (Throwable ignore) {}
             if (radii.length == 0) {
                 return new float[] { 0, 0, 0, 0, 0, 0, 0, 0 };
             } else if (radii.length == 1) {
-                return new float[] { dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]) };
+                float r = dp(radii[0] * mul);
+                return new float[] { r, r, r, r, r, r, r, r };
             } else if (radii.length == 2) {
-                return new float[] { dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[1]), dp(radii[1]), dp(radii[1]), dp(radii[1]) };
+                float r0 = dp(radii[0] * mul), r1 = dp(radii[1] * mul);
+                return new float[] { r0, r0, r0, r0, r1, r1, r1, r1 };
             } else if (radii.length == 3) {
-                return new float[] { dp(radii[0]), dp(radii[0]), dp(radii[1]), dp(radii[1]), dp(radii[2]), dp(radii[2]), dp(radii[2]), dp(radii[2]) };
+                float r0 = dp(radii[0] * mul), r1 = dp(radii[1] * mul), r2 = dp(radii[2] * mul);
+                return new float[] { r0, r0, r1, r1, r2, r2, r2, r2 };
             } else if (radii.length < 8) {
-                return new float[] { dp(radii[0]), dp(radii[0]), dp(radii[1]), dp(radii[1]), dp(radii[2]), dp(radii[2]), dp(radii[3]), dp(radii[3]) };
+                float r0 = dp(radii[0] * mul), r1 = dp(radii[1] * mul), r2 = dp(radii[2] * mul), r3 = dp(radii[3] * mul);
+                return new float[] { r0, r0, r1, r1, r2, r2, r3, r3 };
             } else {
-                return new float[] { dp(radii[0]), dp(radii[1]), dp(radii[2]), dp(radii[3]), dp(radii[4]), dp(radii[5]), dp(radii[6]), dp(radii[7]) };
+                return new float[] { dp(radii[0] * mul), dp(radii[1] * mul), dp(radii[2] * mul), dp(radii[3] * mul), dp(radii[4] * mul), dp(radii[5] * mul), dp(radii[6] * mul), dp(radii[7] * mul) };
             }
         }
         private static boolean hasNonzeroRadii(float ...radii) {
@@ -9168,7 +9194,7 @@ public class Theme {
                     || key == key_checkbox || key == key_checkboxSquareBackground || key == key_radioBackgroundChecked
                     || key == key_windowBackgroundWhiteBlueHeader || key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2
                     || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon
-                    || key == key_dialogButton || key == key_chats_unreadCounter || key == key_chats_actionIcon) return accent;
+                    || key == key_dialogButton || key == key_chats_unreadCounter) return accent;
             if (key == key_featuredStickers_buttonText || key == key_chats_actionIcon || key == key_profile_actionIcon
                     || key == key_checkboxCheck || key == key_checkboxSquareCheck || key == key_chats_unreadCounterText
                     || key == key_windowBackgroundCheckText) return accentOn;
@@ -9181,7 +9207,6 @@ public class Theme {
             if (key == key_windowBackgroundWhiteInputFieldActivated || key == key_dialogInputFieldActivated) return accent;
             if (key == key_actionBarTabActiveText || key == key_actionBarTabLine || key == key_actionBarTabSelector) return accent;
             if (key == key_actionBarTabUnactiveText) return sub;
-            if (key == key_profile_actionIcon) return accentOn;
             if (key == key_chats_menuBackground || key == key_chats_menuTopBackground || key == key_chats_menuTopBackgroundCats) return surface2;
             if (key == key_chat_inBubble || key == key_chat_inBubbleSelected) return inBubble;
             if (key == key_chat_outBubble || key == key_chat_outBubbleSelected) return outBubble;
