@@ -4622,34 +4622,8 @@ public class Theme {
         return combinedDrawable;
     }
 
-    private static float hudgramRadiusMul() {
-        float mul = 1f;
-        String style = org.telegram.ui.HudgramMod.uiStyle();
-        if ("m3".equals(style)) mul = 1.6f;
-        else if ("liquid".equals(style)) mul = 1.8f;
-        else if ("nothing".equals(style)) mul = 0.7f;
-        else if ("wsn".equals(style)) mul = 1.1f;
-        String shape = org.telegram.ui.HudgramMod.buttonShape();
-        if ("pill".equals(shape)) mul = Math.max(mul, 1f) * 3.0f;
-        else if ("round".equals(shape)) mul = Math.max(mul, 1f) * 1.8f;
-        else if ("square".equals(shape)) mul = 0.35f * (Math.max(mul, 1f));
-        else if ("heart".equals(shape)) mul = Math.max(mul, 1f) * 2.4f;
-        return mul;
-    }
-
-    private static int hudgramRadius(int rad) {
-        try {
-            float mul = hudgramRadiusMul();
-            if (mul == 1f) return rad;
-            return Math.max(0, Math.round(rad * mul));
-        } catch (Throwable ignore) {
-            return rad;
-        }
-    }
-
     public static Drawable createRoundRectDrawableWithIcon(int rad, int iconRes) {
-        int r = hudgramRadius(rad);
-        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{r, r, r, r, r, r, r, r}, null, null));
+        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{rad, rad, rad, rad, rad, rad, rad, rad}, null, null));
         defaultDrawable.getPaint().setColor(0xffffffff);
         Drawable drawable = ApplicationLoader.applicationContext.getResources().getDrawable(iconRes).mutate();
         return new CombinedDrawable(defaultDrawable, drawable);
@@ -4701,15 +4675,13 @@ public class Theme {
     }
 
     public static ShapeDrawable createRoundRectDrawable(int rad, int defaultColor) {
-        int r = hudgramRadius(rad);
-        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{r, r, r, r, r, r, r, r}, null, null));
-        defaultDrawable.getPaint().setColor(hudgramStyleTint(-1, defaultColor));
+        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{rad, rad, rad, rad, rad, rad, rad, rad}, null, null));
+        defaultDrawable.getPaint().setColor(defaultColor);
         return defaultDrawable;
     }
     public static InsetDrawable createRoundRectDrawableShadowed(int rad, int defaultColor) {
-        int r = hudgramRadius(rad);
-        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{r, r, r, r, r, r, r, r}, null, null));
-        defaultDrawable.getPaint().setColor(hudgramStyleTint(-1, defaultColor));
+        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{rad, rad, rad, rad, rad, rad, rad, rad}, null, null));
+        defaultDrawable.getPaint().setColor(defaultColor);
         defaultDrawable.getPaint().setShadowLayer(dpf2(2), 0, dpf2(0.33f), multAlpha(0x11000000, Color.alpha(defaultColor) / 255.0f));
         return new InsetDrawable(defaultDrawable, dp(3), dp(3), dp(3), dp(3));
     }
@@ -4717,24 +4689,22 @@ public class Theme {
     public static GradientDrawable createRoundRectGradientDrawable(int rad, int topColor, int bottomColor) {
         GradientDrawable gd = new GradientDrawable(
                 GradientDrawable.Orientation.RIGHT_LEFT,
-                new int[]{ hudgramStyleTint(-1, topColor), hudgramStyleTint(-1, bottomColor) }
+                new int[]{ topColor, bottomColor }
         );
         gd.setShape(GradientDrawable.RECTANGLE);
-        gd.setCornerRadius(hudgramRadius(rad));
+        gd.setCornerRadius(rad);
         return gd;
     }
 
     public static ShapeDrawable createRoundRectDrawable(int topLeftRed, int topRightRad, int bottomRightRad, int bottomLeftRad, int defaultColor) {
-        int tl = hudgramRadius(topLeftRed), tr = hudgramRadius(topRightRad), br = hudgramRadius(bottomRightRad), bl = hudgramRadius(bottomLeftRad);
-        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{tl, tl, tr, tr, br, br, bl, bl}, null, null));
-        defaultDrawable.getPaint().setColor(hudgramStyleTint(-1, defaultColor));
+        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{topLeftRed, topLeftRed, topRightRad, topRightRad, bottomRightRad, bottomRightRad, bottomLeftRad, bottomLeftRad}, null, null));
+        defaultDrawable.getPaint().setColor(defaultColor);
         return defaultDrawable;
     }
 
     public static ShapeDrawable createRoundRectDrawable(int topRad, int bottomRad, int defaultColor) {
-        int tr = hudgramRadius(topRad), br = hudgramRadius(bottomRad);
-        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{tr, tr, tr, tr, br, br, br, br}, null, null));
-        defaultDrawable.getPaint().setColor(hudgramStyleTint(-1, defaultColor));
+        ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{topRad, topRad, topRad, topRad, bottomRad, bottomRad, bottomRad, bottomRad}, null, null));
+        defaultDrawable.getPaint().setColor(defaultColor);
         return defaultDrawable;
     }
 
@@ -4811,9 +4781,9 @@ public class Theme {
             boolean hasShape = shape != null && !"default".equals(shape);
             if (hasStyle || hasShape) {
                 float mul = 1f;
-                int def = hudgramStyleTint(-1, defaultColor);
-                int press = hudgramStyleTint(-1, pressedColor);
-                int mask = hudgramStyleTint(-1, maskColor);
+                int def = defaultColor;
+                int press = pressedColor;
+                int mask = maskColor;
                 int strokeColor = 0;
                 int strokeWidth = 0;
                 if ("m3".equals(style)) {
@@ -5255,12 +5225,6 @@ public class Theme {
         }
         public static Drawable createRect(int backgroundColor, int rippleColor, float ...radii) {
             Drawable background = null;
-            try {
-                if (org.telegram.ui.HudgramMod.styleActive()) {
-                    if (backgroundColor != 0) backgroundColor = hudgramStyleTint(-1, backgroundColor);
-                    rippleColor = hudgramStyleTint(-1, rippleColor);
-                }
-            } catch (Throwable ignore) {}
             if (backgroundColor != 0) {
                 if (hasNonzeroRadii(radii)) {
                     background = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
@@ -5276,14 +5240,6 @@ public class Theme {
             );
         }
         private static Drawable createRect(Drawable background, int rippleColor, float ...radii) {
-            try {
-                if (org.telegram.ui.HudgramMod.styleActive()) {
-                    rippleColor = hudgramStyleTint(-1, rippleColor);
-                    if (background instanceof ColorDrawable) {
-                        ((ColorDrawable) background).setColor(hudgramStyleTint(-1, ((ColorDrawable) background).getColor()));
-                    }
-                }
-            } catch (Throwable ignore) {}
             Drawable maskDrawable = null;
             if (hasNonzeroRadii(radii)) {
                 maskDrawable = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
@@ -5371,31 +5327,19 @@ public class Theme {
             }
         }
 
-        private static float hudgramBtnMul() {
-            try { return hudgramRadiusMul(); } catch (Throwable ignore) { return 1f; }
-        }
-
         private static float[] calcRadii(float ...radii) {
-            float mul = 1f;
-            try {
-                if (org.telegram.ui.HudgramMod.styleActive() || !"default".equals(org.telegram.ui.HudgramMod.buttonShape())) mul = hudgramBtnMul();
-            } catch (Throwable ignore) {}
             if (radii.length == 0) {
                 return new float[] { 0, 0, 0, 0, 0, 0, 0, 0 };
             } else if (radii.length == 1) {
-                float r = dp(radii[0] * mul);
-                return new float[] { r, r, r, r, r, r, r, r };
+                return new float[] { dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]) };
             } else if (radii.length == 2) {
-                float r0 = dp(radii[0] * mul), r1 = dp(radii[1] * mul);
-                return new float[] { r0, r0, r0, r0, r1, r1, r1, r1 };
+                return new float[] { dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[0]), dp(radii[1]), dp(radii[1]), dp(radii[1]), dp(radii[1]) };
             } else if (radii.length == 3) {
-                float r0 = dp(radii[0] * mul), r1 = dp(radii[1] * mul), r2 = dp(radii[2] * mul);
-                return new float[] { r0, r0, r1, r1, r2, r2, r2, r2 };
+                return new float[] { dp(radii[0]), dp(radii[0]), dp(radii[1]), dp(radii[1]), dp(radii[2]), dp(radii[2]), dp(radii[2]), dp(radii[2]) };
             } else if (radii.length < 8) {
-                float r0 = dp(radii[0] * mul), r1 = dp(radii[1] * mul), r2 = dp(radii[2] * mul), r3 = dp(radii[3] * mul);
-                return new float[] { r0, r0, r1, r1, r2, r2, r3, r3 };
+                return new float[] { dp(radii[0]), dp(radii[0]), dp(radii[1]), dp(radii[1]), dp(radii[2]), dp(radii[2]), dp(radii[3]), dp(radii[3]) };
             } else {
-                return new float[] { dp(radii[0] * mul), dp(radii[1] * mul), dp(radii[2] * mul), dp(radii[3] * mul), dp(radii[4] * mul), dp(radii[5] * mul), dp(radii[6] * mul), dp(radii[7] * mul) };
+                return new float[] { dp(radii[0]), dp(radii[1]), dp(radii[2]), dp(radii[3]), dp(radii[4]), dp(radii[5]), dp(radii[6]), dp(radii[7]) };
             }
         }
         private static boolean hasNonzeroRadii(float ...radii) {
@@ -6562,13 +6506,7 @@ public class Theme {
     }
 
     public static boolean isCurrentThemeDark() {
-        try {
-            if (org.telegram.ui.HudgramMod.styleActive()) return true;
-        } catch (Throwable ignore) {}
-        try {
-            return currentTheme != null && currentTheme.isDark();
-        } catch (Throwable ignore) {}
-        return false;
+        return currentTheme.isDark();
     }
 
     public static ThemeInfo getActiveTheme() {
@@ -8806,10 +8744,6 @@ public class Theme {
             } else {
                 servicePressedColor = serviceSelectedMessageColor;
             }
-            serviceColor = hudgramStyleTint(key_chat_serviceBackground, serviceColor);
-            servicePressedColor = hudgramStyleTint(key_chat_serviceBackgroundSelected, servicePressedColor);
-            serviceMessageColor = hudgramStyleTint(key_chat_serviceBackground, serviceMessageColor);
-            serviceSelectedMessageColor = hudgramStyleTint(key_chat_serviceBackgroundSelected, serviceSelectedMessageColor);
         }
         Drawable drawable = wallpaperOverride != null ? wallpaperOverride : currentWallpaper;
         boolean drawServiceGradient = (drawable instanceof MotionBackgroundDrawable || drawable instanceof BitmapDrawable) && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND);
@@ -9115,13 +9049,13 @@ public class Theme {
 
     public static int getColor(int key, ResourcesProvider provider) {
         if (provider != null) {
-            return hudgramStyleTint(key, provider.getColor(key));
+            return provider.getColor(key);
         }
         return getColor(key);
     }
 
     public static int getCurrentColor(int key) {
-        return hudgramStyleTint(key, currentColors.get(key));
+        return currentColors.get(key);
     }
 
     public static int getColor(int key) {
@@ -9132,146 +9066,7 @@ public class Theme {
         return getColor(key, isDefault, false);
     }
 
-    private static boolean isHudPaletteColor(int color, int bg, int surface, int surfaceSolid, int surface2, int surface2Solid, int text, int sub, int accent, int accentOn, int divider, int selector, int accentPressed, int inBubble, int outBubble, int switchOff) {
-        return color == bg || color == surface || color == surfaceSolid || color == surface2 || color == surface2Solid
-                || color == text || color == sub || color == accent || color == accentOn || color == divider || color == selector
-                || color == accentPressed || color == inBubble || color == outBubble || color == switchOff;
-    }
-
-    private static int hudgramStyleTint(int key, int color) {
-        try {
-            String hs = org.telegram.ui.HudgramMod.uiStyle();
-            if (hs == null || hs.isEmpty() || "telegram".equals(hs)) return color;
-            int alpha = (color >>> 24) & 0xFF;
-            if (alpha == 0) return color;
-            final boolean m3 = "m3".equals(hs);
-            final boolean liq = "liquid".equals(hs);
-            final boolean nth = "nothing".equals(hs);
-            final boolean wsn = "wsn".equals(hs);
-
-            int ca = org.telegram.ui.HudgramMod.customAccent();
-            int caOn = org.telegram.ui.HudgramMod.customAccentOn();
-            int bg = m3 ? 0xFF141218 : liq ? 0xFF1B1030 : nth ? 0xFF000000 : 0xFF120B0B;
-            int surface = m3 ? 0xFF211F26 : liq ? 0x2EFFFFFF : nth ? 0xFF1B1B1D : 0xFF1A1010;
-            int surfaceSolid = m3 ? 0xFF211F26 : liq ? 0xFF2A1D45 : nth ? 0xFF1B1B1D : 0xFF1A1010;
-            int surface2 = m3 ? 0xFF2B2930 : liq ? 0x3DFFFFFF : nth ? 0xFF141416 : 0xFF241414;
-            int surface2Solid = m3 ? 0xFF2B2930 : liq ? 0xFF3A2A55 : nth ? 0xFF141416 : 0xFF241414;
-            int text = m3 ? 0xFFF3EAFF : liq ? 0xFFFFFFFF : nth ? 0xFFFFFFFF : 0xFFFFF1F1;
-            int sub = m3 ? 0xFFCAC4D0 : liq ? 0xFFE6DCF5 : nth ? 0xFF8E8E93 : 0xFFCCBABA;
-            int accent = ca != 0 ? ca : (m3 ? 0xFFD0BCFF : liq ? 0xFFFFFFFF : nth ? 0xFFD71921 : 0xFFEF5350);
-            int accentOn = ca != 0 ? caOn : (m3 ? 0xFF381E72 : liq ? 0xFF2A1250 : nth ? 0xFFFFFFFF : 0xFFFFFFFF);
-            int divider = m3 ? 0x24FFFFFF : liq ? 0x33FFFFFF : nth ? 0x26FFFFFF : 0x33FF8A80;
-            int selector = m3 ? 0x22D0BCFF : liq ? 0x22FFFFFF : nth ? 0x22FFFFFF : 0x22EF5350;
-            int accentPressed = m3 ? 0xFFC4B0F5 : liq ? 0xE6FFFFFF : nth ? 0xFFB71C1C : 0xFFB71C1C;
-            int inBubble = m3 ? 0xFF2B2930 : liq ? 0x33FFFFFF : nth ? 0xFF1B1B1D : 0xFF241414;
-            int outBubble = m3 ? 0xFF4F378B : liq ? 0x55FFFFFF : nth ? 0xFF2A2A2D : 0xFF4A1A1A;
-            int switchOff = m3 ? 0xFF49454F : liq ? 0x44FFFFFF : nth ? 0xFF3A3A3C : 0xFF4A2A2A;
-
-            // Wallpaper / chat background colors stay under user's wallpaper/theme control.
-            if (key == key_chat_wallpaper || key == key_chat_wallpaper_gradient_to1 || key == key_chat_wallpaper_gradient_to2
-                    || key == key_chat_wallpaper_gradient_to3 || key == key_chat_wallpaper_gradient_rotation
-                    || key == key_chat_selectedBackground) {
-                return color;
-            }
-
-            // Explicit primary tokens
-            if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked || key == key_windowBackgroundUnchecked
-                    || key == key_dialogBackground || key == key_dialogBackgroundGray || key == key_actionBarDefaultSubmenuBackground
-                    || key == key_windowBackgroundWhiteInputField || key == key_undo_background) return surface;
-            if (key == key_windowBackgroundGray || key == key_graySection || key == key_dialogGrayLine) return bg;
-            if (key == key_windowBackgroundWhiteBlackText || key == key_actionBarDefaultTitle || key == key_actionBarDefaultSubmenuItem
-                    || key == key_dialogTextBlack || key == key_dialogTextGray2 || key == key_windowBackgroundWhiteValueText
-                    || key == key_windowBackgroundWhiteHintText || key == key_profile_title || key == key_chats_name
-                    || key == key_chats_menuItemText || key == key_chat_messageTextIn || key == key_chat_messagePanelText) return text;
-            if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2 || key == key_windowBackgroundWhiteGrayText3
-                    || key == key_windowBackgroundWhiteGrayText4 || key == key_windowBackgroundWhiteGrayText5 || key == key_windowBackgroundWhiteGrayText6
-                    || key == key_windowBackgroundWhiteGrayText7 || key == key_windowBackgroundWhiteGrayText8
-                    || key == key_actionBarDefaultSubtitle || key == key_profile_status || key == key_graySectionText
-                    || key == key_chats_message || key == key_chats_date || key == key_chat_messagePanelHint
-                    || key == key_dialogTextGray || key == key_dialogTextGray3 || key == key_dialogTextGray4 || key == key_dialogIcon) return sub;
-            if (key == key_actionBarDefault || key == key_actionBarDefaultSelector || key == key_actionBarDefaultArchived) return m3 ? bg : liq ? 0x331B1030 : bg;
-            if (key == key_actionBarDefaultIcon || key == key_actionBarDefaultSubmenuItemIcon || key == key_chats_menuItemIcon) return accent;
-            if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground
-                    || key == key_profile_actionBackground || key == key_profile_actionPressedBackground
-                    || key == key_chat_messagePanelSend || key == key_switchTrackChecked || key == key_switch2TrackChecked
-                    || key == key_checkbox || key == key_checkboxSquareBackground || key == key_radioBackgroundChecked
-                    || key == key_windowBackgroundWhiteBlueHeader || key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2
-                    || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon
-                    || key == key_dialogButton || key == key_chats_unreadCounter) return accent;
-            if (key == key_featuredStickers_buttonText || key == key_chats_actionIcon || key == key_profile_actionIcon
-                    || key == key_checkboxCheck || key == key_checkboxSquareCheck || key == key_chats_unreadCounterText
-                    || key == key_windowBackgroundCheckText) return accentOn;
-            if (key == key_featuredStickers_addButtonPressed) return accentPressed;
-            if (key == key_divider || key == key_actionBarDefaultSubmenuSeparator || key == key_dialogShadowLine) return divider;
-            if (key == key_listSelector) return selector;
-            if (key == key_chat_messagePanelBackground || key == key_chat_topPanelBackground || key == key_chat_emojiPanelBackground) return m3 ? surface : liq ? 0xF21B1030 : nth ? 0xFF0A0A0A : surface;
-            if (key == key_chat_messagePanelShadow || key == key_chat_emojiPanelShadowLine) return divider;
-            if (key == key_switchTrack || key == key_switch2Track) return switchOff;
-            if (key == key_windowBackgroundWhiteInputFieldActivated || key == key_dialogInputFieldActivated) return accent;
-            if (key == key_actionBarTabActiveText || key == key_actionBarTabLine || key == key_actionBarTabSelector) return accent;
-            if (key == key_actionBarTabUnactiveText) return sub;
-            if (key == key_chats_menuBackground || key == key_chats_menuTopBackground || key == key_chats_menuTopBackgroundCats) return surface2;
-            if (key == key_chat_inBubble || key == key_chat_inBubbleSelected) return inBubble;
-            if (key == key_chat_outBubble || key == key_chat_outBubbleSelected) return outBubble;
-            if (key == key_chat_outBubbleGradient1 || key == key_chat_outBubbleGradient2 || key == key_chat_outBubbleGradient3 || key == key_chat_outBubbleGradientAnimated) return outBubble;
-            if (key == key_chat_serviceBackground || key == key_chat_serviceBackgroundSelected) return (alpha << 24) | (surfaceSolid & 0xFFFFFF);
-            if (key == key_chat_serviceText || key == key_chat_serviceLink || key == key_chat_serviceIcon) return (alpha << 24) | (text & 0xFFFFFF);
-
-            // Already mapped to a palette token (also protects provider -> Theme.getColor double pass).
-            if (isHudPaletteColor(color, bg, surface, surfaceSolid, surface2, surface2Solid, text, sub, accent, accentOn, divider, selector, accentPressed, inBubble, outBubble, switchOff)) {
-                return color;
-            }
-            int rgb = color & 0xFFFFFF;
-            if (alpha != 0xFF) {
-                int prgb = (surfaceSolid & 0xFFFFFF);
-                if (rgb == prgb || rgb == (bg & 0xFFFFFF) || rgb == (text & 0xFFFFFF) || rgb == (accent & 0xFFFFFF) || rgb == (sub & 0xFFFFFF)) {
-                    return color;
-                }
-            }
-
-            // General fallback: tint every remaining semantic color into the chosen style.
-            int r = (rgb >> 16) & 0xFF;
-            int g = (rgb >> 8) & 0xFF;
-            int b = rgb & 0xFF;
-            int mx = Math.max(r, Math.max(g, b));
-            int mn = Math.min(r, Math.min(g, b));
-            boolean colored = mx > 0 && (mx - mn) * 100 > mx * 24;
-            if (alpha != 255) {
-                // Keep neutral translucent overlays/ripples as overlays, tint colored ones.
-                if (colored && mx > 40) return (alpha << 24) | (accent & 0xFFFFFF);
-                return color;
-            }
-            int mapped;
-            if (colored && mx > 48) {
-                mapped = accent;
-            } else {
-                boolean darkTheme = true;
-                try { darkTheme = currentTheme == null || currentTheme.isDark(); } catch (Throwable ignore) {}
-                float lum = (0.299f * r + 0.587f * g + 0.114f * b) / 255f;
-                if (darkTheme) {
-                    if (lum < 0.22f) mapped = bg;
-                    else if (lum < 0.46f) mapped = surfaceSolid;
-                    else if (lum > 0.70f) mapped = text;
-                    else mapped = sub;
-                } else {
-                    // Light Telegram theme: flip surfaces to the dark style, dark text to light text.
-                    if (lum > 0.86f) mapped = surface;
-                    else if (lum > 0.64f) mapped = surface2Solid;
-                    else if (lum > 0.42f) mapped = sub;
-                    else mapped = text;
-                }
-            }
-            return (alpha << 24) | (mapped & 0xFFFFFF);
-        } catch (Throwable ignore) {
-            return color;
-        }
-    }
-
     public static int getColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
-        return hudgramStyleTint(key, getColorRaw(key, isDefault, ignoreAnimation));
-    }
-
-    private static int getColorRaw(int key, boolean[] isDefault, boolean ignoreAnimation) {
         if (!ignoreAnimation && animatingColors != null) {
             int index = animatingColors.indexOfKey(key);
             if (index >= 0) {
@@ -9295,6 +9090,63 @@ public class Theme {
                 if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText || key == key_profile_actionIcon) {
                     return caOn;
                 }
+            }
+            if (hs != null && !"telegram".equals(hs)) {
+                final boolean m3 = "m3".equals(hs);
+                final boolean liq = "liquid".equals(hs);
+                final boolean nth = "nothing".equals(hs);
+                final boolean wsn = "wsn".equals(hs);
+
+                int bg = m3 ? 0xFF141218 : liq ? 0xFF1B1030 : nth ? 0xFF000000 : 0xFF120B0B;
+                int surface = m3 ? 0xFF211F26 : liq ? 0x2EFFFFFF : nth ? 0xFF1B1B1D : 0xFF1A1010;
+                int surface2 = m3 ? 0xFF2B2930 : liq ? 0x3DFFFFFF : nth ? 0xFF141416 : 0xFF241414;
+                int text = m3 ? 0xFFF3EAFF : liq ? 0xFFFFFFFF : nth ? 0xFFFFFFFF : 0xFFFFF1F1;
+                int sub = m3 ? 0xFFCAC4D0 : liq ? 0xFFE6DCF5 : nth ? 0xFF8E8E93 : 0xFFCCBABA;
+                int accent = ca != 0 ? ca : (m3 ? 0xFFD0BCFF : liq ? 0xFFFFFFFF : nth ? 0xFFD71921 : 0xFFEF5350);
+                int accentOn = ca != 0 ? caOn : (m3 ? 0xFF381E72 : liq ? 0xFF2A1250 : nth ? 0xFFFFFFFF : 0xFFFFFFFF);
+                int divider = m3 ? 0x24FFFFFF : liq ? 0x33FFFFFF : nth ? 0x26FFFFFF : 0x33FF8A80;
+                int selector = m3 ? 0x22D0BCFF : liq ? 0x22FFFFFF : nth ? 0x22FFFFFF : 0x22EF5350;
+
+                if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked || key == key_windowBackgroundUnchecked
+                        || key == key_dialogBackground || key == key_dialogBackgroundGray || key == key_actionBarDefaultSubmenuBackground
+                        || key == key_windowBackgroundWhiteInputField || key == key_undo_background) return surface;
+                if (key == key_windowBackgroundGray || key == key_graySection || key == key_dialogGrayLine) return bg;
+                if (key == key_windowBackgroundWhiteBlackText || key == key_actionBarDefaultTitle || key == key_actionBarDefaultSubmenuItem
+                        || key == key_dialogTextBlack || key == key_dialogTextGray2 || key == key_windowBackgroundWhiteValueText
+                        || key == key_windowBackgroundWhiteHintText || key == key_profile_title || key == key_chats_name
+                        || key == key_chats_menuItemText || key == key_chat_messageTextIn || key == key_chat_messagePanelText) return text;
+                if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2 || key == key_windowBackgroundWhiteGrayText3
+                        || key == key_windowBackgroundWhiteGrayText4 || key == key_windowBackgroundWhiteGrayText5 || key == key_windowBackgroundWhiteGrayText6
+                        || key == key_windowBackgroundWhiteGrayText7 || key == key_windowBackgroundWhiteGrayText8
+                        || key == key_actionBarDefaultSubtitle || key == key_profile_status || key == key_graySectionText
+                        || key == key_chats_message || key == key_chats_date || key == key_chat_messagePanelHint
+                        || key == key_dialogTextGray || key == key_dialogTextGray3 || key == key_dialogTextGray4 || key == key_dialogIcon) return sub;
+                if (key == key_actionBarDefault || key == key_actionBarDefaultSelector || key == key_actionBarDefaultArchived) return m3 ? bg : liq ? 0x331B1030 : bg;
+                if (key == key_actionBarDefaultIcon || key == key_actionBarDefaultSubmenuItemIcon || key == key_chats_menuItemIcon) return accent;
+                if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground
+                        || key == key_profile_actionBackground || key == key_profile_actionPressedBackground
+                        || key == key_chat_messagePanelSend || key == key_switchTrackChecked || key == key_switch2TrackChecked
+                        || key == key_checkbox || key == key_checkboxSquareBackground || key == key_radioBackgroundChecked
+                        || key == key_windowBackgroundWhiteBlueHeader || key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2
+                        || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon
+                        || key == key_dialogButton || key == key_chats_unreadCounter || key == key_chats_actionIcon) return accent;
+                if (key == key_featuredStickers_buttonText || key == key_chats_actionIcon || key == key_profile_actionIcon
+                        || key == key_checkboxCheck || key == key_checkboxSquareCheck || key == key_chats_unreadCounterText
+                        || key == key_windowBackgroundCheckText) return accentOn;
+                if (key == key_featuredStickers_addButtonPressed) return m3 ? 0xFFC4B0F5 : liq ? 0xE6FFFFFF : nth ? 0xFFB71C1C : 0xFFB71C1C;
+                if (key == key_divider || key == key_actionBarDefaultSubmenuSeparator || key == key_dialogShadowLine) return divider;
+                if (key == key_listSelector) return selector;
+                if (key == key_chat_messagePanelBackground || key == key_chat_topPanelBackground || key == key_chat_emojiPanelBackground) return m3 ? surface : liq ? 0xF21B1030 : nth ? 0xFF0A0A0A : surface;
+                if (key == key_chat_messagePanelShadow || key == key_chat_emojiPanelShadowLine) return divider;
+                if (key == key_switchTrack || key == key_switch2Track) return m3 ? 0xFF49454F : liq ? 0x44FFFFFF : nth ? 0xFF3A3A3C : 0xFF4A2A2A;
+                if (key == key_windowBackgroundWhiteInputFieldActivated || key == key_dialogInputFieldActivated) return accent;
+                if (key == key_actionBarTabActiveText || key == key_actionBarTabLine || key == key_actionBarTabSelector) return accent;
+                if (key == key_actionBarTabUnactiveText) return sub;
+                if (key == key_profile_actionIcon) return accentOn;
+                if (key == key_chats_menuBackground || key == key_chats_menuTopBackground || key == key_chats_menuTopBackgroundCats) return surface2;
+                if (key == key_chat_inBubble || key == key_chat_inBubbleSelected) return m3 ? 0xFF2B2930 : liq ? 0x33FFFFFF : nth ? 0xFF1B1B1D : 0xFF241414;
+                if (key == key_chat_outBubble || key == key_chat_outBubbleSelected) return m3 ? 0xFF4F378B : liq ? 0x55FFFFFF : nth ? 0xFF2A2A2D : 0xFF4A1A1A;
+                if (key == key_chat_outBubbleGradient1 || key == key_chat_outBubbleGradient2 || key == key_chat_outBubbleGradient3 || key == key_chat_outBubbleGradientAnimated) return m3 ? 0xFF4F378B : liq ? 0x55FFFFFF : nth ? 0xFF2A2A2D : 0xFF4A1A1A;
             }
         } catch (Throwable ignore) {}
         if (serviceBitmapShader != null && (key_chat_serviceText == key || key_chat_serviceLink == key || key_chat_serviceIcon == key
