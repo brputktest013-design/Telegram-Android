@@ -2390,6 +2390,12 @@ public class AndroidUtilities {
     }
 
     public static Typeface getTypeface(String assetPath) {
+        try {
+            android.graphics.Typeface hud = org.telegram.ui.HudgramMod.typeface();
+            if (hud != null && assetPath != null && !assetPath.contains("rmedium") && !assetPath.contains("ritalic") && !assetPath.contains("rmono") && !assetPath.contains("rextrabold") && !assetPath.contains("rmediumitalic") && !assetPath.contains("rcondensed")) {
+                return hud;
+            }
+        } catch (Throwable ignore) {}
         synchronized (typefaceCache) {
             if (!typefaceCache.containsKey(assetPath)) {
                 try {

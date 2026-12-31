@@ -10693,7 +10693,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 numberRow = rowCount++;
                 setUsernameRow = rowCount++;
                 bioRow = rowCount++;
-                hudgramWalletRow = rowCount++;
+                hudgramWalletRow = -1;
 
                 settingsSectionRow = rowCount++;
 
@@ -10776,7 +10776,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
                 if (user != null && UserObject.isUserSelf(user) && myProfile) {
-                    hudgramWalletRow = rowCount++;
+                    hudgramWalletRow = -1;
                 }
                 infoStartRow = rowCount;
                 if (!isBot && (hasPhone || !hasInfo)) {
