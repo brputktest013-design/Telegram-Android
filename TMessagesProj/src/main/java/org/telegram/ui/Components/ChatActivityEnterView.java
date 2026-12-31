@@ -1264,7 +1264,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             radiiRight[0] = radiiRight[1] = radiiRight[6] = radiiRight[7] = 0;
             radiiRight[2] = radiiRight[3] = radiiRight[4] = radiiRight[5] = dp(3);
 
-            micDrawable = getResources().getDrawable(R.drawable.input_mic).mutate();
+            micDrawable = org.telegram.ui.HudgramIcons.get(getContext(), R.drawable.input_mic);
+            if (micDrawable == null) micDrawable = getResources().getDrawable(R.drawable.input_mic);
+            micDrawable = micDrawable.mutate();
             vidDrawable = getResources().getDrawable(R.drawable.input_video).mutate();
 
             setWillNotDraw(false);
@@ -2048,16 +2050,22 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (micDrawable != null) {
                 return;
             }
-            micDrawable = getResources().getDrawable(R.drawable.input_mic_pressed).mutate();
+            micDrawable = org.telegram.ui.HudgramIcons.get(getContext(), R.drawable.input_mic_pressed);
+            if (micDrawable == null) micDrawable = getResources().getDrawable(R.drawable.input_mic_pressed);
+            micDrawable = micDrawable.mutate();
             micDrawable.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_messagePanelVoicePressed), PorterDuff.Mode.MULTIPLY));
 
             cameraDrawable = getResources().getDrawable(R.drawable.input_video_pressed).mutate();
             cameraDrawable.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_messagePanelVoicePressed), PorterDuff.Mode.MULTIPLY));
 
-            sendDrawable = getResources().getDrawable(R.drawable.attach_send).mutate();
+            sendDrawable = org.telegram.ui.HudgramIcons.get(getContext(), R.drawable.attach_send);
+            if (sendDrawable == null) sendDrawable = getResources().getDrawable(R.drawable.attach_send);
+            sendDrawable = sendDrawable.mutate();
             sendDrawable.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_messagePanelVoicePressed), PorterDuff.Mode.MULTIPLY));
 
-            micOutline = getResources().getDrawable(R.drawable.input_mic).mutate();
+            micOutline = org.telegram.ui.HudgramIcons.get(getContext(), R.drawable.input_mic);
+            if (micOutline == null) micOutline = getResources().getDrawable(R.drawable.input_mic);
+            micOutline = micOutline.mutate();
             micOutline.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.MULTIPLY));
 
             cameraOutline = getResources().getDrawable(R.drawable.input_video).mutate();
@@ -2835,7 +2843,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             };
             attachButton.setScaleType(ImageView.ScaleType.CENTER);
             attachButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.MULTIPLY));
-            attachButton.setImageResource(R.drawable.msg_input_attach2);
+            {
+                android.graphics.drawable.Drawable hudAttach = org.telegram.ui.HudgramIcons.get(context, R.drawable.msg_input_attach2);
+                if (hudAttach != null) attachButton.setImageDrawable(hudAttach); else attachButton.setImageResource(R.drawable.msg_input_attach2);
+            }
             attachButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)));
             messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));
             attachButton.setOnClickListener(v -> {
@@ -14944,9 +14955,15 @@ public class ChatActivityEnterView extends FrameLayout implements
             priceText.setCallback(this);
             priceText.setOverrideFullWidth(AndroidUtilities.displaySize.x);
 
-            drawable = context.getResources().getDrawable(resId).mutate();
-            inactiveDrawable = context.getResources().getDrawable(resId).mutate();
-            drawableInverse = context.getResources().getDrawable(resId).mutate();
+            drawable = org.telegram.ui.HudgramIcons.get(context, resId);
+            if (drawable == null) drawable = context.getResources().getDrawable(resId);
+            drawable = drawable.mutate();
+            inactiveDrawable = org.telegram.ui.HudgramIcons.get(context, resId);
+            if (inactiveDrawable == null) inactiveDrawable = context.getResources().getDrawable(resId);
+            inactiveDrawable = inactiveDrawable.mutate();
+            drawableInverse = org.telegram.ui.HudgramIcons.get(context, resId);
+            if (drawableInverse == null) drawableInverse = context.getResources().getDrawable(resId);
+            drawableInverse = drawableInverse.mutate();
             emojiDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(this, dp(14));
 
             loadingPaint.setStyle(Paint.Style.STROKE);
@@ -14973,9 +14990,15 @@ public class ChatActivityEnterView extends FrameLayout implements
         public void setResourceId(int resId) {
             if (this.resId != resId) {
                 this.resId = resId;
-                drawable = getContext().getResources().getDrawable(resId).mutate();
-                inactiveDrawable = getContext().getResources().getDrawable(resId).mutate();
-                drawableInverse = getContext().getResources().getDrawable(resId).mutate();
+                drawable = org.telegram.ui.HudgramIcons.get(getContext(), resId);
+                if (drawable == null) drawable = getContext().getResources().getDrawable(resId);
+                drawable = drawable.mutate();
+                inactiveDrawable = org.telegram.ui.HudgramIcons.get(getContext(), resId);
+                if (inactiveDrawable == null) inactiveDrawable = getContext().getResources().getDrawable(resId);
+                inactiveDrawable = inactiveDrawable.mutate();
+                drawableInverse = org.telegram.ui.HudgramIcons.get(getContext(), resId);
+                if (drawableInverse == null) drawableInverse = getContext().getResources().getDrawable(resId);
+                drawableInverse = drawableInverse.mutate();
                 invalidate();
             }
         }

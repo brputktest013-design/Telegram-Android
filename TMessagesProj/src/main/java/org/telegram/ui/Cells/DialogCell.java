@@ -2254,6 +2254,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         nameString = AndroidUtilities.escape(UserObject.getUserName(user));
                     }
                 }
+                if (nameString != null && nameString.length() != 0 && !isTopic && !useFromUserAsAvatar && !isMonoForumTopicDialog && !isSavedDialog) {
+                    String hudUsername = null;
+                    long hudId = 0;
+                    if (chat != null && !chat.monoforum) {
+                        hudUsername = ChatObject.getPublicUsername(chat);
+                        hudId = chat.id;
+                    } else if (user != null && !UserObject.isReplyUser(user) && !UserObject.isAnonymous(user) && !UserObject.isUserSelf(user)) {
+                        hudUsername = UserObject.getPublicUsername(user);
+                        hudId = user.id;
+                    }
+                    if ((hudUsername != null && !hudUsername.isEmpty()) || hudId != 0) {
+                        nameString = org.telegram.messenger.HudgramNames.appendUsername(nameString, hudUsername, hudId, Theme.getColor(Theme.key_windowBackgroundWhiteGrayText), 0.8f);
+                    }
+                }
                 if (nameString != null && nameString.length() == 0) {
                     nameString = getString(R.string.HiddenName);
                 }

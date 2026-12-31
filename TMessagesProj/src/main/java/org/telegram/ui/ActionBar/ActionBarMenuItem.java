@@ -1251,11 +1251,21 @@ public class ActionBarMenuItem extends FrameLayout {
         if (iconView == null) {
             return;
         }
+        if (org.telegram.ui.HudgramIcons.isStyleIconRes(getContext(), resId)) {
+            iconView.setImageDrawable(org.telegram.ui.HudgramIcons.get(getContext(), resId));
+            iconViewResId = resId;
+            return;
+        }
         iconView.setImageResource(iconViewResId = resId);
     }
 
     public void setIcon(int resId, boolean animated) {
         if (iconView == null || iconViewResId == resId) {
+            return;
+        }
+        if (org.telegram.ui.HudgramIcons.isStyleIconRes(getContext(), resId)) {
+            iconView.setImageDrawable(org.telegram.ui.HudgramIcons.get(getContext(), resId));
+            iconViewResId = resId;
             return;
         }
         if (animated) {

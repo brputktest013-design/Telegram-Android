@@ -49,6 +49,8 @@ public class HudgramModBottomSheet extends BottomSheet {
     private static final String CAT_PROFILE = "profile";
     private static final String CAT_TEXT = "text";
     private static final String CAT_DIAG = "diag";
+    private static final String CAT_CAPSULE = "capsule";
+    private static final String CAT_HIDE = "hide";
 
     private static class Setting {
         final String key, title, sub, category;
@@ -73,21 +75,73 @@ public class HudgramModBottomSheet extends BottomSheet {
                 new String[]{"Material 3", "Liquid Glass", "Nothing UI", "WSN", "Telegram (стандарт)"},
                 new String[]{"m3", "liquid", "nothing", "wsn", "telegram"},
                 new String[]{"Material You: скруглённые формы", "Стекло, блики и размытие", "Монохром и дот-матрица", "Красный акцент, тёмная тема", "Стандартное оформление Telegram"}, true));
+        SETTINGS.add(new Setting("hudgram_accent", "Акцентный цвет", "Цвет акцентов всего интерфейса", CAT_LOOK,
+                new String[]{"Как в стиле", "Фиолетовый", "Синий", "Зелёный", "Розовый", "Оранжевый", "Красный", "Бирюзовый", "Золотой"},
+                new String[]{"default", "#FFB388FF", "#FF64B5F6", "#FF69F0AE", "#FFF472B6", "#FFFF9800", "#FFFF5252", "#FF26C6DA", "#FFFFD54F"},
+                new String[]{"Акцент из выбранного стиля", "Мягкий фиолетовый", "Синий", "Зелёный", "Розовый", "Оранжевый", "Красный", "Бирюзовый", "Золотой"}, false));
         SETTINGS.add(new Setting("hudgram_blur", "Сила размытия", "Размытие фона и панелей", CAT_LOOK,
                 new String[]{"Выкл", "Низкая", "Средняя", "Высокая"},
                 new String[]{"0", "8", "16", "28"}, null, false));
         SETTINGS.add(new Setting("hudgram_anim_speed", "Скорость анимаций", "Скорость переходов в интерфейсе", CAT_LOOK,
                 new String[]{"0.5x", "1x", "1.5x", "2x"},
                 new String[]{"0.5", "1", "1.5", "2"}, null, false));
+
         SETTINGS.add(new Setting("hudgram_name_color", "Цвет ника", "Цвет имени в профиле", CAT_PROFILE,
                 new String[]{"Красный", "Белый", "Синий", "Фиолетовый", "Зелёный", "Золотой"},
                 new String[]{"#FFE53935", "#FFFFFFFF", "#FF64B5F6", "#FFB388FF", "#FF69F0AE", "#FFFFD54F"}, null, false));
         SETTINGS.add(new Setting("hudgram_avatar_glow", "Свечение аватарки", "Цвет и мягкое свечение аватара", CAT_PROFILE,
                 new String[]{"Выкл", "Мягкое", "Среднее", "Сильное"},
                 new String[]{"0", "8", "16", "28"}, null, false));
+        SETTINGS.add(new Setting("hudgram_avatar_frame", "Рамка аватарки", "Рамка вокруг аватаров", CAT_PROFILE,
+                new String[]{"Выкл", "Стекло", "Аврора", "Звёзды", "Золото"},
+                new String[]{"none", "glass", "aurora", "stars", "gold"},
+                new String[]{"Без рамки", "Прозрачное стекло с бликом", "Переливающееся северное сияние", "Тёмное небо со звёздами", "Металлическое золото"}, false));
+
         SETTINGS.add(new Setting("hudgram_font", "Шрифт", "Шрифт всего интерфейса", CAT_TEXT,
-                new String[]{"Системный", "Roboto", "Serif", "Mono"},
-                new String[]{"system", "roboto", "serif", "mono"}, null, false));
+                new String[]{"Системный", "Roboto", "Serif", "Mono", "Свой (.ttf)"},
+                new String[]{"system", "roboto", "serif", "mono", "custom"}, null, false));
+        SETTINGS.add(new Setting("hudgram_show_username", "Юзернейм в чатах", "Показывать @username в шапке чата и списке чатов", CAT_TEXT,
+                new String[]{"Выкл", "Вкл"},
+                new String[]{"0", "1"}, null, false));
+
+        SETTINGS.add(new Setting("hudgram_capsule_show", "Показывать капсулу", "Капсула статуса в профиле", CAT_CAPSULE,
+                new String[]{"Выкл", "Вкл"},
+                new String[]{"0", "1"}, null, false));
+        SETTINGS.add(new Setting("hudgram_capsule_text", "Текст капсулы", "Свой текст (пусто — из списка ролей)", CAT_CAPSULE,
+                null, null, null, false));
+        SETTINGS.add(new Setting("hudgram_capsule_icon", "Значок", "Символ перед текстом", CAT_CAPSULE,
+                new String[]{"✦ Звезда", "◆ Ромб", "♛ Корона", "◈ Сияние", "★ Звезда 2", "● Точка", "Без значка"},
+                new String[]{"✦", "◆", "♛", "◈", "★", "●", ""}, null, false));
+        SETTINGS.add(new Setting("hudgram_capsule_style", "Стиль капсулы", "Фон и обводка", CAT_CAPSULE,
+                new String[]{"Стекло", "Аврора", "Золото", "Матовый"},
+                new String[]{"glass", "aurora", "gold", "matte"},
+                new String[]{"Прозрачное стекло с бликом", "Переливающийся градиент", "Золотой градиент", "Строгая матовая"}, false));
+        SETTINGS.add(new Setting("hudgram_capsule_color", "Цвет капсулы", "Авто — акцент текущего стиля", CAT_CAPSULE,
+                new String[]{"Авто", "Фиолетовый", "Синий", "Розовый", "Золотой", "Зелёный", "Красный", "Белый"},
+                new String[]{"auto", "#FFB388FF", "#FF64B5F6", "#FFF472B6", "#FFFFD54F", "#FF69F0AE", "#FFFF5252", "#FFFFFFFF"},
+                null, false));
+        SETTINGS.add(new Setting("hudgram_capsule_glow", "Свечение капсулы", "Мягкое свечение вокруг", CAT_CAPSULE,
+                new String[]{"Выкл", "Мягкое", "Сильное"},
+                new String[]{"0", "8", "18"}, null, false));
+        SETTINGS.add(new Setting("hudgram_capsule_size", "Размер текста", "Размер текста капсулы", CAT_CAPSULE,
+                new String[]{"Маленький", "Средний", "Большой"},
+                new String[]{"11", "12.5", "14"}, null, false));
+        SETTINGS.add(new Setting("hudgram_capsule_pulse", "Пульсация", "Плавная анимация капсулы", CAT_CAPSULE,
+                new String[]{"Выкл", "Вкл"},
+                new String[]{"0", "1"}, null, false));
+
+        SETTINGS.add(new Setting("hudgram_hide_profile_buttons", "Кнопки действий", "Скрыть кнопки «Сообщение», «Звонок» и др.", CAT_HIDE,
+                new String[]{"Показать", "Скрыть"},
+                new String[]{"0", "1"}, null, false));
+        SETTINGS.add(new Setting("hudgram_hide_profile_phone", "Телефон", "Скрыть строку с номером телефона", CAT_HIDE,
+                new String[]{"Показать", "Скрыть"},
+                new String[]{"0", "1"}, null, false));
+        SETTINGS.add(new Setting("hudgram_hide_profile_username", "Юзернейм в профиле", "Скрыть строку @username в профиле", CAT_HIDE,
+                new String[]{"Показать", "Скрыть"},
+                new String[]{"0", "1"}, null, false));
+        SETTINGS.add(new Setting("hudgram_hide_profile_extra", "Доп. информация", "Скрыть день рождения, график и адрес", CAT_HIDE,
+                new String[]{"Показать", "Скрыть"},
+                new String[]{"0", "1"}, null, false));
     }
 
     private final BaseFragment fragment;
@@ -335,8 +389,12 @@ public class HudgramModBottomSheet extends BottomSheet {
             applyChrome();
             rebuild(true);
         } else if (page == PAGE_CATEGORY) {
-            page = PAGE_MAIN;
-            catId = null;
+            if (CAT_CAPSULE.equals(catId) || CAT_HIDE.equals(catId)) {
+                catId = CAT_PROFILE;
+            } else {
+                page = PAGE_MAIN;
+                catId = null;
+            }
             scrollTop();
             applyChrome();
             rebuild(true);
@@ -427,6 +485,9 @@ public class HudgramModBottomSheet extends BottomSheet {
     }
 
     private void playEntrance() {
+        float sp = HudgramMod.animSpeed();
+        if (sp <= 0.05f) sp = 0.05f;
+        if (sp > 4f) sp = 4f;
         for (int i = 0; i < animItems.size(); i++) {
             final View v = animItems.get(i);
             v.animate().cancel();
@@ -436,8 +497,8 @@ public class HudgramModBottomSheet extends BottomSheet {
             v.animate()
                     .alpha(1f)
                     .translationY(0f)
-                    .setStartDelay(35 + i * 58L)
-                    .setDuration(strongBounce ? 540 : 440)
+                    .setStartDelay((long) ((35 + i * 58L) / sp))
+                    .setDuration((long) ((strongBounce ? 540 : 440) / sp))
                     .setInterpolator(strongBounce ? new android.view.animation.OvershootInterpolator(2.6f) : new android.view.animation.OvershootInterpolator(1.1f))
                     .start();
         }
@@ -566,10 +627,27 @@ public class HudgramModBottomSheet extends BottomSheet {
             addCard(makeRow(c, shape, s.title, currentLabel(s) + "  ·  " + s.sub, null, true, false,
                     v -> openSetting(s)), animate);
         }
+        if (CAT_PROFILE.equals(catId)) {
+            String capsuleSummary = "гибкая настройка";
+            if (!org.telegram.ui.HudgramCapsule.show()) capsuleSummary = "выключена";
+            else if (org.telegram.ui.HudgramCapsule.customText() != null && !org.telegram.ui.HudgramCapsule.customText().trim().isEmpty()) {
+                capsuleSummary = org.telegram.ui.HudgramCapsule.customText().trim();
+            } else {
+                capsuleSummary = "из списка ролей";
+            }
+            addCard(makeRow(c, ShapeIconView.HEX, "Капсула статуса", capsuleSummary + "  ·  гибкая настройка", null, true, false,
+                    v -> openCategory(CAT_CAPSULE)), animate);
+            addCard(makeRow(c, ShapeIconView.DIAMOND, "Скрыть блоки профиля", "Кнопки, телефон, юзернейм, доп. информация", null, true, false,
+                    v -> openCategory(CAT_HIDE)), animate);
+        }
     }
 
     private void buildSetting(Context c, boolean animate) {
         if (setting == null) return;
+        if (setting.labels == null || setting.values == null) {
+            buildTextSetting(c, setting, animate);
+            return;
+        }
         addHint(c, setting.sub + ". Применяется сразу.");
         String cur = currentValue(setting);
         for (int i = 0; i < setting.labels.length; i++) {
@@ -579,6 +657,57 @@ public class HudgramModBottomSheet extends BottomSheet {
             addCard(makeRow(c, ShapeIconView.CIRCLE, setting.labels[i], desc, selected ? "✓" : null, false, selected,
                     v -> selectOption(setting, val)), animate);
         }
+        if ("hudgram_font".equals(setting.key)) {
+            String fn = org.telegram.messenger.HudgramFontHelper.fontFileName();
+            addCard(makeRow(c, ShapeIconView.CIRCLE, "Выбрать TTF-файл",
+                    fn.isEmpty() ? "Нажми, чтобы выбрать шрифт (.ttf)" : "Текущий файл: " + fn,
+                    null, true, false, v -> pickCustomFont()), animate);
+            addHint(c, "После выбора файла шрифт применится сразу ко всему интерфейсу.");
+        }
+    }
+
+    private void buildTextSetting(Context c, Setting s, boolean animate) {
+        addHint(c, s.sub + ". Применяется сразу.");
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(8), dp(16), dp(8));
+        card.setBackground(roundBg(22, surfaceFill(), surfaceStroke()));
+        EditText et = new EditText(c);
+        et.setBackground(null);
+        et.setSingleLine(true);
+        et.setTextSize(15);
+        et.setTypeface(tf(false));
+        et.setText(HudgramMod.get(s.key, ""));
+        et.setHint("Введите текст...");
+        et.setTextColor(HudgramMod.mainTextColor());
+        et.setHintTextColor(alpha(HudgramMod.subTextColor(), 0.7f));
+        et.setPadding(0, dp(8), 0, dp(8));
+        card.addView(et, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        content.addView(card, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, dp(10)));
+        track(card, animate);
+        addCard(makeRow(c, ShapeIconView.CIRCLE, "Сохранить", "Применить и вернуться", null, false, false, v -> {
+            HudgramMod.put(s.key, et.getText().toString());
+            HudgramMod.applyGlobal();
+            applyNow();
+            goBack();
+        }), animate);
+        addCard(makeRow(c, ShapeIconView.CIRCLE, "Сбросить", "Пусто — показывать роль из списка", null, false, false, v -> {
+            HudgramMod.put(s.key, "");
+            HudgramMod.applyGlobal();
+            applyNow();
+            goBack();
+        }), animate);
+        try {
+            et.requestFocus();
+            et.postDelayed(() -> {
+                try { AndroidUtilities.showKeyboard(et); } catch (Throwable ignore) {}
+            }, 220);
+        } catch (Throwable ignore) {}
+    }
+
+    private void pickCustomFont() {
+        dismiss();
+        try { org.telegram.messenger.HudgramFontHelper.pickFont(fragment); } catch (Throwable ignore) {}
     }
 
     private void buildDiag(Context c, boolean animate) {
@@ -631,14 +760,15 @@ public class HudgramModBottomSheet extends BottomSheet {
     private boolean matches(Setting s, String q) {
         if (TextUtils.isEmpty(q)) return true;
         if (s.title.toLowerCase().contains(q) || s.sub.toLowerCase().contains(q)) return true;
-        for (String l : s.labels) if (l.toLowerCase().contains(q)) return true;
+        if (s.labels != null) for (String l : s.labels) if (l.toLowerCase().contains(q)) return true;
         return false;
     }
 
     private int shapeForCategory(String id) {
         if (CAT_LOOK.equals(id)) return ShapeIconView.DIAMOND;
-        if (CAT_PROFILE.equals(id)) return ShapeIconView.HEX;
-        if (CAT_TEXT.equals(id)) return ShapeIconView.CIRCLE;
+        if (CAT_PROFILE.equals(id) || CAT_CAPSULE.equals(id)) return ShapeIconView.HEX;
+        if (CAT_TEXT.equals(id) || CAT_CAPSULE.equals(id)) return ShapeIconView.CIRCLE;
+        if (CAT_HIDE.equals(id)) return ShapeIconView.DIAMOND;
         return ShapeIconView.OCT;
     }
 
@@ -646,13 +776,17 @@ public class HudgramModBottomSheet extends BottomSheet {
         if (CAT_LOOK.equals(id)) return "Оформление";
         if (CAT_PROFILE.equals(id)) return "Профиль";
         if (CAT_TEXT.equals(id)) return "Текст и шрифт";
+        if (CAT_CAPSULE.equals(id)) return "Капсула статуса";
+        if (CAT_HIDE.equals(id)) return "Скрыть блоки профиля";
         return "Диагностика";
     }
 
     private String catSub(String id) {
-        if (CAT_LOOK.equals(id)) return "Стиль интерфейса, размытие и скорость анимаций.";
-        if (CAT_PROFILE.equals(id)) return "Кастомизация профиля: цвет ника и свечение аватарки.";
-        if (CAT_TEXT.equals(id)) return "Шрифт, который применяется ко всему интерфейсу.";
+        if (CAT_LOOK.equals(id)) return "Стиль интерфейса, акцент, размытие и скорость анимаций.";
+        if (CAT_PROFILE.equals(id)) return "Кастомизация профиля: ник, свечение и рамка аватарки.";
+        if (CAT_TEXT.equals(id)) return "Шрифт и отображение юзернеймов.";
+        if (CAT_CAPSULE.equals(id)) return "Гибкая настройка капсулы звания в профиле.";
+        if (CAT_HIDE.equals(id)) return "Уберите лишние строки и кнопки из профиля.";
         return "Ошибки и журнал.";
     }
 
@@ -663,6 +797,18 @@ public class HudgramModBottomSheet extends BottomSheet {
         if ("hudgram_name_color".equals(s.key)) return "#FFE53935";
         if ("hudgram_avatar_glow".equals(s.key)) return "0";
         if ("hudgram_font".equals(s.key)) return "system";
+        if ("hudgram_accent".equals(s.key)) return "default";
+        if ("hudgram_avatar_frame".equals(s.key)) return "aurora";
+        if ("hudgram_show_username".equals(s.key)) return "1";
+        if ("hudgram_capsule_show".equals(s.key)) return "1";
+        if ("hudgram_capsule_text".equals(s.key)) return "";
+        if ("hudgram_capsule_icon".equals(s.key)) return "✦";
+        if ("hudgram_capsule_style".equals(s.key)) return "glass";
+        if ("hudgram_capsule_color".equals(s.key)) return "auto";
+        if ("hudgram_capsule_glow".equals(s.key)) return "8";
+        if ("hudgram_capsule_size".equals(s.key)) return "12.5";
+        if ("hudgram_capsule_pulse".equals(s.key)) return "0";
+        if (s.key != null && s.key.startsWith("hudgram_hide_")) return "0";
         return s.values[0];
     }
 
@@ -671,6 +817,10 @@ public class HudgramModBottomSheet extends BottomSheet {
     }
 
     private String currentLabel(Setting s) {
+        if (s.labels == null || s.values == null) {
+            String v = HudgramMod.get(s.key, "");
+            return (v == null || v.trim().isEmpty()) ? "Пусто (из списка ролей)" : v.trim();
+        }
         String cur = currentValue(s);
         for (int i = 0; i < s.values.length; i++) {
             if (s.values[i].equals(cur)) return s.labels[i];
@@ -679,6 +829,10 @@ public class HudgramModBottomSheet extends BottomSheet {
     }
 
     private void selectOption(Setting s, String val) {
+        if ("hudgram_font".equals(s.key) && "custom".equals(val)) {
+            pickCustomFont();
+            return;
+        }
         HudgramMod.put(s.key, val);
         if (s.isStyle) HudgramMod.applyUiStyle(val);
         else HudgramMod.applyGlobal();

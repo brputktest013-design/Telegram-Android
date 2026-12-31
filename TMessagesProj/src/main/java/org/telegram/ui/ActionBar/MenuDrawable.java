@@ -145,6 +145,11 @@ public class MenuDrawable extends Drawable {
         }
         lastFrameTime = newTime;
 
+        if (currentRotation == 0f && type == TYPE_DEFAULT && typeAnimationProgress >= 1f
+                && org.telegram.ui.HudgramIcons.drawMenu(canvas, this, iconColor == 0 ? Theme.getColor(Theme.key_actionBarDefaultIcon) : iconColor, alpha)) {
+            return;
+        }
+
         canvas.save();
 
         canvas.translate(getIntrinsicWidth() / 2 - dp(9) - dp(1) * currentRotation, getIntrinsicHeight() / 2);

@@ -26,7 +26,17 @@ public class HudgramMod {
     public static void put(String key, String val) {
         SharedPreferences p = prefs();
         if (p != null) p.edit().putString(key, val).apply();
+        if ("hudgram_accent".equals(key)) {
+            accentLoaded = false;
+        }
+        if ("hudgram_font".equals(key) || "hudgram_font_path".equals(key)) {
+            loadedFontPath = null;
+            loadedFontTypeface = null;
+        }
     }
+
+    private static boolean accentLoaded;
+    private static int cachedAccent;
 
     public static float animSpeed() {
         try { return Float.parseFloat(get("hudgram_anim_speed", "1")); } catch (Throwable e) { return 1f; }
@@ -52,8 +62,25 @@ public class HudgramMod {
 
     public static String uiStyle() { return get("hudgram_ui_style", "telegram"); }
 
+    private static String loadedFontPath;
+    private static Typeface loadedFontTypeface;
+
     public static Typeface typeface() {
         String f = get("hudgram_font", "system");
+        if ("custom".equals(f)) {
+            String path = get("hudgram_font_path", "");
+            if (path == null || path.isEmpty()) return null;
+            if (path.equals(loadedFontPath) && loadedFontTypeface != null) return loadedFontTypeface;
+            try {
+                Typeface tf = Typeface.createFromFile(path);
+                if (tf != null) {
+                    loadedFontPath = path;
+                    loadedFontTypeface = tf;
+                    return tf;
+                }
+            } catch (Throwable ignore) {}
+            return null;
+        }
         switch (f) {
             case "serif": return Typeface.SERIF;
             case "mono": return Typeface.MONOSPACE;
@@ -62,9 +89,39 @@ public class HudgramMod {
         }
     }
 
+    private static boolean durationScaleCaptured;
+    private static float baseDurationScale = 1f;
+
     public static void applyGlobal() {
-        // animation speed factor is stored; applied where supported by components
-        try { /* no-op placeholder removed: AnimationProperties.FACTOR not available */ } catch (Throwable ignore) {}
+        try {
+            float speed = animSpeed();
+            if (speed <= 0f) speed = 1f;
+            Class<?> va = android.animation.ValueAnimator.class;
+            if (!durationScaleCaptured) {
+                durationScaleCaptured = true;
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 33) {
+                        baseDurationScale = android.animation.ValueAnimator.getDurationScale();
+                    }
+                } catch (Throwable ignore) {}
+                if (baseDurationScale < 0f) baseDurationScale = 1f;
+            }
+            float target = baseDurationScale / speed;
+            boolean done = false;
+            try {
+                java.lang.reflect.Method m = va.getDeclaredMethod("setDurationScale", float.class);
+                m.setAccessible(true);
+                m.invoke(null, target);
+                done = true;
+            } catch (Throwable ignore) {}
+            if (!done) {
+                try {
+                    java.lang.reflect.Field f = va.getDeclaredField("sDurationScale");
+                    f.setAccessible(true);
+                    f.setFloat(null, target);
+                } catch (Throwable ignore) {}
+            }
+        } catch (Throwable ignore) {}
     }
 
     public static void applyUiStyle(String style) {
@@ -155,7 +212,33 @@ public class HudgramMod {
         }
     }
 
+    public static int customAccent() {
+        if (!accentLoaded) {
+            accentLoaded = true;
+            cachedAccent = 0;
+            String c = get("hudgram_accent", "default");
+            if (c != null && !c.isEmpty() && !"default".equals(c) && !"auto".equals(c)) {
+                try {
+                    cachedAccent = android.graphics.Color.parseColor(c) | 0xFF000000;
+                } catch (Throwable ignore) {
+                    cachedAccent = 0;
+                }
+            }
+        }
+        return cachedAccent;
+    }
+
+    public static int customAccentOn() {
+        int c = customAccent();
+        if (c == 0) return 0;
+        int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+        double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+        return lum > 0.62 ? 0xFF1B1030 : 0xFFFFFFFF;
+    }
+
     public static int accentColor() {
+        int custom = customAccent();
+        if (custom != 0) return custom;
         switch (uiStyle()) {
             case "m3": return 0xFFD0BCFF;
             case "liquid": return 0xFFFFFFFF;
@@ -166,6 +249,8 @@ public class HudgramMod {
     }
 
     public static int accentOnColor() {
+        int custom = customAccentOn();
+        if (custom != 0) return custom;
         switch (uiStyle()) {
             case "m3": return 0xFF381E72;
             case "liquid": return 0xFF2A1250;

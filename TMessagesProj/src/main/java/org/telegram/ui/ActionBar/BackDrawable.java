@@ -120,6 +120,9 @@ public class BackDrawable extends Drawable {
         }
 
         paint.setColor(ColorUtils.blendARGB(color, rotatedColor, currentRotation));
+        if (currentRotation == 0f && arrowRotation == 0 && org.telegram.ui.HudgramIcons.drawBack(canvas, this, paint)) {
+            return;
+        }
 
         canvas.save();
         canvas.translate(getIntrinsicWidth() / 2f, getIntrinsicHeight() / 2f);

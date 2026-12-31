@@ -192,6 +192,7 @@ public class ProfileActivity2 extends BaseFragment implements
 
     @Override
     public void onFragmentDestroy() {
+        try { if (capsulePulseAnim != null) { capsulePulseAnim.cancel(); capsulePulseAnim = null; } } catch (Throwable ignore) {}
         super.onFragmentDestroy();
 
         if (sharedMediaPreloader != null) {
@@ -224,6 +225,7 @@ public class ProfileActivity2 extends BaseFragment implements
 
     private android.widget.TextView walletPill;
     private android.widget.TextView rolePill;
+    private android.animation.ObjectAnimator capsulePulseAnim;
     private boolean walletCardVisible = false;
 
     private ImageLocation prevLoadedImageLocation;
@@ -435,7 +437,7 @@ public class ProfileActivity2 extends BaseFragment implements
         rolePill.setIncludeFontPadding(false);
         rolePill.setLetterSpacing(0.03f);
         rolePill.setTextColor(0xFFFFFFFF);
-        rolePill.setBackground(org.telegram.ui.HudgramMod.glassPill(18));
+        rolePill.setBackground(org.telegram.ui.HudgramCapsule.background());
         rolePill.setShadowLayer(dp(6), 0, dp(1), 0x55000000);
         rolePill.setVisibility(View.GONE);
         container.addView(rolePill, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 18.66f, 0, 18.66f, 0));
@@ -792,17 +794,19 @@ public class ProfileActivity2 extends BaseFragment implements
             walletPill.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show) updateWalletPill();
         }
-        if (buttonsRow == null) {
-            buttonsRow = new ProfileButtonsView(getContext());
+        if (!"1".equals(org.telegram.ui.HudgramMod.get("hudgram_hide_profile_buttons", "0"))) {
+            if (buttonsRow == null) {
+                buttonsRow = new ProfileButtonsView(getContext());
+            }
+            buttonsRow.bind();
+            items.add(UItem.asCustom(ID_BUTTONS, buttonsRow));
         }
-        buttonsRow.bind();
-        items.add(UItem.asCustom(ID_BUTTONS, buttonsRow));
         items.add(UItem.asSpace(ID_MUSIC, dp(12)));
 
         if (user != null) {
             addPhoneRow(items);
             addUsernameRow(items);
-            if (userInfo != null) {
+            if (userInfo != null && !"1".equals(org.telegram.ui.HudgramMod.get("hudgram_hide_profile_extra", "0"))) {
                 if (userInfo.birthday != null) {
                     final boolean today = BirthdayController.isToday(userInfo);
                     final boolean withYear = (userInfo.birthday.flags & 1) != 0;
@@ -856,6 +860,7 @@ public class ProfileActivity2 extends BaseFragment implements
 
     private void addPhoneRow(ArrayList<UItem> items) {
         if (user == null) return;
+        if ("1".equals(org.telegram.ui.HudgramMod.get("hudgram_hide_profile_phone", "0"))) return;
 
         final String username = UserObject.getPublicUsername(user);
         final boolean hasInfo = userInfo != null && !TextUtils.isEmpty(userInfo.about) || user != null && !TextUtils.isEmpty(username);
@@ -880,6 +885,7 @@ public class ProfileActivity2 extends BaseFragment implements
         ));
     }
     private void addUsernameRow(ArrayList<UItem> items) {
+        if ("1".equals(org.telegram.ui.HudgramMod.get("hudgram_hide_profile_username", "0"))) return;
         String username = null;
         CharSequence text, value;
         ArrayList<TLRPC.TL_username> usernames;
@@ -1033,6 +1039,36 @@ public class ProfileActivity2 extends BaseFragment implements
         return false;
     }
 
+    private void updateCapsulePulse(boolean visible) {
+        try {
+            if (capsulePulseAnim != null) {
+                capsulePulseAnim.cancel();
+                capsulePulseAnim = null;
+            }
+            if (rolePill != null) {
+                rolePill.setScaleX(1f);
+                rolePill.setScaleY(1f);
+            }
+            if (!visible || rolePill == null || !org.telegram.ui.HudgramCapsule.pulse()) return;
+            float sp = org.telegram.ui.HudgramMod.animSpeed();
+            if (sp <= 0.1f) sp = 0.1f;
+            android.animation.ObjectAnimator anim = android.animation.ObjectAnimator.ofFloat(rolePill, "scaleX", 1f, 1.035f);
+            anim.setDuration((long) (950 / sp));
+            anim.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            anim.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            anim.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            anim.addUpdateListener(a -> {
+                try {
+                    float v = (Float) a.getAnimatedValue();
+                    rolePill.setScaleX(v);
+                    rolePill.setScaleY(v);
+                } catch (Throwable ignore) {}
+            });
+            anim.start();
+            capsulePulseAnim = anim;
+        } catch (Throwable ignore) {}
+    }
+
     public void updateInfo() {
         updateStatusColors();
         if (fragmentView != null) fragmentView.invalidate();
@@ -1081,11 +1117,19 @@ public class ProfileActivity2 extends BaseFragment implements
             final boolean isSelfNow = self || user.id == getUserConfig().getClientUserId();
             final String roleLabel = org.telegram.messenger.HudgramVerification.labelFor(uidForRole, unameForRole, isSelfNow);
             if (rolePill != null) {
-                if (roleLabel != null && !roleLabel.isEmpty()) {
-                    rolePill.setText("✦  " + roleLabel);
+                CharSequence capsule = org.telegram.ui.HudgramCapsule.show()
+                        ? org.telegram.ui.HudgramCapsule.fullText(uidForRole, unameForRole, isSelfNow)
+                        : "";
+                if (capsule != null && capsule.length() > 0) {
+                    rolePill.setText(capsule);
+                    rolePill.setTextSize(org.telegram.ui.HudgramCapsule.textSizeSp());
+                    rolePill.setTextColor(org.telegram.ui.HudgramCapsule.textColor());
+                    rolePill.setBackground(org.telegram.ui.HudgramCapsule.background());
                     rolePill.setVisibility(View.VISIBLE);
+                    updateCapsulePulse(true);
                 } else {
                     rolePill.setVisibility(View.GONE);
+                    updateCapsulePulse(false);
                 }
             }
             if (self) {
@@ -1114,6 +1158,7 @@ public class ProfileActivity2 extends BaseFragment implements
             }
         } else if (chat != null) {
             if (rolePill != null) rolePill.setVisibility(View.GONE);
+            updateCapsulePulse(false);
             title.setText(chat.title);
             title.setLeftDrawable(null);
             title.setLeftDrawableOnClick(null);
@@ -1141,6 +1186,7 @@ public class ProfileActivity2 extends BaseFragment implements
 //        title.setText(title.getText() + "fjskla jdsfklsd jasdj;lf sdjlf jlfj dls ffka ljdsfkasdfj;ldsf;lsdjfladsfkl;dsjklf;ads");
 //        subtitle.setText(subtitle.getText() + "fjskla jdsfklsd jasdj;lf sdjlf jlfj dls fasjfkasdlfjdsajfkldsfkjssdfsdalkfjlaksdjfkl");
 
+        try { updateScrollLayout(); } catch (Throwable ignore) {}
         updateAvatar();
     }
 
@@ -1375,6 +1421,9 @@ public class ProfileActivity2 extends BaseFragment implements
             imageReceiver.setImageCoords(avatarRect);
             imageReceiver.setRoundRadius((int) avatarRadius);
             imageReceiver.draw(canvas);
+            try {
+                org.telegram.ui.HudgramAvatarFrame.drawFrame(canvas, avatarRect.centerX(), avatarRect.centerY(), Math.min(avatarRect.width(), avatarRect.height()) / 2f);
+            } catch (Throwable ignore) {}
         }
     }
 

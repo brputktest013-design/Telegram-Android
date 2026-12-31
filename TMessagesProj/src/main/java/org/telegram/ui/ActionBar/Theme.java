@@ -9065,6 +9065,22 @@ public class Theme {
             }
         }
         try {
+            int ca = org.telegram.ui.HudgramMod.customAccent();
+            if (ca != 0) {
+                int on = org.telegram.ui.HudgramMod.customAccentOn();
+                if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground
+                        || key == key_chat_messagePanelSend || key == key_switchTrackChecked || key == key_switch2TrackChecked
+                        || key == key_checkbox || key == key_radioBackgroundChecked
+                        || key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2
+                        || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4
+                        || key == key_windowBackgroundWhiteBlueIcon || key == key_windowBackgroundWhiteBlueHeader
+                        || key == key_featuredStickers_addButtonPressed || key == key_profile_actionBackground) {
+                    return ca;
+                }
+                if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText || key == key_profile_actionIcon) {
+                    return on;
+                }
+            }
             String hs = org.telegram.ui.HudgramMod.uiStyle();
             if (hs != null && !"telegram".equals(hs)) {
                 if ("m3".equals(hs)) {

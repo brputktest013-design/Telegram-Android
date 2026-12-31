@@ -2128,4 +2128,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     public boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
         return isSwipeBackEnabled(ev);
     }
+
+    @Override
+    public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        if (org.telegram.messenger.HudgramFontHelper.handleResult(getParentActivity(), requestCode, resultCode, data)) {
+            try { HudgramMod.applyGlobal(); } catch (Throwable ignore) {}
+            return;
+        }
+        super.onActivityResultFragment(requestCode, resultCode, data);
+    }
 }

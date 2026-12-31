@@ -740,6 +740,11 @@ public class AvatarDrawable extends Drawable {
                 textLayout.draw(canvas);
             }
         }
+        try {
+            if (avatarType == 0 && !drawDeleted && customIconDrawable == null) {
+                org.telegram.ui.HudgramAvatarFrame.drawFrame(canvas, size / 2f, size / 2f, size / 2f);
+            }
+        } catch (Throwable ignore) {}
         canvas.restore();
     }
 

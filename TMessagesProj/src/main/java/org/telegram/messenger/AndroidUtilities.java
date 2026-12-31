@@ -2392,7 +2392,11 @@ public class AndroidUtilities {
     public static Typeface getTypeface(String assetPath) {
         try {
             android.graphics.Typeface hud = org.telegram.ui.HudgramMod.typeface();
-            if (hud != null && assetPath != null && !assetPath.contains("rmedium") && !assetPath.contains("ritalic") && !assetPath.contains("rmono") && !assetPath.contains("rextrabold") && !assetPath.contains("rmediumitalic") && !assetPath.contains("rcondensed")) {
+            if (hud != null && assetPath != null && !assetPath.toLowerCase().contains("emoji")) {
+                boolean bold = assetPath.contains("rmedium") || assetPath.contains("rbold") || assetPath.contains("rextrabold") || assetPath.contains("medium") || assetPath.contains("bold");
+                if (bold) {
+                    return android.graphics.Typeface.create(hud, android.graphics.Typeface.BOLD);
+                }
                 return hud;
             }
         } catch (Throwable ignore) {}
