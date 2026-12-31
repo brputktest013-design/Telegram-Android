@@ -1039,7 +1039,10 @@ public class ProfileActivity2 extends BaseFragment implements
                 if (show) updateWalletPill();
             }
             if (self) {
-                subtitle.setText(getString(R.string.Online));
+                String role = org.telegram.ui.HudgramMod.roleLabel();
+                String st = getString(R.string.Online);
+                if (role != null && !role.isEmpty()) st = st + "  •  " + role;
+                subtitle.setText(st);
             } else if (dialogId == UserObject.VERIFY) {
                 subtitle.setText(getString(R.string.VerifyCodesNotifications));
             } else if (dialogId == 333000 || user.id == 777000 || user.id == 42777) {

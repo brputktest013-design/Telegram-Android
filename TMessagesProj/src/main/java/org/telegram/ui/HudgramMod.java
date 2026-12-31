@@ -216,4 +216,14 @@ public class HudgramMod {
     public static boolean isNothing() { return "nothing".equals(uiStyle()); }
     public static boolean isGlass() { return "liquid".equals(uiStyle()); }
     public static boolean isM3() { return "m3".equals(uiStyle()); }
+
+    public static String role() { return get("hudgram_role", "none"); }
+    public static String roleLabel() {
+        switch (role()) {
+            case "owner": return "владелец Hudgram";
+            case "moderator": return "модератор Hudgram";
+            case "verified": return "верифицирован Hudgram";
+            default: return "";
+        }
+    }
 }
