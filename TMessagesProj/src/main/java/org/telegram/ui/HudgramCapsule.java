@@ -45,11 +45,37 @@ public class HudgramCapsule {
     }
 
     public static CharSequence fullText(long uid, String username, boolean self) {
-        String l = label(uid, username, self);
-        if (l == null || l.isEmpty()) return "";
+        return fullTextFor(uid, username, self, HudgramVerification.selectedForProfile(uid, username, self));
+    }
+
+    public static CharSequence fullTextFor(long uid, String username, boolean self, java.util.ArrayList<String> types) {
+        String custom = customText();
+        if (custom != null && !custom.trim().isEmpty()) {
+            return withIcon(custom.trim());
+        }
+        StringBuilder sb = new StringBuilder();
+        if (types != null) {
+            for (String type : types) {
+                // Coder verification is rendered as a badge to the right of the nickname.
+                if (HudgramVerification.TYPE_CODER.equals(type)) continue;
+                String label = HudgramVerification.typeLabel(type);
+                if (label == null || label.isEmpty()) continue;
+                if (sb.length() > 0) sb.append("  ·  ");
+                sb.append(label);
+            }
+        }
+        if (sb.length() == 0 && self && !HudgramVerification.ownedHasAny(uid, username, true)) {
+            String fallback = HudgramVerification.labelFor(uid, username, true);
+            if (fallback != null && !fallback.isEmpty()) sb.append(fallback);
+        }
+        if (sb.length() == 0) return "";
+        return withIcon(sb.toString());
+    }
+
+    private static CharSequence withIcon(String text) {
         String ic = icon();
-        if (ic == null || ic.isEmpty()) return l;
-        return ic + "  " + l;
+        if (ic == null || ic.isEmpty()) return text;
+        return ic + "  " + text;
     }
 
     private static int alpha(int color, float a) {

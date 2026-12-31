@@ -9,6 +9,7 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
+import android.graphics.RectF;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.graphics.Typeface;
@@ -17,6 +18,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.text.Editable;
+import android.text.InputFilter;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.TypedValue;
@@ -31,20 +34,30 @@ import android.widget.Toast;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.HudgramVerification;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class HudgramModBottomSheet extends BottomSheet {
 
     private static final int PAGE_MAIN = 0;
     private static final int PAGE_CATEGORY = 1;
     private static final int PAGE_SETTING = 2;
+    private static final int PAGE_VERIFY_ITEM = 3;
+    private static final int PAGE_VERIFY_SELECT = 4;
+    private static final int PAGE_PROMO = 5;
+    private static final int PAGE_METHOD = 6;
 
+    private static final String PROMO_SITE_URL = "https://brputktest013-design.github.io/Telegram-Android/promo/";
+    private static final String CAT_VERIFY = "verify";
     private static final String CAT_LOOK = "look";
     private static final String CAT_PROFILE = "profile";
     private static final String CAT_TEXT = "text";
@@ -168,6 +181,17 @@ public class HudgramModBottomSheet extends BottomSheet {
     private Setting setting;
     private String query = "";
     private boolean ignoreSearch;
+    private String verifyType;
+    private String methodType;
+    private String promoMessage = "";
+    private boolean promoMessageError;
+    private String promoInput = "";
+    private final Runnable verificationFetchListener = () -> {
+        if ((page == PAGE_CATEGORY && CAT_VERIFY.equals(catId))
+                || page == PAGE_VERIFY_ITEM || page == PAGE_VERIFY_SELECT || page == PAGE_PROMO) {
+            try { rebuild(false); } catch (Throwable ignore) {}
+        }
+    };
 
     public HudgramModBottomSheet(BaseFragment fragment) {
         super(fragment.getParentActivity(), false);
@@ -175,6 +199,9 @@ public class HudgramModBottomSheet extends BottomSheet {
         Context context = fragment.getParentActivity();
         fixNavigationBar(HudgramMod.bgColor());
         this.useBackgroundTopPadding = false;
+        try { HudgramVerification.fetchIfNeeded(context, true); } catch (Throwable ignore) {}
+        HudgramVerification.addFetchListener(verificationFetchListener);
+        try { setOnDismissListener(() -> HudgramVerification.removeFetchListener(verificationFetchListener)); } catch (Throwable ignore) {}
 
         FrameLayout root = new FrameLayout(context);
 
@@ -406,6 +433,10 @@ public class HudgramModBottomSheet extends BottomSheet {
     private String headerTitleText() {
         if (page == PAGE_SETTING && setting != null) return setting.title;
         if (page == PAGE_CATEGORY) return catTitle(catId);
+        if (page == PAGE_VERIFY_ITEM) return "Верификация";
+        if (page == PAGE_VERIFY_SELECT) return "Показ в профиле";
+        if (page == PAGE_PROMO) return "Промокоды";
+        if (page == PAGE_METHOD) return "Способ получения";
         return "Настройки мода";
     }
 
@@ -414,7 +445,15 @@ public class HudgramModBottomSheet extends BottomSheet {
     }
 
     private void goBack() {
-        if (page == PAGE_SETTING) {
+        if (page == PAGE_VERIFY_ITEM || page == PAGE_VERIFY_SELECT || page == PAGE_PROMO || page == PAGE_METHOD) {
+            page = PAGE_CATEGORY;
+            catId = CAT_VERIFY;
+            verifyType = null;
+            methodType = null;
+            scrollTop();
+            applyChrome();
+            rebuild(true);
+        } else if (page == PAGE_SETTING) {
             page = PAGE_CATEGORY;
             setting = null;
             scrollTop();
@@ -448,6 +487,38 @@ public class HudgramModBottomSheet extends BottomSheet {
         page = PAGE_SETTING;
         setting = s;
         catId = s.category;
+        scrollTop();
+        applyChrome();
+        rebuild(true);
+    }
+
+    private void openVerifyItem(String type) {
+        page = PAGE_VERIFY_ITEM;
+        verifyType = type;
+        scrollTop();
+        applyChrome();
+        rebuild(true);
+    }
+
+    private void openVerifySelect() {
+        page = PAGE_VERIFY_SELECT;
+        scrollTop();
+        applyChrome();
+        rebuild(true);
+    }
+
+    private void openPromo() {
+        page = PAGE_PROMO;
+        promoMessage = "";
+        promoMessageError = false;
+        scrollTop();
+        applyChrome();
+        rebuild(true);
+    }
+
+    private void openMethodInfo(String type) {
+        page = PAGE_METHOD;
+        methodType = type;
         scrollTop();
         applyChrome();
         rebuild(true);
@@ -494,9 +565,18 @@ public class HudgramModBottomSheet extends BottomSheet {
             else buildMain(c, animate);
         } else if (page == PAGE_CATEGORY) {
             if (CAT_DIAG.equals(catId)) buildDiag(c, animate);
+            else if (CAT_VERIFY.equals(catId)) buildMyVerifications(c, animate);
             else buildCategory(c, animate);
         } else if (page == PAGE_SETTING && setting != null) {
             buildSetting(c, animate);
+        } else if (page == PAGE_VERIFY_ITEM) {
+            buildVerifyItem(c, animate);
+        } else if (page == PAGE_VERIFY_SELECT) {
+            buildVerifySelect(c, animate);
+        } else if (page == PAGE_PROMO) {
+            buildPromo(c, animate);
+        } else if (page == PAGE_METHOD) {
+            buildMethodInfo(c, animate);
         }
         if (animate) {
             content.post(this::playEntrance);
@@ -566,16 +646,20 @@ public class HudgramModBottomSheet extends BottomSheet {
 
     // ===== row builder =====
     private LinearLayout makeRow(Context c, int shape, String title, String subtitle, String trailing, boolean chevron, boolean selected, View.OnClickListener click) {
+        ShapeIconView icon = new ShapeIconView(c, shape, iconColorA(), iconColorB());
+        return makeRow(c, icon, title, subtitle, trailing, chevron, selected, click);
+    }
+
+    private LinearLayout makeRow(Context c, View iconView, String title, String subtitle, String trailing, boolean chevron, boolean selected, View.OnClickListener click) {
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(16), dp(14), dp(13), dp(14));
         row.setBackground(selectableBg(22, selected ? selectedFill() : surfaceFill(), selected ? selectedStroke() : surfaceStroke()));
         row.setOnClickListener(click);
-        row.setClickable(true);
+        row.setClickable(click != null);
 
-        ShapeIconView icon = new ShapeIconView(c, shape, iconColorA(), iconColorB());
-        row.addView(icon, LayoutHelper.createLinear(38, 38, Gravity.CENTER_VERTICAL, 0, 0, 12, 0));
+        row.addView(iconView, LayoutHelper.createLinear(40, 40, Gravity.CENTER_VERTICAL, 0, 0, 12, 0));
 
         LinearLayout texts = new LinearLayout(c);
         texts.setOrientation(LinearLayout.VERTICAL);
@@ -638,6 +722,9 @@ public class HudgramModBottomSheet extends BottomSheet {
                 v -> openCategory(CAT_PROFILE)), animate);
         addCard(makeRow(c, ShapeIconView.CIRCLE, "Текст и шрифт", "Шрифт всего интерфейса", null, true, false,
                 v -> openCategory(CAT_TEXT)), animate);
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.CODER), "Мои верификации",
+                "Статусы, промокоды и способы получения", null, true, false,
+                v -> openCategory(CAT_VERIFY)), animate);
         addCard(makeRow(c, ShapeIconView.OCT, "Диагностика", "Ошибки, логи и сброс", null, true, false,
                 v -> openCategory(CAT_DIAG)), animate);
 
@@ -742,6 +829,294 @@ public class HudgramModBottomSheet extends BottomSheet {
         try { org.telegram.messenger.HudgramFontHelper.pickFont(fragment); } catch (Throwable ignore) {}
     }
 
+    // ===== verification pages =====
+    private int iconKindForType(String type) {
+        if (type == null) return VerificationIconView.TICKET;
+        switch (type) {
+            case HudgramVerification.TYPE_OWNER: return VerificationIconView.CROWN;
+            case HudgramVerification.TYPE_CODER: return VerificationIconView.CODER;
+            case HudgramVerification.TYPE_MEDIA: return VerificationIconView.TIKTOK;
+            case HudgramVerification.TYPE_GIVEAWAY: return VerificationIconView.GIVEAWAY;
+            case HudgramVerification.TYPE_SUPPORTER: return VerificationIconView.HEART;
+            case HudgramVerification.TYPE_MODERATOR: return VerificationIconView.SHIELD;
+            case HudgramVerification.TYPE_VERIFIED: return VerificationIconView.CHECK;
+            default: return VerificationIconView.TICKET;
+        }
+    }
+
+    private static String ordinalWord(int n) {
+        switch (n) {
+            case 1: return "первой";
+            case 2: return "второй";
+            case 3: return "третьей";
+            case 4: return "четвёртой";
+            case 5: return "пятой";
+            case 6: return "шестой";
+            case 7: return "седьмой";
+            case 8: return "восьмой";
+            case 9: return "девятой";
+            case 10: return "десятой";
+            default: return n + "-й";
+        }
+    }
+
+    private String formatDate(long ts) {
+        if (ts <= 0) return "—";
+        try {
+            return new SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale.getDefault()).format(new Date(ts));
+        } catch (Throwable ignore) {
+            return "—";
+        }
+    }
+
+    private LinearLayout makeToggleRow(Context c, int iconKind, String title, String subtitle, boolean checked, View.OnClickListener click) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(12), dp(13), dp(12));
+        row.setBackground(selectableBg(22, surfaceFill(), surfaceStroke()));
+        row.setOnClickListener(click);
+        row.setClickable(click != null);
+        row.addView(new VerificationIconView(c, iconKind), LayoutHelper.createLinear(40, 40, Gravity.CENTER_VERTICAL, 0, 0, 12, 0));
+
+        LinearLayout texts = new LinearLayout(c);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView t = new TextView(c);
+        t.setText(title);
+        t.setTextSize(15);
+        t.setTypeface(tf(true));
+        t.setTextColor(HudgramMod.mainTextColor());
+        t.setMaxLines(1);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setIncludeFontPadding(false);
+        texts.addView(t, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView st = new TextView(c);
+            st.setText(subtitle);
+            st.setTextSize(12.5f);
+            st.setTypeface(tf(false));
+            st.setTextColor(HudgramMod.subTextColor());
+            st.setMaxLines(2);
+            st.setEllipsize(TextUtils.TruncateAt.END);
+            st.setLineSpacing(dp(1.5f), 1f);
+            st.setPadding(0, dp(3), 0, 0);
+            st.setIncludeFontPadding(false);
+            texts.addView(st, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        }
+        row.addView(texts, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
+        ToggleView sw = new ToggleView(c, checked);
+        sw.setClickable(false);
+        row.addView(sw, LayoutHelper.createLinear(46, 26, Gravity.CENTER_VERTICAL, 6, 0, 2, 0));
+        return row;
+    }
+
+    private void buildMyVerifications(Context c, boolean animate) {
+        ArrayList<HudgramVerification.Owned> owned = HudgramVerification.getOwnedForCurrent();
+        if (owned.isEmpty()) {
+            addHint(c, "пусто,но есть способы получения:\nпромокоды\nот владельца\nв розыгрышах\nбыть медиа\nподдержать разработчика");
+            addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.TICKET),
+                    "Пусто, но есть способы получения:", "Активируй промокод или выбери способ ниже",
+                    null, false, false, null), animate);
+        } else {
+            addSection(c, "Мои верификации");
+            addHint(c, "Нажми на верификацию, чтобы открыть её порядковый номер и детали.");
+            for (final HudgramVerification.Owned o : owned) {
+                String sub = "№" + o.order + " · " + HudgramVerification.sourceLabel(o)
+                        + (o.selected ? " · показывается в профиле" : " · скрыта в профиле");
+                addCard(makeRow(c, new VerificationIconView(c, iconKindForType(o.type)),
+                        HudgramVerification.typeTitle(o.type), sub, null, true, false,
+                        v -> openVerifyItem(o.type)), animate);
+            }
+            addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.CHECK),
+                    "Выбор для профиля", "Тумблеры: какие верификации показывать в профиле",
+                    null, true, false, v -> openVerifySelect()), animate);
+        }
+
+        addSection(c, "Способы получения");
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.TICKET), "Промокоды",
+                "8-символьный код с сайта · выбери верификацию", null, true, false,
+                v -> openPromo()), animate);
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.CROWN), "От владельца",
+                "Корона · выдаёт @weepek", null, true, false,
+                v -> openMethodInfo(HudgramVerification.TYPE_OWNER)), animate);
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.GIVEAWAY), "В розыгрышах",
+                "1/100 · шанс получить верификацию", null, true, false,
+                v -> openMethodInfo(HudgramVerification.TYPE_GIVEAWAY)), animate);
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.TIKTOK), "Быть медиа",
+                "TikTok · для медиа-аккаунтов", null, true, false,
+                v -> openMethodInfo(HudgramVerification.TYPE_MEDIA)), animate);
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.HEART), "Поддержать разработчика",
+                "Поддержка проекта Hudgram", null, true, false,
+                v -> openMethodInfo(HudgramVerification.TYPE_SUPPORTER)), animate);
+    }
+
+    private void buildVerifyItem(Context c, boolean animate) {
+        final HudgramVerification.Owned o = HudgramVerification.findOwnedForCurrent(verifyType);
+        if (o == null) {
+            addHint(c, "Верификация не найдена.");
+            addCard(makeRow(c, ShapeIconView.HEX, "К моим верификациям", "Вернуться к списку",
+                    null, true, false, v -> goBack()), animate);
+            return;
+        }
+        addCard(makeRow(c, new VerificationIconView(c, iconKindForType(o.type)),
+                HudgramVerification.typeTitle(o.type), "Верификация Hudgram", "№" + o.order,
+                false, true, null), animate);
+        addSection(c, "Порядковый номер");
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.CHECK),
+                "Получена " + ordinalWord(o.order) + " по счёту",
+                "Порядковый номер среди твоих верификаций", "#" + o.order,
+                false, true, null), animate);
+        addSection(c, "Детали");
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.TICKET),
+                "Способ получения", HudgramVerification.sourceLabel(o), null, false, false, null), animate);
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.CROWN),
+                "Дата получения", formatDate(o.ts), null, false, false, null), animate);
+        addCard(makeToggleRow(c, iconKindForType(o.type), "Показывать в профиле",
+                "Тумблер показа этой верификации в профиле", o.selected, v -> {
+                    HudgramVerification.setSelectedForCurrent(o.type, !o.selected);
+                    applyNow();
+                    rebuild(true);
+                }), animate);
+        addHint(c, HudgramVerification.typeDescription(o.type));
+    }
+
+    private void buildVerifySelect(Context c, boolean animate) {
+        ArrayList<HudgramVerification.Owned> owned = HudgramVerification.getOwnedForCurrent();
+        if (owned.isEmpty()) {
+            addHint(c, "У тебя пока нет верификаций. Активируй промокод или получи верификацию одним из способов.");
+            addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.TICKET), "Промокоды",
+                    "Ввести 8-символьный промокод", null, true, false, v -> openPromo()), animate);
+            return;
+        }
+        int selectedCount = 0;
+        for (HudgramVerification.Owned o : owned) if (o.selected) selectedCount++;
+        addHint(c, "Тумблеры: какие верификации показывать в профиле. Кодер показывается значком справа от ника, остальные — капсулой под статусом. Сейчас выбрано: "
+                + selectedCount + " из " + owned.size() + ".");
+        for (final HudgramVerification.Owned o : owned) {
+            addCard(makeToggleRow(c, iconKindForType(o.type), HudgramVerification.typeTitle(o.type),
+                    "№" + o.order + " · " + HudgramVerification.sourceLabel(o), o.selected, v -> {
+                        HudgramVerification.setSelectedForCurrent(o.type, !o.selected);
+                        applyNow();
+                        rebuild(true);
+                    }), animate);
+        }
+        addHint(c, "Если выключить все тумблеры, верификации не будут показываться в профиле.");
+    }
+
+    private void buildPromo(Context c, boolean animate) {
+        addHint(c, "Промокод — 8 символов. Введи его и получи верификацию, выбранную при генерации кода.");
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(8), dp(16), dp(8));
+        card.setBackground(roundBg(22, surfaceFill(), surfaceStroke()));
+        EditText et = new EditText(c);
+        et.setBackground(null);
+        et.setSingleLine(true);
+        et.setTextSize(16);
+        et.setTypeface(tf(true));
+        et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        et.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new InputFilter.LengthFilter(8)});
+        et.setHint("8 символов, например ABCD2345");
+        et.setTextSize(16);
+        et.setLetterSpacing(0.12f);
+        et.setTextColor(HudgramMod.mainTextColor());
+        et.setHintTextColor(alpha(HudgramMod.subTextColor(), 0.7f));
+        et.setPadding(0, dp(8), 0, dp(8));
+        et.setText(promoInput);
+        et.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                promoInput = s == null ? "" : s.toString().toUpperCase(Locale.ROOT);
+            }
+        });
+        card.addView(et, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        content.addView(card, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, dp(10)));
+        track(card, animate);
+
+        if (promoMessage != null && !promoMessage.isEmpty()) {
+            TextView status = new TextView(c);
+            status.setText(promoMessage);
+            status.setTextSize(13.5f);
+            status.setTypeface(tf(true));
+            status.setTextColor(promoMessageError ? 0xFFFF8A80 : 0xFF69F0AE);
+            status.setPadding(dp(14), dp(10), dp(14), dp(10));
+            status.setBackground(roundBg(18, surfaceFill(), promoMessageError ? 0x66FF8A80 : 0x6669F0AE));
+            content.addView(status, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, dp(10)));
+            track(status, animate);
+        }
+
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.CHECK), "Активировать промокод",
+                "Получить верификацию и сохранить в «Моих верификациях»", null, false, false, v -> {
+                    String code = et.getText() == null ? "" : et.getText().toString();
+                    promoInput = code;
+                    HudgramVerification.PromoResult res = HudgramVerification.redeemPromoForCurrent(code);
+                    promoMessage = res == null ? "Не удалось активировать промокод." : res.message;
+                    promoMessageError = res == null || !res.ok;
+                    if (res != null && res.ok) {
+                        promoInput = "";
+                        applyNow();
+                        try { Toast.makeText(getContext(), promoMessage, Toast.LENGTH_LONG).show(); } catch (Throwable ignore) {}
+                    }
+                    rebuild(true);
+                }), animate);
+
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.TICKET), "Сайт промокодов",
+                "Генератор 8-символьных промокодов на GitHub Pages", null, true, false,
+                v -> openUrl(PROMO_SITE_URL)), animate);
+        addHint(c, "Сайт: " + PROMO_SITE_URL + "\nВыбери на сайте нужную верификацию, получи 8-символьный код и введи его выше.");
+
+        addSection(c, "Мои промокоды");
+        boolean any = false;
+        for (HudgramVerification.Owned o : HudgramVerification.getOwnedForCurrent()) {
+            if (!"promo".equals(o.source)) continue;
+            any = true;
+            addCard(makeRow(c, new VerificationIconView(c, iconKindForType(o.type)),
+                    HudgramVerification.typeTitle(o.type), "Код " + o.code + " · №" + o.order,
+                    null, true, false, v -> openVerifyItem(o.type)), animate);
+        }
+        if (!any) addHint(c, "Пока нет активированных промокодов.");
+    }
+
+    private void buildMethodInfo(Context c, boolean animate) {
+        final String type = methodType;
+        if (type == null) return;
+        addCard(makeRow(c, new VerificationIconView(c, iconKindForType(type)),
+                HudgramVerification.typeMethodTitle(type), HudgramVerification.typeDescription(type),
+                null, false, true, null), animate);
+        addSection(c, "Как получить");
+        String how;
+        if (HudgramVerification.TYPE_OWNER.equals(type)) {
+            how = "Владелец Hudgram @weepek добавляет твою верификацию в общий список ролей. После обновления она сразу появится в профиле и в разделе «Мои верификации».";
+        } else if (HudgramVerification.TYPE_GIVEAWAY.equals(type)) {
+            how = "Участвуй в розыгрышах Hudgram. Шанс получить верификацию — 1 из 100. Победителю верификация выдаётся через @weepek.";
+        } else if (HudgramVerification.TYPE_MEDIA.equals(type)) {
+            how = "Развивай TikTok или Telegram-канал. Подтверди аккаунт у владельца @weepek — после подтверждения появится верификация «Медиа».";
+        } else if (HudgramVerification.TYPE_SUPPORTER.equals(type)) {
+            how = "Поддержи разработчика Hudgram и напиши @weepek. После поддержки верификация появится в профиле.";
+        } else {
+            how = HudgramVerification.typeDescription(type);
+        }
+        addHint(c, how);
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.TICKET), "Промокоды",
+                "Ввести 8-символьный промокод", null, true, false, v -> openPromo()), animate);
+        addCard(makeRow(c, new VerificationIconView(c, VerificationIconView.CODER), "Написать @weepek",
+                "Открыть чат с владельцем в Telegram", null, true, false,
+                v -> openUrl("https://t.me/weepek")), animate);
+    }
+
+    private void openUrl(String url) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Context ctx = getContext();
+            if (ctx == null && fragment != null) ctx = fragment.getParentActivity();
+            if (ctx != null) ctx.startActivity(i);
+        } catch (Throwable t) {
+            try { Toast.makeText(getContext(), url, Toast.LENGTH_LONG).show(); } catch (Throwable ignore) {}
+        }
+    }
+
     private void buildDiag(Context c, boolean animate) {
         addHint(c, "Последние ошибки и вылеты. Лог хранится локально.");
         String log = HudgramMod.get("hudgram_last_crash", "");
@@ -801,6 +1176,7 @@ public class HudgramModBottomSheet extends BottomSheet {
         if (CAT_PROFILE.equals(id) || CAT_CAPSULE.equals(id)) return ShapeIconView.HEX;
         if (CAT_TEXT.equals(id) || CAT_CAPSULE.equals(id)) return ShapeIconView.CIRCLE;
         if (CAT_HIDE.equals(id)) return ShapeIconView.DIAMOND;
+        if (CAT_VERIFY.equals(id)) return ShapeIconView.HEX;
         return ShapeIconView.OCT;
     }
 
@@ -810,6 +1186,7 @@ public class HudgramModBottomSheet extends BottomSheet {
         if (CAT_TEXT.equals(id)) return "Текст и шрифт";
         if (CAT_CAPSULE.equals(id)) return "Капсула статуса";
         if (CAT_HIDE.equals(id)) return "Скрыть блоки профиля";
+        if (CAT_VERIFY.equals(id)) return "Мои верификации";
         return "Диагностика";
     }
 
@@ -819,6 +1196,7 @@ public class HudgramModBottomSheet extends BottomSheet {
         if (CAT_TEXT.equals(id)) return "Шрифт и отображение юзернеймов.";
         if (CAT_CAPSULE.equals(id)) return "Гибкая настройка капсулы звания в профиле.";
         if (CAT_HIDE.equals(id)) return "Уберите лишние строки и кнопки из профиля.";
+        if (CAT_VERIFY.equals(id)) return "Твои верификации, показ в профиле, промокоды и способы получения.";
         return "Ошибки и журнал.";
     }
 
@@ -1034,6 +1412,275 @@ public class HudgramModBottomSheet extends BottomSheet {
             }
             path.close();
             canvas.drawPath(path, paint);
+        }
+    }
+
+    private static class ToggleView extends View {
+        private final boolean checked;
+        private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint thumb = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        ToggleView(Context c, boolean checked) {
+            super(c);
+            this.checked = checked;
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float w = getWidth();
+            float h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float r = h / 2f;
+            track.setShader(null);
+            track.setColor(checked ? HudgramMod.accentColor() : 0x55888888);
+            canvas.drawRoundRect(0, 0, w, h, r, r, track);
+            thumb.setShader(null);
+            thumb.setColor(0xFFFFFFFF);
+            float th = h * 0.78f;
+            float tr = th / 2f;
+            float cx = checked ? w - r : r;
+            canvas.drawCircle(cx, h / 2f, tr, thumb);
+        }
+    }
+
+    private static class VerificationIconView extends View {
+        static final int TICKET = 0;
+        static final int CROWN = 1;
+        static final int GIVEAWAY = 2;
+        static final int TIKTOK = 3;
+        static final int HEART = 4;
+        static final int CODER = 5;
+        static final int SHIELD = 6;
+        static final int CHECK = 7;
+
+        private final int kind;
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        private final RectF rect = new RectF();
+
+        VerificationIconView(Context c, int kind) {
+            super(c);
+            this.kind = kind;
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeJoin(Paint.Join.ROUND);
+            textPaint.setTextAlign(Paint.Align.CENTER);
+        }
+
+        private void grad(float l, float t, float r, float b, int c1, int c2) {
+            fill.setStyle(Paint.Style.FILL);
+            fill.setShader(new LinearGradient(l, t, r, b, new int[]{c1, c2}, null, Shader.TileMode.CLAMP));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float w = getWidth();
+            float h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float cx = w / 2f;
+            float cy = h / 2f;
+            float s = Math.min(w, h);
+            switch (kind) {
+                case CROWN:
+                    drawCrown(canvas, w, h, cx);
+                    break;
+                case GIVEAWAY:
+                    drawGiveaway(canvas, w, h, cx, cy, s);
+                    break;
+                case TIKTOK:
+                    drawTikTok(canvas, w, h, cx, cy, s);
+                    break;
+                case HEART:
+                    drawHeart(canvas, w, h, cx, s);
+                    break;
+                case CODER:
+                    drawCoder(canvas, w, h, cx, cy);
+                    break;
+                case SHIELD:
+                    drawShield(canvas, w, h, cx);
+                    break;
+                case CHECK:
+                    drawCheck(canvas, w, h, cx, cy, s);
+                    break;
+                case TICKET:
+                default:
+                    drawTicket(canvas, w, h);
+                    break;
+            }
+        }
+
+        private void drawTicket(Canvas canvas, float w, float h) {
+            canvas.save();
+            canvas.rotate(-14f, w / 2f, h / 2f);
+            float l = w * 0.15f;
+            float r = w * 0.85f;
+            float t = h * 0.31f;
+            float b = h * 0.69f;
+            float rad = h * 0.08f;
+            float notch = h * 0.085f;
+            float midY = (t + b) / 2f;
+            path.reset();
+            rect.set(l, t, r, b);
+            path.addRoundRect(rect, rad, rad, Path.Direction.CW);
+            Path cut = new Path();
+            cut.addCircle(l, midY, notch, Path.Direction.CW);
+            cut.addCircle(r, midY, notch, Path.Direction.CW);
+            try {
+                path.op(cut, Path.Op.DIFFERENCE);
+            } catch (Throwable ignore) {}
+            grad(l, t, r, b, 0xFFFFD54F, 0xFFFF7043);
+            canvas.drawPath(path, fill);
+            stroke.setShader(null);
+            stroke.setColor(0xCCFFFFFF);
+            stroke.setStrokeCap(Paint.Cap.BUTT);
+            stroke.setStrokeWidth(Math.max(1f, h * 0.035f));
+            float px = w * 0.62f;
+            float dash = h * 0.055f;
+            for (float y = t + h * 0.07f; y < b - h * 0.07f; y += dash * 2f) {
+                canvas.drawLine(px, y, px, Math.min(b - h * 0.07f, y + dash), stroke);
+            }
+            fill.setShader(null);
+            fill.setColor(0xFFFFFFFF);
+            canvas.drawCircle(w * 0.38f, midY, h * 0.055f, fill);
+            canvas.restore();
+        }
+
+        private void drawCrown(Canvas canvas, float w, float h, float cx) {
+            path.reset();
+            path.moveTo(w * 0.19f, h * 0.67f);
+            path.lineTo(w * 0.13f, h * 0.35f);
+            path.lineTo(w * 0.34f, h * 0.50f);
+            path.lineTo(w * 0.50f, h * 0.23f);
+            path.lineTo(w * 0.66f, h * 0.50f);
+            path.lineTo(w * 0.87f, h * 0.35f);
+            path.lineTo(w * 0.81f, h * 0.67f);
+            path.close();
+            grad(w * 0.13f, h * 0.23f, w * 0.87f, h * 0.72f, 0xFFFFF176, 0xFFFF9800);
+            canvas.drawPath(path, fill);
+            rect.set(w * 0.18f, h * 0.67f, w * 0.82f, h * 0.78f);
+            canvas.drawRoundRect(rect, h * 0.045f, h * 0.045f, fill);
+            fill.setShader(null);
+            fill.setColor(0xFFFFF8E1);
+            canvas.drawCircle(w * 0.13f, h * 0.33f, w * 0.045f, fill);
+            canvas.drawCircle(w * 0.50f, h * 0.21f, w * 0.052f, fill);
+            canvas.drawCircle(w * 0.87f, h * 0.33f, w * 0.045f, fill);
+            fill.setColor(0xFFFF6D00);
+            canvas.drawCircle(cx, h * 0.725f, w * 0.035f, fill);
+        }
+
+        private void drawGiveaway(Canvas canvas, float w, float h, float cx, float cy, float s) {
+            grad(w * 0.1f, h * 0.1f, w * 0.9f, h * 0.9f, 0xFFFF4D7A, 0xFFFF9A44);
+            canvas.drawCircle(cx, cy, s * 0.43f, fill);
+            stroke.setShader(null);
+            stroke.setColor(0x66FFFFFF);
+            stroke.setStrokeWidth(Math.max(1f, s * 0.035f));
+            canvas.drawCircle(cx, cy, s * 0.43f, stroke);
+            textPaint.setShader(null);
+            textPaint.setColor(0xFFFFFFFF);
+            textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            textPaint.setTextSize(s * 0.235f);
+            Paint.FontMetrics fm = textPaint.getFontMetrics();
+            canvas.drawText("1/100", cx, cy - (fm.ascent + fm.descent) / 2f, textPaint);
+        }
+
+        private void drawTikTok(Canvas canvas, float w, float h, float cx, float cy, float s) {
+            fill.setShader(null);
+            fill.setColor(0xFF0A0A12);
+            canvas.drawCircle(cx, cy, s * 0.43f, fill);
+            stroke.setShader(null);
+            stroke.setColor(0x44FFFFFF);
+            stroke.setStrokeWidth(Math.max(1f, s * 0.035f));
+            canvas.drawCircle(cx, cy, s * 0.43f, stroke);
+            drawTikTokNote(canvas, w, h, -w * 0.028f, -h * 0.018f, 0xFF25F4EE);
+            drawTikTokNote(canvas, w, h, w * 0.028f, h * 0.018f, 0xFFFE2C55);
+            drawTikTokNote(canvas, w, h, 0f, 0f, 0xFFFFFFFF);
+        }
+
+        private void drawTikTokNote(Canvas canvas, float w, float h, float dx, float dy, int color) {
+            float ns = w * 0.16f;
+            float cx = w * 0.43f + dx;
+            float cy = h * 0.54f + dy;
+            path.reset();
+            rect.set(cx - ns * 0.06f, cy - ns * 1.65f, cx + ns * 0.17f, cy + ns * 0.60f);
+            path.addRoundRect(rect, ns * 0.1f, ns * 0.1f, Path.Direction.CW);
+            path.moveTo(cx + ns * 0.17f, cy - ns * 1.65f);
+            path.cubicTo(cx + ns * 0.24f, cy - ns * 1.18f, cx + ns * 0.58f, cy - ns * 0.96f, cx + ns * 1.08f, cy - ns * 0.93f);
+            path.lineTo(cx + ns * 1.08f, cy - ns * 0.62f);
+            path.cubicTo(cx + ns * 0.57f, cy - ns * 0.66f, cx + ns * 0.26f, cy - ns * 0.86f, cx + ns * 0.17f, cy - ns * 1.05f);
+            path.close();
+            path.addCircle(cx - ns * 0.36f, cy + ns * 0.64f, ns * 0.63f, Path.Direction.CW);
+            fill.setShader(null);
+            fill.setStyle(Paint.Style.FILL);
+            fill.setColor(color);
+            canvas.drawPath(path, fill);
+        }
+
+        private void drawHeart(Canvas canvas, float w, float h, float cx, float s) {
+            path.reset();
+            path.moveTo(cx, h * 0.80f);
+            path.cubicTo(w * 0.06f, h * 0.56f, w * 0.13f, h * 0.23f, cx, h * 0.40f);
+            path.cubicTo(w * 0.87f, h * 0.23f, w * 0.94f, h * 0.56f, cx, h * 0.80f);
+            path.close();
+            grad(w * 0.08f, h * 0.24f, w * 0.92f, h * 0.82f, 0xFFFF4D8D, 0xFFFF1744);
+            canvas.drawPath(path, fill);
+            fill.setShader(null);
+            fill.setColor(0x66FFFFFF);
+            canvas.drawCircle(w * 0.34f, h * 0.41f, s * 0.055f, fill);
+        }
+
+        private void drawCoder(Canvas canvas, float w, float h, float cx, float cy) {
+            rect.set(w * 0.15f, h * 0.15f, w * 0.85f, h * 0.85f);
+            grad(w * 0.15f, h * 0.15f, w * 0.85f, h * 0.85f, 0xFF6C4DFF, 0xFF00B8D4);
+            canvas.drawRoundRect(rect, w * 0.17f, w * 0.17f, fill);
+            stroke.setShader(null);
+            stroke.setColor(0x55FFFFFF);
+            stroke.setStrokeWidth(Math.max(1f, w * 0.035f));
+            canvas.drawRoundRect(rect, w * 0.17f, w * 0.17f, stroke);
+            textPaint.setShader(null);
+            textPaint.setColor(0xFFFFFFFF);
+            textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+            textPaint.setTextSize(w * 0.25f);
+            Paint.FontMetrics fm = textPaint.getFontMetrics();
+            canvas.drawText("</>", cx, cy - (fm.ascent + fm.descent) / 2f, textPaint);
+        }
+
+        private void drawShield(Canvas canvas, float w, float h, float cx) {
+            path.reset();
+            path.moveTo(cx, h * 0.15f);
+            path.lineTo(w * 0.81f, h * 0.27f);
+            path.lineTo(w * 0.81f, h * 0.52f);
+            path.quadTo(w * 0.79f, h * 0.75f, cx, h * 0.86f);
+            path.quadTo(w * 0.21f, h * 0.75f, w * 0.19f, h * 0.52f);
+            path.lineTo(w * 0.19f, h * 0.27f);
+            path.close();
+            grad(w * 0.2f, h * 0.15f, w * 0.8f, h * 0.86f, 0xFF478BFF, 0xFF2AE2C8);
+            canvas.drawPath(path, fill);
+            Path check = new Path();
+            check.moveTo(w * 0.34f, h * 0.51f);
+            check.lineTo(w * 0.46f, h * 0.63f);
+            check.lineTo(w * 0.68f, h * 0.40f);
+            stroke.setShader(null);
+            stroke.setColor(0xFFFFFFFF);
+            stroke.setStrokeWidth(w * 0.075f);
+            stroke.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawPath(check, stroke);
+            stroke.setStrokeCap(Paint.Cap.BUTT);
+        }
+
+        private void drawCheck(Canvas canvas, float w, float h, float cx, float cy, float s) {
+            grad(w * 0.1f, h * 0.1f, w * 0.9f, h * 0.9f, 0xFF43E97B, 0xFF38B6FF);
+            canvas.drawCircle(cx, cy, s * 0.43f, fill);
+            Path check = new Path();
+            check.moveTo(w * 0.29f, h * 0.52f);
+            check.lineTo(w * 0.44f, h * 0.67f);
+            check.lineTo(w * 0.72f, h * 0.36f);
+            stroke.setShader(null);
+            stroke.setColor(0xFFFFFFFF);
+            stroke.setStrokeWidth(w * 0.08f);
+            stroke.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawPath(check, stroke);
+            stroke.setStrokeCap(Paint.Cap.BUTT);
         }
     }
 

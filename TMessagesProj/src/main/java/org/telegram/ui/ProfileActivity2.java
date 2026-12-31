@@ -304,7 +304,7 @@ public class ProfileActivity2 extends BaseFragment implements
         };
         sharedMediaLayout.setUserInfo(userInfo);
         sharedMediaLayout.setChatInfo(chatInfo);
-        try { org.telegram.messenger.HudgramVerification.fetchIfNeeded(context); } catch (Throwable ignore) {}
+        try { org.telegram.messenger.HudgramVerification.fetchIfNeeded(context, true); } catch (Throwable ignore) {}
 
         listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
         listView.adapter.setApplyBackground(false);
@@ -435,6 +435,8 @@ public class ProfileActivity2 extends BaseFragment implements
         rolePill.setPadding(dp(13), dp(5), dp(13), dp(5));
         rolePill.setGravity(Gravity.CENTER_VERTICAL);
         rolePill.setSingleLine(true);
+        rolePill.setEllipsize(TextUtils.TruncateAt.END);
+        rolePill.setMaxWidth(Math.max(dp(120), (int) (AndroidUtilities.displaySize.x * 0.86f)));
         rolePill.setIncludeFontPadding(false);
         rolePill.setLetterSpacing(0.03f);
         rolePill.setTextColor(0xFFFFFFFF);
@@ -1074,48 +1076,77 @@ public class ProfileActivity2 extends BaseFragment implements
 
         if (user != null) {
             title.setText(UserObject.getUserName(user));
-            // Hudgram: Hold verification on the left, developer badge on the right
-            final boolean hudgramSelf = (self || user.id == getUserConfig().getClientUserId())
-                    && HudgramBadges.isVerificationActive(getContext());
+            final long uidForRole = user.id;
+            String un = UserObject.getPublicUsername(user);
+            if (TextUtils.isEmpty(un)) un = user.username != null ? user.username : "";
+            final String unameForRole = un;
+            final boolean isSelfNow = self || user.id == getUserConfig().getClientUserId();
+            final ArrayList<String> selectedTypes = org.telegram.messenger.HudgramVerification
+                    .selectedForProfile(uidForRole, unameForRole, isSelfNow);
+            // Legacy local verification mode (Owner / Major / Hold) still shows its left badge.
+            final boolean hudgramSelfLocal = isSelfNow && HudgramBadges.isVerificationActive(getContext());
+            final boolean hasCoder = selectedTypes.contains(org.telegram.messenger.HudgramVerification.TYPE_CODER);
+            final org.telegram.messenger.HudgramVerification.Owned coderOwned = hasCoder
+                    ? org.telegram.messenger.HudgramVerification.findOwned(uidForRole, unameForRole, isSelfNow,
+                            org.telegram.messenger.HudgramVerification.TYPE_CODER)
+                    : null;
+            final String coderDesc = coderOwned != null && coderOwned.order > 0
+                    ? "Кодер Hudgram · верификация №" + coderOwned.order
+                    : "Кодер Hudgram";
             Drawable leftBadge = null, badge = null;
-            if (hudgramSelf) {
+            if (hudgramSelfLocal) {
                 leftBadge = HudgramBadges.createBadge(getContext(), HudgramBadges.getSelfVerificationMode(getContext()));
+            }
+            if (hasCoder) {
+                badge = HudgramBadges.createCoderBadge(getContext());
+                if (badge == null && hudgramSelfLocal) badge = HudgramBadges.createDeveloperBadge(getContext());
+            } else if (hudgramSelfLocal) {
                 badge = HudgramBadges.createDeveloperBadge(getContext());
             } else if (user.verified) {
                 badge = androidx.core.content.ContextCompat.getDrawable(getContext(), R.drawable.verified_profile);
             }
             title.setLeftDrawable(leftBadge);
             title.setRightDrawable(badge);
-            final String leftBadgeDesc = hudgramSelf
+            final String leftBadgeDesc = hudgramSelfLocal
                     ? String.valueOf(HudgramBadges.getContentDescription(getContext(), HudgramBadges.getSelfVerificationMode(getContext())))
                     : null;
-            title.setLeftDrawableOnClick(hudgramSelf ? v -> {
+            title.setLeftDrawableOnClick(hudgramSelfLocal ? v -> {
                 try {
                     org.telegram.ui.Components.BulletinFactory.of(ProfileActivity2.this)
                             .createSimpleBulletin(R.raw.contact_check, leftBadgeDesc)
                             .show();
                 } catch (Throwable ignore) {}
             } : null);
-            title.setRightDrawableOnClick(hudgramSelf ? v -> {
-                try {
-                    org.telegram.ui.Components.BulletinFactory.of(ProfileActivity2.this)
-                            .createSimpleBulletin(R.raw.contact_check, "разработчик hudgram")
-                            .show();
-                } catch (Throwable ignore) {}
-            } : null);
+            final View.OnClickListener rightBadgeClick;
+            if (hasCoder) {
+                rightBadgeClick = v -> {
+                    try {
+                        org.telegram.ui.Components.BulletinFactory.of(ProfileActivity2.this)
+                                .createSimpleBulletin(R.raw.contact_check, coderDesc)
+                                .show();
+                    } catch (Throwable ignore) {}
+                };
+            } else if (hudgramSelfLocal) {
+                rightBadgeClick = v -> {
+                    try {
+                        org.telegram.ui.Components.BulletinFactory.of(ProfileActivity2.this)
+                                .createSimpleBulletin(R.raw.contact_check, "разработчик hudgram")
+                                .show();
+                    } catch (Throwable ignore) {}
+                };
+            } else {
+                rightBadgeClick = null;
+            }
+            title.setRightDrawableOnClick(rightBadgeClick);
             if (walletCard != null && (self || user.id == getUserConfig().getClientUserId())) {
                 walletCard.bind(currentAccount);
             }
             if (walletPill != null) {
                 walletPill.setVisibility(View.GONE);
             }
-            final long uidForRole = user != null ? user.id : 0;
-            final String unameForRole = (user != null && user.username != null) ? user.username : "";
-            final boolean isSelfNow = self || user.id == getUserConfig().getClientUserId();
-            final String roleLabel = org.telegram.messenger.HudgramVerification.labelFor(uidForRole, unameForRole, isSelfNow);
             if (rolePill != null) {
                 CharSequence capsule = org.telegram.ui.HudgramCapsule.show()
-                        ? org.telegram.ui.HudgramCapsule.fullText(uidForRole, unameForRole, isSelfNow)
+                        ? org.telegram.ui.HudgramCapsule.fullTextFor(uidForRole, unameForRole, isSelfNow, selectedTypes)
                         : "";
                 if (capsule != null && capsule.length() > 0) {
                     rolePill.setText(capsule);
@@ -1268,6 +1299,13 @@ public class ProfileActivity2 extends BaseFragment implements
                 getFileLoader().loadFile(imageLocation, chat, null, FileLoader.PRIORITY_LOW, 1);
             }
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        try { org.telegram.messenger.HudgramVerification.fetchIfNeeded(getContext(), true); } catch (Throwable ignore) {}
+        if (user != null) updateInfo();
     }
 
     @Override

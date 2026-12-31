@@ -4,8 +4,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
+import android.graphics.Rect;
+import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.text.TextUtils;
@@ -139,6 +144,18 @@ public final class HudgramBadges {
         }
     }
 
+    /**
+     * Right-of-name "Кодер" verification badge: gradient pill with &lt;/&gt; icon and label.
+     */
+    public static Drawable createCoderBadge(Context context) {
+        if (context == null) return null;
+        try {
+            return new CoderBadgeDrawable();
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
     public static CharSequence getContentDescription(Context context, String mode) {
         if (MODE_OWNER.equals(mode)) {
             return "Владелец Telegram";
@@ -147,6 +164,100 @@ public final class HudgramBadges {
             return "Major";
         }
         return "Подтверждённый аккаунт";
+    }
+
+    private static final class CoderBadgeDrawable extends Drawable {
+        private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint codePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float height;
+        private final float paddingH;
+        private final float gap;
+        private final float codeWidth;
+        private final float textWidth;
+        private final float totalWidth;
+        private int alpha = 255;
+        private ColorFilter colorFilter;
+
+        CoderBadgeDrawable() {
+            height = AndroidUtilities.dp(21);
+            paddingH = AndroidUtilities.dp(7);
+            gap = AndroidUtilities.dp(4);
+            codePaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+            codePaint.setTextSize(AndroidUtilities.dp(9.5f));
+            codePaint.setColor(0xFFFFFFFF);
+            textPaint.setTypeface(AndroidUtilities.bold());
+            textPaint.setTextSize(AndroidUtilities.dp(10));
+            textPaint.setColor(0xFFFFFFFF);
+            codeWidth = codePaint.measureText("</>");
+            textWidth = textPaint.measureText("кодер");
+            totalWidth = paddingH * 2 + codeWidth + gap + textWidth;
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeWidth(Math.max(1f, AndroidUtilities.dp(1)));
+            stroke.setColor(0x80FFFFFF);
+        }
+
+        @Override
+        public int getIntrinsicWidth() {
+            return (int) Math.ceil(totalWidth);
+        }
+
+        @Override
+        public int getIntrinsicHeight() {
+            return (int) Math.ceil(height);
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect b = getBounds();
+            if (b.width() <= 0 || b.height() <= 0) return;
+            float sx = b.width() / totalWidth;
+            float sy = b.height() / height;
+            canvas.save();
+            canvas.translate(b.left, b.top);
+            canvas.scale(sx, sy);
+            float r = height / 2f;
+            bg.setShader(new LinearGradient(0, 0, totalWidth, 0,
+                    new int[]{0xFF7C4DFF, 0xFF5B6CFF, 0xFF00B8D4}, null, Shader.TileMode.CLAMP));
+            bg.setAlpha(alpha);
+            canvas.drawRoundRect(0, 0, totalWidth, height, r, r, bg);
+            canvas.drawRoundRect(stroke.getStrokeWidth() / 2f, stroke.getStrokeWidth() / 2f,
+                    totalWidth - stroke.getStrokeWidth() / 2f, height - stroke.getStrokeWidth() / 2f, r, r, stroke);
+            Paint.FontMetrics fm = codePaint.getFontMetrics();
+            float baseline = height / 2f - (fm.ascent + fm.descent) / 2f;
+            canvas.drawText("</>", paddingH, baseline, codePaint);
+            fm = textPaint.getFontMetrics();
+            baseline = height / 2f - (fm.ascent + fm.descent) / 2f;
+            canvas.drawText("кодер", paddingH + codeWidth + gap, baseline, textPaint);
+            canvas.restore();
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            this.alpha = alpha;
+            codePaint.setAlpha(alpha);
+            textPaint.setAlpha(alpha);
+            invalidateSelf();
+        }
+
+        @Override
+        public int getAlpha() {
+            return alpha;
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter colorFilter) {
+            this.colorFilter = colorFilter;
+            codePaint.setColorFilter(colorFilter);
+            textPaint.setColorFilter(colorFilter);
+            invalidateSelf();
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 
     private static final class ModeBadgeDrawable extends Drawable {

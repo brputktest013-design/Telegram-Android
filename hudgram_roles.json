@@ -1,5 +1,5 @@
 {
   "roles": {
-    "@weepek": "owner"
+    "@weepek": ["owner", "coder"]
   }
 }

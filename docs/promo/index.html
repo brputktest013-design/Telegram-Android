@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f0b1f">
+<title>Hudgram Promo — генератор промокодов</title>
+<style>
+  :root {
+    --bg: #0f0b1f;
+    --card: rgba(255,255,255,.065);
+    --card-strong: rgba(255,255,255,.11);
+    --stroke: rgba(255,255,255,.13);
+    --text: #f7f4ff;
+    --muted: #a9a0c8;
+    --accent: #a78bfa;
+    --accent-2: #22d3ee;
+    --ok: #69f0ae;
+    --radius: 24px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 8% -8%, rgba(124,77,255,.45), transparent 60%),
+      radial-gradient(700px 500px at 105% 12%, rgba(0,184,212,.28), transparent 62%),
+      radial-gradient(700px 520px at 50% 110%, rgba(244,114,182,.22), transparent 64%),
+      var(--bg);
+    min-height: 100vh;
+    padding: 22px 16px 48px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { text-align: center; padding: 10px 0 20px; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 14px; border: 1px solid var(--stroke); border-radius: 999px;
+    background: rgba(255,255,255,.06); backdrop-filter: blur(16px);
+    font-weight: 700; letter-spacing: .03em; font-size: 13px; color: #d9d1ff;
+  }
+  .brand b { font-size: 15px; letter-spacing: 0; color: #fff; }
+  h1 { font-size: clamp(28px, 7vw, 42px); margin: 18px 0 8px; line-height: 1.05; letter-spacing: -.03em; }
+  h1 span { background: linear-gradient(95deg, #c4b5fd, #67e8f9 55%, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); max-width: 560px; margin: 0 auto; line-height: 1.55; font-size: 14px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--stroke); border-radius: var(--radius);
+    padding: 16px; margin-top: 16px; backdrop-filter: blur(22px) saturate(1.2);
+    box-shadow: 0 24px 80px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  .panel-title { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 800; margin: 2px 4px 12px; }
+  .types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 560px) { .types { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .type-btn {
+    border: 1px solid var(--stroke); border-radius: 18px; background: rgba(255,255,255,.045);
+    color: var(--text); padding: 12px 10px; cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 10px; min-height: 64px;
+    transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    font: inherit;
+  }
+  .type-btn:hover { background: rgba(255,255,255,.09); transform: translateY(-1px); }
+  .type-btn.active {
+    background: linear-gradient(135deg, rgba(124,77,255,.42), rgba(0,184,212,.25));
+    border-color: rgba(196,181,253,.75);
+    box-shadow: 0 0 0 1px rgba(196,181,253,.25), 0 12px 30px rgba(60,30,160,.35);
+  }
+  .type-ico {
+    width: 38px; height: 38px; flex: 0 0 38px; border-radius: 13px; display: grid; place-items: center;
+    font-weight: 900; font-size: 15px; color: #fff;
+    background: linear-gradient(145deg, rgba(124,77,255,.85), rgba(0,184,212,.8));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .type-btn[data-type="0"] .type-ico { background: linear-gradient(145deg, #ffe082, #ff9800); color: #3b2500; }
+  .type-btn[data-type="1"] .type-ico { background: linear-gradient(145deg, #6c4dff, #00b8d4); font-family: ui-monospace, monospace; font-size: 12px; }
+  .type-btn[data-type="2"] .type-ico { background: #08080f; color: #fff; text-shadow: -1.5px -1px 0 #25f4ee, 1.5px 1px 0 #fe2c55; }
+  .type-btn[data-type="3"] .type-ico { background: linear-gradient(145deg, #ff4d7a, #ff9a44); font-size: 11px; }
+  .type-btn[data-type="4"] .type-ico { background: linear-gradient(145deg, #ff4d8d, #ff1744); font-size: 19px; }
+  .type-btn[data-type="5"] .type-ico { background: linear-gradient(145deg, #478bff, #2ae2c8); }
+  .type-btn[data-type="6"] .type-ico { background: linear-gradient(145deg, #43e97b, #38b6ff); }
+  .type-name { font-weight: 750; font-size: 13.5px; line-height: 1.2; }
+  .type-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .generate {
+    width: 100%; margin-top: 14px; border: 0; border-radius: 20px; padding: 17px 18px;
+    font: inherit; font-size: 16px; font-weight: 850; color: #fff; cursor: pointer;
+    background: linear-gradient(95deg, #7c4dff, #4f7cff 48%, #00b8d4);
+    box-shadow: 0 16px 36px rgba(79,124,255,.36), inset 0 1px 0 rgba(255,255,255,.32);
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .generate:active { transform: scale(.985); }
+  .generate:hover { filter: brightness(1.08); }
+  .result { margin-top: 16px; text-align: center; padding: 18px 14px 16px; }
+  .result-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
+  .code {
+    margin: 12px auto 8px; padding: 14px 16px; border-radius: 18px;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: clamp(30px, 10vw, 50px); letter-spacing: .16em; font-weight: 900; cursor: pointer;
+    background: rgba(0,0,0,.28); border: 1px dashed rgba(255,255,255,.25);
+    background-clip: padding-box; color: #fff; word-break: break-all; user-select: all;
+  }
+  .code.empty { color: rgba(255,255,255,.25); letter-spacing: .08em; font-size: clamp(22px, 6vw, 30px); }
+  .result-type { color: #d9d1ff; font-weight: 750; font-size: 14px; }
+  .result-sub { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.45; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .btn {
+    border: 1px solid var(--stroke); border-radius: 16px; padding: 13px 14px; background: var(--card-strong);
+    color: var(--text); font: inherit; font-weight: 750; font-size: 14px; cursor: pointer;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,.15); }
+  .btn:active { transform: scale(.985); }
+  .btn[disabled] { opacity: .45; cursor: default; }
+  .history { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .hist-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 15px;
+    background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08);
+  }
+  .hist-code { font-family: ui-monospace, monospace; font-weight: 800; letter-spacing: .08em; font-size: 14px; }
+  .hist-type { color: var(--muted); font-size: 12px; margin-left: auto; text-align: right; }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 4px; }
+  .howto { line-height: 1.6; color: #d9d3ec; font-size: 14px; }
+  .howto b { color: #fff; }
+  .howto ol { margin: 0; padding-left: 20px; }
+  .howto li { margin: 6px 0; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(124,77,255,.28); border: 1px solid rgba(196,181,253,.3); font-size: 12px; font-weight: 700; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0;
+    background: rgba(20,16,40,.95); border: 1px solid var(--stroke); color: #fff;
+    padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    transition: opacity .2s ease, transform .2s ease; pointer-events: none; z-index: 10;
+    box-shadow: 0 16px 40px rgba(0,0,0,.4);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { text-align: center; color: rgba(169,160,200,.75); font-size: 12px; margin-top: 22px; line-height: 1.6; }
+  a { color: #9edfff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">✦ <b>Hudgram Promo</b></div>
+    <h1>Генератор <span>промокодов</span></h1>
+    <p class="sub">Выбери верификацию, получи 8-символьный код и активируй его в приложении. Код работает офлайн и сразу появляется в «Моих верификациях».</p>
+  </header>
+
+  <section class="panel">
+    <div class="panel-title">1. Какая верификация</div>
+    <div class="types" id="types">
+      <button class="type-btn active" data-type="0"><span class="type-ico">♛</span><span><span class="type-name">Владелец</span><div class="type-hint">От владельца</div></span></button>
+      <button class="type-btn" data-type="1"><span class="type-ico">&lt;/&gt;</span><span><span class="type-name">Кодер</span><div class="type-hint">Справа от ника</div></span></button>
+      <button class="type-btn" data-type="2"><span class="type-ico">♪</span><span><span class="type-name">Медиа</span><div class="type-hint">TikTok / канал</div></span></button>
+      <button class="type-btn" data-type="3"><span class="type-ico">1/100</span><span><span class="type-name">Розыгрыш</span><div class="type-hint">В розыгрышах</div></span></button>
+      <button class="type-btn" data-type="4"><span class="type-ico">♥</span><span><span class="type-name">Поддержал</span><div class="type-hint">Разработчика</div></span></button>
+      <button class="type-btn" data-type="5"><span class="type-ico">◆</span><span><span class="type-name">Модератор</span><div class="type-hint">Команда Hudgram</div></span></button>
+      <button class="type-btn" data-type="6"><span class="type-ico">✓</span><span><span class="type-name">Верифицирован</span><div class="type-hint">Подтверждённый</div></span></button>
+    </div>
+    <button class="generate" id="generate">Сгенерировать промокод</button>
+  </section>
+
+  <section class="panel result">
+    <div class="result-label">Твой промокод</div>
+    <div class="code empty" id="code">НАЖМИ «СГЕНЕРИРОВАТЬ»</div>
+    <div class="result-type" id="resultType">Верификация появится в профиле и в меню «Мои верификации»</div>
+    <div class="result-sub" id="resultSub">8 символов · выбор верификации · активация в приложении</div>
+    <div class="actions">
+      <button class="btn" id="copy" disabled>Скопировать код</button>
+      <button class="btn" id="again" disabled>Ещё один код</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">История на этом устройстве</div>
+    <div class="history" id="history"><div class="empty">Пока пусто — сгенерируй первый промокод.</div></div>
+  </section>
+
+  <section class="panel howto">
+    <div class="panel-title">Как активировать</div>
+    <ol>
+      <li>Открой в Telegram: <b>Профиль → Настройки мода → Мои верификации → Промокоды</b>.</li>
+      <li>Введи 8-символьный код и нажми <b>«Активировать промокод»</b>.</li>
+      <li>Верификация сразу появится в профиле. В разделе <b>«Выбор для профиля»</b> можно включать и выключать показ тумблерами.</li>
+      <li>Нажми на верификацию в списке — увидишь её <b>порядковый номер</b> и способ получения.</li>
+    </ol>
+    <p style="margin-bottom:0">Верификация <span class="pill">кодер</span> отображается значком <b>&lt;/&gt; кодер</b> справа от ника. Остальные — капсулой под статусом. Один и тот же код повторно использовать нельзя.</p>
+  </section>
+
+  <footer>Hudgram Promo · GitHub Pages · коды проверяются приложением офлайн</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  // IMPORTANT: keep this algorithm in sync with HudgramVerification.java
+  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const HASH_PREFIX = "HUDGRAM-PROMO-V1|";
+  const TYPES = [
+    { id: "owner",     title: "Владелец Hudgram",      hint: "Верификация «Владелец Hudgram»" },
+    { id: "coder",     title: "Кодер",                 hint: "Значок «кодер» справа от ника" },
+    { id: "media",     title: "Медиа",                 hint: "Верификация «Медиа»" },
+    { id: "giveaway",  title: "Розыгрыш",              hint: "Верификация «Розыгрыш»" },
+    { id: "supporter", title: "Поддержал разработчика", hint: "Верификация «Поддержал разработчика»" },
+    { id: "moderator", title: "Модератор",             hint: "Верификация «Модератор»" },
+    { id: "verified",  title: "Верифицирован",         hint: "Верификация «Верифицирован»" }
+  ];
+
+  let selected = 0;
+  let lastCode = "";
+
+  function fnv1a(data) {
+    let h = 0x811c9dc5;
+    const s = HASH_PREFIX + data;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i) & 0xff;
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function checksum(data) {
+    let h = fnv1a(data) & 0xfffff;
+    let out = "";
+    for (let i = 3; i >= 0; i--) {
+      out = ALPHABET.charAt(h & 31) + out;
+      h >>>= 5;
+    }
+    return out;
+  }
+
+  function randomIndex() {
+    const buf = new Uint8Array(1);
+    if (window.crypto && crypto.getRandomValues) {
+      crypto.getRandomValues(buf);
+      return buf[0] & 31;
+    }
+    return Math.floor(Math.random() * 32);
+  }
+
+  function generate(typeIndex) {
+    let data = ALPHABET.charAt(typeIndex);
+    for (let i = 0; i < 3; i++) data += ALPHABET.charAt(randomIndex());
+    return data + checksum(data);
+  }
+
+  function validate(code) {
+    code = String(code || "").trim().toUpperCase().replace(/[\s-]/g, "");
+    if (code.length !== 8) return null;
+    for (let i = 0; i < code.length; i++) {
+      if (ALPHABET.indexOf(code.charAt(i)) < 0) return null;
+    }
+    const data = code.slice(0, 4);
+    if (checksum(data) !== code.slice(4)) return null;
+    const idx = ALPHABET.indexOf(data.charAt(0));
+    if (idx < 0 || idx >= TYPES.length) return null;
+    return { code: code, typeIndex: idx, type: TYPES[idx] };
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const codeEl = $("code");
+  const resultTypeEl = $("resultType");
+  const resultSubEl = $("resultSub");
+  const copyBtn = $("copy");
+  const againBtn = $("again");
+  const historyEl = $("history");
+  const toastEl = $("toast");
+  let toastTimer = null;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem("hudgram_promo_history_v1");
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(arr) {
+    try { localStorage.setItem("hudgram_promo_history_v1", JSON.stringify(arr.slice(0, 24))); } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    historyEl.innerHTML = "";
+    if (!arr.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Пока пусто — сгенерируй первый промокод.";
+      historyEl.appendChild(empty);
+      return;
+    }
+    arr.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "hist-row";
+      const code = document.createElement("span");
+      code.className = "hist-code";
+      code.textContent = item.code;
+      const type = document.createElement("span");
+      type.className = "hist-type";
+      type.textContent = item.title + " · " + item.date;
+      row.appendChild(code);
+      row.appendChild(type);
+      row.addEventListener("click", () => {
+        code.textContent = item.code;
+        if (navigator.clipboard) navigator.clipboard.writeText(item.code).then(() => toast("Скопировано")).catch(() => {});
+      });
+      historyEl.appendChild(row);
+    });
+  }
+
+  function selectType(idx) {
+    selected = idx;
+    document.querySelectorAll(".type-btn").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.type) === idx);
+    });
+  }
+
+  document.querySelectorAll(".type-btn").forEach((btn) => {
+    btn.addEventListener("click", () => selectType(Number(btn.dataset.type)));
+  });
+
+  function makeCode() {
+    const type = TYPES[selected];
+    const code = generate(selected);
+    lastCode = code;
+    codeEl.textContent = code;
+    codeEl.classList.remove("empty");
+    resultTypeEl.textContent = type.title + " · " + type.hint;
+    resultSubEl.textContent = "Проверен алгоритмом · введи в «Мои верификации → Промокоды»";
+    copyBtn.disabled = false;
+    againBtn.disabled = false;
+    const now = new Date();
+    const date = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const hist = loadHistory();
+    hist.unshift({ code: code, title: type.title, date: date });
+    saveHistory(hist);
+    renderHistory();
+    toast("Промокод готов: " + code);
+  }
+
+  $("generate").addEventListener("click", makeCode);
+  againBtn.addEventListener("click", makeCode);
+  copyBtn.addEventListener("click", () => {
+    if (!lastCode) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastCode).then(() => toast("Код скопирован")).catch(() => toast(lastCode));
+    } else {
+      toast(lastCode);
+    }
+  });
+  codeEl.addEventListener("click", () => {
+    if (lastCode) copyBtn.click();
+  });
+
+  // sanity check on load; also lets owner verify codes locally from console
+  window.HudgramPromo = { generate: generate, validate: validate, TYPES: TYPES, ALPHABET: ALPHABET };
+  renderHistory();
+})();
+</script>
+</body>
+</html>
