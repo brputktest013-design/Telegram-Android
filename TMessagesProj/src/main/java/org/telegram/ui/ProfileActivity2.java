@@ -1039,9 +1039,12 @@ public class ProfileActivity2 extends BaseFragment implements
                 if (show) updateWalletPill();
             }
             if (self) {
-                String role = org.telegram.messenger.HudgramVerification.labelFor(user != null ? user.id : 0, true);
+                long uid = user != null ? user.id : 0;
+                String uname = (user != null && user.username != null) ? user.username : "";
+                String role = org.telegram.messenger.HudgramVerification.labelFor(uid, uname, true);
                 String st = getString(R.string.Online);
                 if (role != null && !role.isEmpty()) st = st + "  •  " + role;
+                if (uid != 0) st = st + "  •  ID " + uid;
                 subtitle.setText(st);
             } else if (dialogId == UserObject.VERIFY) {
                 subtitle.setText(getString(R.string.VerifyCodesNotifications));
@@ -1057,12 +1060,13 @@ public class ProfileActivity2 extends BaseFragment implements
                 }
             } else {
                 CharSequence st = LocaleController.formatUserStatus(currentAccount, user, isOnline, null);
-                String role = org.telegram.messenger.HudgramVerification.labelFor(user != null ? user.id : 0, false);
-                if (role != null && !role.isEmpty()) {
-                    subtitle.setText(st + "  •  " + role);
-                } else {
-                    subtitle.setText(st);
-                }
+                long uid = user != null ? user.id : 0;
+                String uname = (user != null && user.username != null) ? user.username : "";
+                String role = org.telegram.messenger.HudgramVerification.labelFor(uid, uname, false);
+                String out = st.toString();
+                if (role != null && !role.isEmpty()) out = out + "  •  " + role;
+                if (uid != 0) out = out + "  •  ID " + uid;
+                subtitle.setText(out);
             }
         } else if (chat != null) {
             title.setText(chat.title);

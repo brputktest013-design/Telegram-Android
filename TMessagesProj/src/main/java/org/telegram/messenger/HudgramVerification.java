@@ -10,14 +10,15 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Iterator;
 
 public class HudgramVerification {
     private static final String PREFS = "hudgram_verification";
     private static final String KEY_JSON = "roles_json";
     private static final String KEY_TS = "roles_ts";
-    private static final long TTL_MS = 30 * 60 * 1000L;
-    // Edit this file in repo to manage roles: {"roles":{"123456":"owner","234567":"moderator","345678":"hud"}}
+    private static final long TTL_MS = 2 * 60 * 1000L;
+    // Edit this file in repo to manage roles.
+    // Supports keys by id ("123456") or username ("@username" / "username").
+    // Example: {"roles":{"123456":"owner","@myname":"moderator","someuser":"hud"}}
     private static final String URL_ROLES = "https://raw.githubusercontent.com/brputktest013-design/Telegram-Android/master/hudgram_roles.json";
 
     private static JSONObject cached;
@@ -64,18 +65,26 @@ public class HudgramVerification {
         }
     }
 
-    public static String roleFor(long userId, boolean self) {
+    public static String roleFor(long userId, String username, boolean self) {
         try {
             if (cached != null) {
                 JSONObject roles = cached.optJSONObject("roles");
                 if (roles != null) {
-                    String r = roles.optString(String.valueOf(userId), null);
-                    if (r == null) r = roles.optString(String.valueOf(Math.abs(userId)), null);
+                    String r = null;
+                    if (userId != 0) {
+                        r = roles.optString(String.valueOf(userId), null);
+                        if (TextUtils.isEmpty(r)) r = roles.optString(String.valueOf(Math.abs(userId)), null);
+                    }
+                    if (TextUtils.isEmpty(r) && !TextUtils.isEmpty(username)) {
+                        String u = username.toLowerCase().trim();
+                        if (u.startsWith("@")) u = u.substring(1);
+                        r = roles.optString("@" + u, null);
+                        if (TextUtils.isEmpty(r)) r = roles.optString(u, null);
+                    }
                     if (!TextUtils.isEmpty(r)) return normalize(r);
                 }
             }
         } catch (Throwable ignore) {}
-        // For Hudgram users (self / app users) show client mark by default.
         if (self) return "hud";
         return "";
     }
@@ -86,8 +95,8 @@ public class HudgramVerification {
         return "";
     }
 
-    public static String labelFor(long userId, boolean self) {
-        String role = roleFor(userId, self);
+    public static String labelFor(long userId, String username, boolean self) {
+        String role = roleFor(userId, username, self);
         switch (role) {
             case "owner": return "владелец Hudgram";
             case "moderator": return "модератор Hudgram";
