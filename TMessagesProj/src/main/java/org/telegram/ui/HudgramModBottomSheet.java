@@ -807,14 +807,12 @@ public class HudgramModBottomSheet extends BottomSheet {
         addCard(makeRow(c, ShapeIconView.CIRCLE, "Сохранить", "Применить и вернуться", null, false, false, v -> {
             HudgramMod.put(s.key, et.getText().toString());
             HudgramMod.applyGlobal();
-            applyNow();
-            goBack();
+            if (!applyNow(needsRecreate(s.key))) goBack();
         }), animate);
         addCard(makeRow(c, ShapeIconView.CIRCLE, "Сбросить", "Пусто — показывать роль из списка", null, false, false, v -> {
             HudgramMod.put(s.key, "");
             HudgramMod.applyGlobal();
-            applyNow();
-            goBack();
+            if (!applyNow(needsRecreate(s.key))) goBack();
         }), animate);
         try {
             et.requestFocus();
@@ -1248,15 +1246,58 @@ public class HudgramModBottomSheet extends BottomSheet {
         HudgramMod.put(s.key, val);
         if (s.isStyle) HudgramMod.applyUiStyle(val);
         else HudgramMod.applyGlobal();
-        applyNow();
+        boolean recreated = applyNow(needsRecreate(s.key));
+        if (recreated) return;
         applyChrome();
         rebuild(true);
     }
 
-    private void applyNow() {
+    private boolean needsRecreate(String key) {
+        return "hudgram_ui_style".equals(key) || "hudgram_accent".equals(key) || "hudgram_button_shape".equals(key)
+                || "hudgram_dock_style".equals(key) || "hudgram_font".equals(key) || "hudgram_font_path".equals(key)
+                || "hudgram_name_color".equals(key) || "hudgram_show_username".equals(key)
+                || "hudgram_anim_speed".equals(key) || "hudgram_blur".equals(key);
+    }
+
+    private boolean applyNow(boolean recreate) {
         try { HudgramMod.applyGlobal(); } catch (Throwable ignore) {}
-        try { if (fragment != null && fragment.getParentLayout() != null) fragment.getParentLayout().rebuildAllFragmentViews(false, false); } catch (Throwable ignore) {}
-        try { org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.didSetNewTheme); } catch (Throwable ignore) {}
+        try {
+            org.telegram.messenger.NotificationCenter.getGlobalInstance()
+                    .postNotificationName(org.telegram.messenger.NotificationCenter.didSetNewTheme);
+        } catch (Throwable ignore) {}
+        try {
+            for (int a = 0; a < org.telegram.messenger.UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                try {
+                    org.telegram.messenger.NotificationCenter.getInstance(a)
+                            .postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, 0);
+                } catch (Throwable ignore) {}
+            }
+        } catch (Throwable ignore) {}
+        if (recreate) {
+            try {
+                final android.app.Activity act = fragment != null ? fragment.getParentActivity() : null;
+                try { dismiss(); } catch (Throwable ignore) {}
+                if (act != null) {
+                    try {
+                        android.widget.Toast.makeText(act, "Стиль применён", android.widget.Toast.LENGTH_SHORT).show();
+                    } catch (Throwable ignore) {}
+                    act.getWindow().getDecorView().postDelayed(() -> {
+                        try { act.recreate(); } catch (Throwable ignore) {}
+                    }, 180);
+                    return true;
+                }
+            } catch (Throwable ignore) {}
+        }
+        try {
+            if (fragment != null && fragment.getParentLayout() != null) {
+                fragment.getParentLayout().rebuildAllFragmentViews(false, false);
+            }
+        } catch (Throwable ignore) {}
+        return false;
+    }
+
+    private void applyNow() {
+        applyNow(false);
     }
 
     private void openUpdate() {

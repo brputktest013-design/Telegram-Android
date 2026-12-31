@@ -29,6 +29,7 @@ import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 
@@ -91,8 +92,10 @@ import java.util.HashMap;
 public class ProfileActivity2 extends BaseFragment implements
     NotificationCenter.NotificationCenterDelegate,
     SharedMediaLayout.SharedMediaPreloaderDelegate,
-    SharedMediaLayout.Delegate
+    SharedMediaLayout.Delegate,
+    MainTabsActivity.TabFragmentDelegate
 {
+    private Runnable verificationFetchListener;
 
     private SharedMediaLayout.SharedMediaPreloader sharedMediaPreloader;
 
@@ -193,6 +196,7 @@ public class ProfileActivity2 extends BaseFragment implements
     @Override
     public void onFragmentDestroy() {
         try { if (capsulePulseAnim != null) { capsulePulseAnim.cancel(); capsulePulseAnim = null; } } catch (Throwable ignore) {}
+        try { org.telegram.messenger.HudgramVerification.removeFetchListener(verificationFetchListener); } catch (Throwable ignore) {}
         super.onFragmentDestroy();
 
         if (sharedMediaPreloader != null) {
@@ -304,10 +308,24 @@ public class ProfileActivity2 extends BaseFragment implements
         };
         sharedMediaLayout.setUserInfo(userInfo);
         sharedMediaLayout.setChatInfo(chatInfo);
+        try {
+            if (verificationFetchListener == null) {
+                verificationFetchListener = () -> {
+                    try { if (user != null) updateInfo(); } catch (Throwable ignore) {}
+                };
+            }
+            org.telegram.messenger.HudgramVerification.addFetchListener(verificationFetchListener);
+        } catch (Throwable ignore) {}
         try { org.telegram.messenger.HudgramVerification.fetchIfNeeded(context, true); } catch (Throwable ignore) {}
 
         listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
         listView.adapter.setApplyBackground(false);
+        if (arguments != null && arguments.getBoolean("hasMainTabs", false)) {
+            try {
+                listView.setClipToPadding(false);
+                listView.setPadding(0, 0, 0, dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
+            } catch (Throwable ignore) {}
+        }
         listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -571,10 +589,12 @@ public class ProfileActivity2 extends BaseFragment implements
         }
 
         if (rolePill != null && rolePill.getVisibility() == View.VISIBLE) {
-            if (rolePill.getMeasuredWidth() == 0 || rolePill.getMeasuredHeight() == 0) {
-                rolePill.measure(View.MeasureSpec.makeMeasureSpec((int) width, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(dp(40), View.MeasureSpec.AT_MOST));
+            int maxW = width > 0 ? (int) width : AndroidUtilities.displaySize.x;
+            if (maxW <= 0) maxW = dp(320);
+            try {
+                rolePill.measure(View.MeasureSpec.makeMeasureSpec(maxW, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(dp(40), View.MeasureSpec.AT_MOST));
                 rolePill.layout(0, 0, rolePill.getMeasuredWidth(), rolePill.getMeasuredHeight());
-            }
+            } catch (Throwable ignore) {}
             final float subtitleY = subtitle.getTranslationY();
             final float subtitleH = subtitle.getHeight() > 0 ? subtitle.getHeight() : dp(18);
             float pillY = subtitleY + subtitleH + dp(7);
@@ -1077,10 +1097,13 @@ public class ProfileActivity2 extends BaseFragment implements
         if (user != null) {
             title.setText(UserObject.getUserName(user));
             final long uidForRole = user.id;
+            final boolean isSelfNow = self || user.id == getUserConfig().getClientUserId();
             String un = UserObject.getPublicUsername(user);
             if (TextUtils.isEmpty(un)) un = user.username != null ? user.username : "";
+            if (TextUtils.isEmpty(un) && isSelfNow) {
+                try { un = org.telegram.messenger.HudgramVerification.currentUsername(); } catch (Throwable ignore) {}
+            }
             final String unameForRole = un;
-            final boolean isSelfNow = self || user.id == getUserConfig().getClientUserId();
             final ArrayList<String> selectedTypes = org.telegram.messenger.HudgramVerification
                     .selectedForProfile(uidForRole, unameForRole, isSelfNow);
             // Legacy local verification mode (Owner / Major / Hold) still shows its left badge.
@@ -1154,6 +1177,7 @@ public class ProfileActivity2 extends BaseFragment implements
                     rolePill.setTextColor(org.telegram.ui.HudgramCapsule.textColor());
                     rolePill.setBackground(org.telegram.ui.HudgramCapsule.background());
                     rolePill.setVisibility(View.VISIBLE);
+                    rolePill.post(this::updateScrollLayout);
                     updateCapsulePulse(true);
                 } else {
                     rolePill.setVisibility(View.GONE);
@@ -1299,6 +1323,16 @@ public class ProfileActivity2 extends BaseFragment implements
                 getFileLoader().loadFile(imageLocation, chat, null, FileLoader.PRIORITY_LOW, 1);
             }
         }
+    }
+
+    @Override
+    public boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
+        return false;
+    }
+
+    @Override
+    public void onParentScrollToTop() {
+        try { if (listView != null) listView.smoothScrollToPosition(0); } catch (Throwable ignore) {}
     }
 
     @Override

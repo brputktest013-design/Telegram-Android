@@ -12,6 +12,7 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -257,6 +258,20 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     }
 
     private boolean needUpdateBackupViewColor;
+    private boolean hudgramAvatarTabs;
+
+    private Drawable makeTabAvatarBackground(TabAnimation a) {
+        int c1, c2;
+        if (a == TabAnimation.CHATS) { c1 = 0xFF29B6F6; c2 = 0xFF1565C0; }
+        else if (a == TabAnimation.CONTACTS) { c1 = 0xFF43C6AC; c2 = 0xFF1B7F79; }
+        else if (a == TabAnimation.SETTINGS) { c1 = 0xFF9C6BFF; c2 = 0xFF5B2EE0; }
+        else if (a == TabAnimation.CALLS) { c1 = 0xFFFF9A5A; c2 = 0xFFE0457B; }
+        else { c1 = 0xFF7C4DFF; c2 = 0xFF00B8D4; }
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{c1, c2});
+        g.setShape(GradientDrawable.OVAL);
+        g.setStroke(Math.max(1, dp(1)), 0x66FFFFFF);
+        return g;
+    }
 
     private void updateColors() {
         final int color = ColorUtils.blendARGB(colorDefault, colorSelected, isSelectedAnimator.getFloatValue());
@@ -267,7 +282,13 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
             backupImageView.setColorFilter(filter);
             backupImageView.invalidate();
         }
-        imageView.setColorFilter(filter);
+        if (hudgramAvatarTabs) {
+            // Tab avatars keep their vivid gradient and white glyph in every state.
+            imageView.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+            imageView.setAlpha(0.88f + 0.12f * isSelectedAnimator.getFloatValue());
+        } else {
+            imageView.setColorFilter(filter);
+        }
         textView.setTextColor(colorText);
     }
 
@@ -408,12 +429,16 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         GlassTabView tab = new GlassTabView(context);
         tab.resourcesProvider = resourcesProvider;
         tab.tabAnimation = tabAnimation;
+        tab.hudgramAvatarTabs = true;
         tab.textView.setText(LocaleController.getString(stringRes));
-        tab.checkPlayAnimation(false);
-        tab.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
+        tab.imageView.setLayoutParams(LayoutHelper.createFrame(28, 28, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 1.5f, 0, 0));
+        tab.imageView.setPadding(dp(4), dp(4), dp(4), dp(4));
+        tab.imageView.setBackground(tab.makeTabAvatarBackground(tabAnimation));
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
         tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
+        tab.updateColors();
+        tab.checkPlayAnimation(false);
         tab.updateColors();
         return tab;
     }
@@ -430,8 +455,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         backupImageView.setForUserOrChat(user, avatarDrawable);
         backupImageView.setRoundRadius(dp(11));
         tab.backupImageView = backupImageView;
-
-        tab.addView(backupImageView, LayoutHelper.createFrame(22, 22, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 5, 0, 0));
+        tab.hudgramAvatarTabs = true;
+        backupImageView.setRoundRadius(dp(13));
+        tab.addView(backupImageView, LayoutHelper.createFrame(26, 26, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 1.5f, 0, 0));
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
         tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);

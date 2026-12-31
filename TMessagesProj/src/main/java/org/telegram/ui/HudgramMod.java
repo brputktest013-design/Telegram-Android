@@ -29,6 +29,9 @@ public class HudgramMod {
         if ("hudgram_accent".equals(key)) {
             accentLoaded = false;
         }
+        if ("hudgram_ui_style".equals(key)) {
+            cachedUiStyle = null;
+        }
         if ("hudgram_font".equals(key) || "hudgram_font_path".equals(key)) {
             loadedFontPath = null;
             loadedFontTypeface = null;
@@ -60,7 +63,17 @@ public class HudgramMod {
         try { return Integer.parseInt(get("hudgram_avatar_glow", "0")); } catch (Throwable e) { return 0; }
     }
 
-    public static String uiStyle() { return get("hudgram_ui_style", "telegram"); }
+    private static String cachedUiStyle;
+
+    public static String uiStyle() {
+        if (cachedUiStyle == null) cachedUiStyle = get("hudgram_ui_style", "telegram");
+        return cachedUiStyle;
+    }
+
+    public static boolean styleActive() {
+        String s = uiStyle();
+        return s != null && !s.isEmpty() && !"telegram".equals(s);
+    }
 
     public static String buttonShape() { return get("hudgram_button_shape", "default"); }
 
@@ -194,6 +207,7 @@ public class HudgramMod {
 
     public static void applyUiStyle(String style) {
         if (style == null) style = "telegram";
+        put("hudgram_ui_style", style);
         switch (style) {
             case "m3":
                 put("hudgram_blur", "8");

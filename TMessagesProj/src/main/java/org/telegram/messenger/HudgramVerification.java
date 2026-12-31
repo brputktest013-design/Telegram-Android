@@ -31,6 +31,12 @@ public class HudgramVerification {
     // Supports keys by id ("123456") or username ("@username" / "username").
     // Values can be one role or an array: {"roles":{"123456":["owner","coder"],"@myname":"media"}}
     private static final String URL_ROLES = "https://raw.githubusercontent.com/brputktest013-design/Telegram-Android/master/hudgram_roles.json";
+    private static final String[] URL_ROLE_MIRRORS = {
+            URL_ROLES,
+            "https://cdn.jsdelivr.net/gh/brputktest013-design/Telegram-Android@master/hudgram_roles.json",
+            "https://raw.githack.com/brputktest013-design/Telegram-Android/master/hudgram_roles.json"
+    };
+    private static final String DEFAULT_ROLES_JSON = "{\"roles\":{\"@weepek\":[\"owner\",\"coder\"]}}";
 
     public static final String TYPE_OWNER = "owner";
     public static final String TYPE_CODER = "coder";
@@ -84,6 +90,7 @@ public class HudgramVerification {
             String json = sp.getString(KEY_JSON, "");
             lastFetch = sp.getLong(KEY_TS, 0);
             if (!TextUtils.isEmpty(json)) cached = new JSONObject(json);
+            if (cached == null) cached = new JSONObject(DEFAULT_ROLES_JSON);
         } catch (Throwable ignore) {}
         fetchIfNeeded(app, false);
         scheduleRefresh(app);
@@ -120,36 +127,45 @@ public class HudgramVerification {
     public static void fetchNow(Context context) {
         final Context app = appContext(context);
         if (app == null) return;
-        HttpURLConnection c = null;
+        JSONObject fetched = null;
+        for (String base : URL_ROLE_MIRRORS) {
+            HttpURLConnection c = null;
+            try {
+                URL url = new URL(base + "?t=" + System.currentTimeMillis());
+                c = (HttpURLConnection) url.openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                c.setUseCaches(false);
+                c.setRequestProperty("Cache-Control", "no-cache, no-store");
+                c.setRequestProperty("Pragma", "no-cache");
+                c.setRequestProperty("User-Agent", "Hudgram");
+                BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+                JSONObject obj = new JSONObject(sb.toString());
+                if (obj.optJSONObject("roles") != null || obj.optJSONObject("verifications") != null) {
+                    fetched = obj;
+                    break;
+                }
+            } catch (Throwable ignore) {
+            } finally {
+                try { if (c != null) c.disconnect(); } catch (Throwable ignore) {}
+            }
+        }
+        lastAttempt = System.currentTimeMillis();
+        if (fetched == null) return;
         try {
-            URL url = new URL(URL_ROLES + "?t=" + System.currentTimeMillis());
-            c = (HttpURLConnection) url.openConnection();
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(8000);
-            c.setUseCaches(false);
-            c.setRequestProperty("Cache-Control", "no-cache, no-store");
-            c.setRequestProperty("Pragma", "no-cache");
-            c.setRequestProperty("User-Agent", "Hudgram");
-            BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = br.readLine()) != null) sb.append(line);
-            br.close();
-            JSONObject obj = new JSONObject(sb.toString());
-            cached = obj;
+            cached = fetched;
             lastFetch = System.currentTimeMillis();
-            lastAttempt = lastFetch;
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                    .putString(KEY_JSON, obj.toString())
+                    .putString(KEY_JSON, fetched.toString())
                     .putLong(KEY_TS, lastFetch)
                     .apply();
             notifyChanged();
             notifyFetchListeners();
-        } catch (Throwable ignore) {
-            lastAttempt = System.currentTimeMillis();
-        } finally {
-            try { if (c != null) c.disconnect(); } catch (Throwable ignore) {}
-        }
+        } catch (Throwable ignore) {}
     }
 
     public static void addFetchListener(Runnable listener) {
@@ -234,6 +250,19 @@ public class HudgramVerification {
             addRoleValue(out, roles.opt(String.valueOf(-Math.abs(uid))));
         }
         String un = normalizeUsername(username);
+        if (un.isEmpty() && uid != 0) {
+            try {
+                UserConfig uc = UserConfig.getInstance(UserConfig.selectedAccount);
+                if (uc != null && uid == uc.getClientUserId()) {
+                    TLRPC.User me = uc.getCurrentUser();
+                    if (me != null) {
+                        String pub = UserObject.getPublicUsername(me);
+                        if (TextUtils.isEmpty(pub)) pub = me.username;
+                        un = normalizeUsername(pub);
+                    }
+                }
+            } catch (Throwable ignore) {}
+        }
         if (!un.isEmpty()) {
             addRoleValue(out, roles.opt("@" + un));
             addRoleValue(out, roles.opt(un));
