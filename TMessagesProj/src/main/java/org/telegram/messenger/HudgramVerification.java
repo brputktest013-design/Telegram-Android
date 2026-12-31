@@ -60,6 +60,10 @@ public class HudgramVerification {
                     .putString(KEY_JSON, obj.toString())
                     .putLong(KEY_TS, lastFetch)
                     .apply();
+            try {
+                org.telegram.messenger.NotificationCenter.getGlobalInstance()
+                        .postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, 0);
+            } catch (Throwable ignore) {}
         } catch (Throwable ignore) {
             lastFetch = System.currentTimeMillis();
         }

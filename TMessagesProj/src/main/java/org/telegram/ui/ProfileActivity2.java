@@ -304,6 +304,7 @@ public class ProfileActivity2 extends BaseFragment implements
         };
         sharedMediaLayout.setUserInfo(userInfo);
         sharedMediaLayout.setChatInfo(chatInfo);
+        try { org.telegram.messenger.HudgramVerification.fetchIfNeeded(context); } catch (Throwable ignore) {}
 
         listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
         listView.adapter.setApplyBackground(false);
@@ -581,7 +582,7 @@ public class ProfileActivity2 extends BaseFragment implements
             rolePill.setTranslationY(pillY);
             final float pillW = rolePill.getMeasuredWidth();
             rolePill.setTranslationX(lerp3(dpf2(118), (width - pillW) / 2f, dpf2(18.66f), top) - rolePill.getLeft());
-            rolePill.setAlpha(Utilities.clamp01(top * 5f));
+            rolePill.setAlpha(1f);
         }
     }
 
@@ -790,9 +791,7 @@ public class ProfileActivity2 extends BaseFragment implements
         items.add(UItem.asSpace(ID_TOP_EXPANDED, dp(152)));
         items.add(UItem.asSpace(ID_TOP_DEFAULT, dp(122)));
         if (walletPill != null) {
-            boolean show = user != null && (self || user.id == getUserConfig().getClientUserId());
-            walletPill.setVisibility(show ? View.VISIBLE : View.GONE);
-            if (show) updateWalletPill();
+            walletPill.setVisibility(View.GONE);
         }
         if (!"1".equals(org.telegram.ui.HudgramMod.get("hudgram_hide_profile_buttons", "0"))) {
             if (buttonsRow == null) {
@@ -1108,9 +1107,7 @@ public class ProfileActivity2 extends BaseFragment implements
                 walletCard.bind(currentAccount);
             }
             if (walletPill != null) {
-                boolean show = user != null && (self || user.id == getUserConfig().getClientUserId());
-                walletPill.setVisibility(show ? View.VISIBLE : View.GONE);
-                if (show) updateWalletPill();
+                walletPill.setVisibility(View.GONE);
             }
             final long uidForRole = user != null ? user.id : 0;
             final String unameForRole = (user != null && user.username != null) ? user.username : "";
