@@ -240,6 +240,30 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private boolean tabletLayout;
+    private void applyHudDockStyle() {
+        if (tabsViewBackground == null || tabsView == null) return;
+        try {
+            int defRadius = dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f);
+            int defPad = dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f);
+            int r = defRadius;
+            int p = defPad;
+            String ds = org.telegram.ui.HudgramMod.dockStyle();
+            if ("flat".equals(ds)) { r = dp(10); p = 0; }
+            else if ("rounded".equals(ds)) { r = dp(22); p = defPad; }
+            else if ("compact".equals(ds)) { r = dp(18); p = Math.max(0, defPad - dp(2)); }
+            else if ("pill".equals(ds) || "default".equals(ds)) {
+                String ui = org.telegram.ui.HudgramMod.uiStyle();
+                if ("nothing".equals(ui)) r = dp(18);
+                else if ("wsn".equals(ui)) r = dp(20);
+                else r = defRadius;
+                p = defPad;
+            }
+            tabsViewBackground.setRadius(r);
+            tabsViewBackground.setPadding(p);
+            tabsView.invalidate();
+        } catch (Throwable ignore) {}
+    }
+
     public void updateLayout() {
 //        if (tabletLayout == AndroidUtilities.isTablet()) return;
 //        tabletLayout = AndroidUtilities.isTablet();
@@ -364,8 +388,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         iBlur3FactoryGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
 
         tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
-        tabsViewBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
-        tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
+        applyHudDockStyle();
         tabsView.setBackground(tabsViewBackground);
 
         BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);

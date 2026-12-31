@@ -734,15 +734,16 @@ public class AvatarDrawable extends Drawable {
             }
             if (textLayout != null) {
                 float scale = size / (float) dp(50);
+                canvas.save();
                 canvas.scale(scale, scale, size / 2f, size / 2f) ;
                 canvas.translate((size - textWidth) / 2 - textLeft, (size - textHeight) / 2);
-
                 textLayout.draw(canvas);
+                canvas.restore();
             }
         }
         try {
             if (avatarType == 0 && !drawDeleted && customIconDrawable == null) {
-                org.telegram.ui.HudgramAvatarFrame.drawFrame(canvas, size / 2f, size / 2f, size / 2f);
+                org.telegram.ui.HudgramAvatarFrame.drawFrame(canvas, size / 2f, size / 2f, size / 2f - AndroidUtilities.dp(0.5f));
             }
         } catch (Throwable ignore) {}
         canvas.restore();

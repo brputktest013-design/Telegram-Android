@@ -62,6 +62,74 @@ public class HudgramMod {
 
     public static String uiStyle() { return get("hudgram_ui_style", "telegram"); }
 
+    public static String buttonShape() { return get("hudgram_button_shape", "default"); }
+
+    public static float buttonRadiusMul() {
+        String s = buttonShape();
+        if ("pill".equals(s)) return 3.0f;
+        if ("round".equals(s)) return 1.8f;
+        if ("square".equals(s)) return 0.45f;
+        if ("heart".equals(s)) return 2.2f;
+        return 1.0f;
+    }
+
+    public static String dockStyle() { return get("hudgram_dock_style", "default"); }
+
+    public static int dockRadiusDp(int def) {
+        String s = dockStyle();
+        if ("flat".equals(s)) return 8;
+        if ("rounded".equals(s)) return 22;
+        if ("compact".equals(s)) return Math.max(14, def - 6);
+        if ("pill".equals(s)) return def;
+        // default follows style
+        String ui = uiStyle();
+        if ("m3".equals(ui)) return def;
+        if ("liquid".equals(ui)) return def;
+        if ("nothing".equals(ui)) return 18;
+        if ("wsn".equals(ui)) return 20;
+        return def;
+    }
+
+    public static int dockPaddingDp(int def) {
+        String s = dockStyle();
+        if ("flat".equals(s)) return 0;
+        if ("compact".equals(s)) return Math.max(0, def - 3);
+        if ("rounded".equals(s)) return def;
+        return def;
+    }
+
+    public static android.graphics.drawable.Drawable heartDrawable(int color) {
+        return new android.graphics.drawable.Drawable() {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(android.graphics.Canvas canvas) {
+                android.graphics.Rect b = getBounds();
+                float w = b.width(), h = b.height();
+                if (w <= 0 || h <= 0) return;
+                float cx = b.left + w / 2f;
+                float cy = b.top + h / 2f + h * 0.03f;
+                float s = Math.min(w, h) * 0.48f;
+                android.graphics.Path path = new android.graphics.Path();
+                path.moveTo(cx, cy + s * 0.75f);
+                path.cubicTo(cx - s * 1.35f, cy + s * 0.10f, cx - s * 1.10f, cy - s * 0.85f, cx, cy - s * 0.35f);
+                path.cubicTo(cx + s * 1.10f, cy - s * 0.85f, cx + s * 1.35f, cy + s * 0.10f, cx, cy + s * 0.75f);
+                path.close();
+                p.setColor(color);
+                canvas.drawPath(path, p);
+            }
+            @Override public void setAlpha(int alpha) { p.setAlpha(alpha); }
+            @Override public void setColorFilter(android.graphics.ColorFilter cf) { p.setColorFilter(cf); }
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+    }
+
+    public static android.graphics.drawable.Drawable heartSelector(int color, int pressed) {
+        android.graphics.drawable.StateListDrawable sl = new android.graphics.drawable.StateListDrawable();
+        sl.addState(new int[]{android.R.attr.state_pressed}, heartDrawable(pressed));
+        sl.addState(new int[]{android.R.attr.state_selected}, heartDrawable(pressed));
+        sl.addState(new int[]{}, heartDrawable(color));
+        return sl;
+    }
+
     private static String loadedFontPath;
     private static Typeface loadedFontTypeface;
 

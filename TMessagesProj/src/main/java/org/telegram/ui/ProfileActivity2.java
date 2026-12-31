@@ -1421,9 +1421,6 @@ public class ProfileActivity2 extends BaseFragment implements
             imageReceiver.setImageCoords(avatarRect);
             imageReceiver.setRoundRadius((int) avatarRadius);
             imageReceiver.draw(canvas);
-            try {
-                org.telegram.ui.HudgramAvatarFrame.drawFrame(canvas, avatarRect.centerX(), avatarRect.centerY(), Math.min(avatarRect.width(), avatarRect.height()) / 2f);
-            } catch (Throwable ignore) {}
         }
     }
 

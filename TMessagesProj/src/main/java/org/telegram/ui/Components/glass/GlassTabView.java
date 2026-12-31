@@ -156,11 +156,18 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
             paintCounterBackground.setColor(Theme.multAlpha(colorSelected, 0.09f * alpha));
             tmpRectF.set(0, 0, viewWidth, getHeight());
-            final float r = Math.min(tmpRectF.width(), tmpRectF.height()) / 2f;
+            float r = Math.min(tmpRectF.width(), tmpRectF.height()) / 2f;
+            try {
+                String ds = org.telegram.ui.HudgramMod.dockStyle();
+                if ("flat".equals(ds)) r = dp(8);
+                else if ("rounded".equals(ds)) r = dp(16);
+                else if ("compact".equals(ds)) r = Math.min(r, dp(14));
+            } catch (Throwable ignore) {}
+            final float rr = r;
             final float s = lerp(0.6f, 1, selectedFactor) * MathUtils.clamp(attachScale, 0, 1);
             canvas.save();
             canvas.scale(s, s, tmpRectF.centerX(), tmpRectF.centerY());
-            canvas.drawRoundRect(tmpRectF, r, r, paintCounterBackground);
+            canvas.drawRoundRect(tmpRectF, rr, rr, paintCounterBackground);
             canvas.restore();
         }
 

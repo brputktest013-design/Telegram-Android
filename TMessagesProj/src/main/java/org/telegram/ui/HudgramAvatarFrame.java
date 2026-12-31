@@ -16,7 +16,7 @@ public class HudgramAvatarFrame {
     private static final Path starPath = new Path();
 
     public static String style() {
-        return HudgramMod.get("hudgram_avatar_frame", "aurora");
+        return HudgramMod.get("hudgram_avatar_frame", "none");
     }
 
     public static void drawFrame(Canvas canvas, float cx, float cy, float radius) {

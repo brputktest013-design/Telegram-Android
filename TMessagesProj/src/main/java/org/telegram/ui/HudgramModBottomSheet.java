@@ -85,6 +85,14 @@ public class HudgramModBottomSheet extends BottomSheet {
         SETTINGS.add(new Setting("hudgram_anim_speed", "Скорость анимаций", "Скорость переходов в интерфейсе", CAT_LOOK,
                 new String[]{"0.5x", "1x", "1.5x", "2x"},
                 new String[]{"0.5", "1", "1.5", "2"}, null, false));
+        SETTINGS.add(new Setting("hudgram_button_shape", "Форма кнопок", "Форма одиночных кнопок по всему приложению", CAT_LOOK,
+                new String[]{"Как в стиле", "Круглые", "Пилюля", "Квадратные", "Сердце"},
+                new String[]{"default", "round", "pill", "square", "heart"},
+                new String[]{"По выбранному стилю", "Сильное скругление", "Максимально круглые", "Более прямые углы", "Форма сердечка (где подходит)"}, false));
+        SETTINGS.add(new Setting("hudgram_dock_style", "Нижняя панель", "Форма нижнего дока (Чаты/Контакты/Настройки)", CAT_LOOK,
+                new String[]{"Как в стиле", "Пилюля", "Плоская", "Скруглённая", "Компактная"},
+                new String[]{"default", "pill", "flat", "rounded", "compact"},
+                new String[]{"По выбранному стилю", "Плавающая пилюля", "Без скругления", "Большие скругления", "Компактнее и ниже"}, false));
 
         SETTINGS.add(new Setting("hudgram_name_color", "Цвет ника", "Цвет имени в профиле", CAT_PROFILE,
                 new String[]{"Красный", "Белый", "Синий", "Фиолетовый", "Зелёный", "Золотой"},
@@ -166,14 +174,25 @@ public class HudgramModBottomSheet extends BottomSheet {
         this.fragment = fragment;
         Context context = fragment.getParentActivity();
         fixNavigationBar(HudgramMod.bgColor());
+        this.useBackgroundTopPadding = false;
 
         FrameLayout root = new FrameLayout(context);
-        int sheetHeight = (int) Math.min(AndroidUtilities.displaySize.y * 0.92f, AndroidUtilities.displaySize.y - AndroidUtilities.dp(24));
-        if (sheetHeight < AndroidUtilities.dp(420)) sheetHeight = AndroidUtilities.dp(420);
 
-        LinearLayout main = new LinearLayout(context);
+        LinearLayout main = new LinearLayout(context) {
+            @Override
+            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                int maxH = (int) (AndroidUtilities.displaySize.y * 0.88f);
+                int minH = AndroidUtilities.dp(420);
+                if (maxH < minH) maxH = minH;
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxH, MeasureSpec.AT_MOST));
+                int h = getMeasuredHeight();
+                if (h < minH) h = Math.min(minH, maxH);
+                if (h > maxH) h = maxH;
+                setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), h);
+            }
+        };
         main.setOrientation(LinearLayout.VERTICAL);
-        root.addView(main, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, sheetHeight, Gravity.BOTTOM));
+        root.addView(main, new FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
         // ===== Header =====
         FrameLayout header = new FrameLayout(context);
@@ -248,12 +267,25 @@ public class HudgramModBottomSheet extends BottomSheet {
         main.addView(wave, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 22));
 
         setCustomView(root);
-        try {
-            if (containerView != null) containerView.setBackground(new BackdropDrawable(28));
-        } catch (Throwable ignore) {}
 
         applyChrome();
         rebuild(true);
+    }
+
+    @Override
+    public void show() {
+        super.show();
+        applyBackdrop();
+        AndroidUtilities.runOnUIThread(this::applyBackdrop, 60);
+    }
+
+    private void applyBackdrop() {
+        try {
+            if (containerView != null) {
+                containerView.setBackground(new BackdropDrawable(28));
+                containerView.setPadding(0, 0, 0, 0);
+            }
+        } catch (Throwable ignore) {}
     }
 
     private int dp(float v) {
@@ -798,8 +830,10 @@ public class HudgramModBottomSheet extends BottomSheet {
         if ("hudgram_avatar_glow".equals(s.key)) return "0";
         if ("hudgram_font".equals(s.key)) return "system";
         if ("hudgram_accent".equals(s.key)) return "default";
-        if ("hudgram_avatar_frame".equals(s.key)) return "aurora";
+        if ("hudgram_avatar_frame".equals(s.key)) return "none";
         if ("hudgram_show_username".equals(s.key)) return "1";
+        if ("hudgram_button_shape".equals(s.key)) return "default";
+        if ("hudgram_dock_style".equals(s.key)) return "default";
         if ("hudgram_capsule_show".equals(s.key)) return "1";
         if ("hudgram_capsule_text".equals(s.key)) return "";
         if ("hudgram_capsule_icon".equals(s.key)) return "✦";

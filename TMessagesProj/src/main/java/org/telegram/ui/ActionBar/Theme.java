@@ -4776,7 +4776,10 @@ public class Theme {
     private static Drawable createSimpleSelectorRoundRectDrawable(float[] rad, int defaultColor, int pressedColor, int maskColor, int inset) {
         try {
             String style = org.telegram.ui.HudgramMod.uiStyle();
-            if (style != null && !"telegram".equals(style)) {
+            String shape = org.telegram.ui.HudgramMod.buttonShape();
+            boolean hasStyle = style != null && !"telegram".equals(style);
+            boolean hasShape = shape != null && !"default".equals(shape);
+            if (hasStyle || hasShape) {
                 float mul = 1f;
                 int def = defaultColor;
                 int press = pressedColor;
@@ -4808,6 +4811,12 @@ public class Theme {
                     mask = blendOver(mask, 0x44B71C1C);
                     strokeColor = 0x55D32F2F;
                     strokeWidth = AndroidUtilities.dp(1);
+                }
+                if (hasShape) {
+                    if ("pill".equals(shape)) mul = Math.max(mul, 1f) * 3.0f;
+                    else if ("round".equals(shape)) mul = Math.max(mul, 1f) * 1.8f;
+                    else if ("square".equals(shape)) mul = 0.35f;
+                    else if ("heart".equals(shape)) mul = Math.max(mul, 1f) * 2.6f;
                 }
                 if (mul != 1f) {
                     float[] r2 = new float[rad.length];
@@ -9066,8 +9075,9 @@ public class Theme {
         }
         try {
             int ca = org.telegram.ui.HudgramMod.customAccent();
-            if (ca != 0) {
-                int on = org.telegram.ui.HudgramMod.customAccentOn();
+            int caOn = org.telegram.ui.HudgramMod.customAccentOn();
+            String hs = org.telegram.ui.HudgramMod.uiStyle();
+            if (ca != 0 && (hs == null || "telegram".equals(hs))) {
                 if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground
                         || key == key_chat_messagePanelSend || key == key_switchTrackChecked || key == key_switch2TrackChecked
                         || key == key_checkbox || key == key_radioBackgroundChecked
@@ -9078,72 +9088,65 @@ public class Theme {
                     return ca;
                 }
                 if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText || key == key_profile_actionIcon) {
-                    return on;
+                    return caOn;
                 }
             }
-            String hs = org.telegram.ui.HudgramMod.uiStyle();
             if (hs != null && !"telegram".equals(hs)) {
-                if ("m3".equals(hs)) {
-                    if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0xFF211F26;
-                    if (key == key_windowBackgroundGray) return 0xFF141218;
-                    if (key == key_windowBackgroundWhiteBlackText) return 0xFFF3EAFF;
-                    if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2) return 0xFFCAC4D0;
-                    if (key == key_actionBarDefault || key == key_actionBarDefaultSelector) return 0xFF141218;
-                    if (key == key_actionBarDefaultTitle) return 0xFFF3EAFF;
-                    if (key == key_actionBarDefaultIcon) return 0xFFD0BCFF;
-                    if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD0BCFF;
-                    if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFD0BCFF;
-                    if (key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2 || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon) return 0xFFD0BCFF;
-                    if (key == key_chat_messagePanelSend) return 0xFFD0BCFF;
-                    if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText) return 0xFF381E72;
-                    if (key == key_featuredStickers_addButtonPressed) return 0xFFC4B0F5;
-                    if (key == key_divider) return 0x24FFFFFF;
-                } else if ("liquid".equals(hs)) {
-                    if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0x2FFFFFFF;
-                    if (key == key_windowBackgroundGray) return 0xFF1B1030;
-                    if (key == key_windowBackgroundWhiteBlackText) return 0xFFFFFFFF;
-                    if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2) return 0xFFE6DCF5;
-                    if (key == key_actionBarDefault || key == key_actionBarDefaultSelector) return 0x331B1030;
-                    if (key == key_actionBarDefaultTitle) return 0xFFFFFFFF;
-                    if (key == key_actionBarDefaultIcon) return 0xFFFFFFFF;
-                    if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFFFFFFF;
-                    if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFFFFFFF;
-                    if (key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2 || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon) return 0xFFFFFFFF;
-                    if (key == key_chat_messagePanelSend) return 0xFFFFFFFF;
-                    if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText) return 0xFF2A1250;
-                    if (key == key_featuredStickers_addButtonPressed) return 0xE6FFFFFF;
-                    if (key == key_divider) return 0x33FFFFFF;
-                } else if ("nothing".equals(hs)) {
-                    if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0xFF1B1B1D;
-                    if (key == key_windowBackgroundGray) return 0xFF000000;
-                    if (key == key_windowBackgroundWhiteBlackText) return 0xFFFFFFFF;
-                    if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2) return 0xFF8E8E93;
-                    if (key == key_actionBarDefault || key == key_actionBarDefaultSelector) return 0xFF000000;
-                    if (key == key_actionBarDefaultTitle) return 0xFFFFFFFF;
-                    if (key == key_actionBarDefaultIcon) return 0xFFFFFFFF;
-                    if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD71921;
-                    if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFD71921;
-                    if (key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2 || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon) return 0xFFFFFFFF;
-                    if (key == key_chat_messagePanelSend) return 0xFFD71921;
-                    if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText) return 0xFFFFFFFF;
-                    if (key == key_featuredStickers_addButtonPressed) return 0xFFB71C1C;
-                    if (key == key_divider) return 0x33FFFFFF;
-                } else if ("wsn".equals(hs)) {
-                    if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0xFF1A1010;
-                    if (key == key_windowBackgroundGray) return 0xFF120B0B;
-                    if (key == key_windowBackgroundWhiteBlackText) return 0xFFFFF1F1;
-                    if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2) return 0xFFCCBABA;
-                    if (key == key_actionBarDefault || key == key_actionBarDefaultSelector) return 0xFF120B0B;
-                    if (key == key_actionBarDefaultTitle) return 0xFFFFF1F1;
-                    if (key == key_actionBarDefaultIcon) return 0xFFEF5350;
-                    if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD71921;
-                    if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFEF5350;
-                    if (key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2 || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon) return 0xFFEF5350;
-                    if (key == key_chat_messagePanelSend) return 0xFFEF5350;
-                    if (key == key_chats_actionIcon || key == key_featuredStickers_buttonText) return 0xFFFFFFFF;
-                    if (key == key_featuredStickers_addButtonPressed) return 0xFFB71C1C;
-                    if (key == key_divider) return 0x33FF8A80;
-                }
+                final boolean m3 = "m3".equals(hs);
+                final boolean liq = "liquid".equals(hs);
+                final boolean nth = "nothing".equals(hs);
+                final boolean wsn = "wsn".equals(hs);
+
+                int bg = m3 ? 0xFF141218 : liq ? 0xFF1B1030 : nth ? 0xFF000000 : 0xFF120B0B;
+                int surface = m3 ? 0xFF211F26 : liq ? 0x2EFFFFFF : nth ? 0xFF1B1B1D : 0xFF1A1010;
+                int surface2 = m3 ? 0xFF2B2930 : liq ? 0x3DFFFFFF : nth ? 0xFF141416 : 0xFF241414;
+                int text = m3 ? 0xFFF3EAFF : liq ? 0xFFFFFFFF : nth ? 0xFFFFFFFF : 0xFFFFF1F1;
+                int sub = m3 ? 0xFFCAC4D0 : liq ? 0xFFE6DCF5 : nth ? 0xFF8E8E93 : 0xFFCCBABA;
+                int accent = ca != 0 ? ca : (m3 ? 0xFFD0BCFF : liq ? 0xFFFFFFFF : nth ? 0xFFD71921 : 0xFFEF5350);
+                int accentOn = ca != 0 ? caOn : (m3 ? 0xFF381E72 : liq ? 0xFF2A1250 : nth ? 0xFFFFFFFF : 0xFFFFFFFF);
+                int divider = m3 ? 0x24FFFFFF : liq ? 0x33FFFFFF : nth ? 0x26FFFFFF : 0x33FF8A80;
+                int selector = m3 ? 0x22D0BCFF : liq ? 0x22FFFFFF : nth ? 0x22FFFFFF : 0x22EF5350;
+
+                if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked || key == key_windowBackgroundUnchecked
+                        || key == key_dialogBackground || key == key_dialogBackgroundGray || key == key_actionBarDefaultSubmenuBackground
+                        || key == key_windowBackgroundWhiteInputField || key == key_undo_background) return surface;
+                if (key == key_windowBackgroundGray || key == key_graySection || key == key_dialogGrayLine) return bg;
+                if (key == key_windowBackgroundWhiteBlackText || key == key_actionBarDefaultTitle || key == key_actionBarDefaultSubmenuItem
+                        || key == key_dialogTextBlack || key == key_dialogTextGray2 || key == key_windowBackgroundWhiteValueText
+                        || key == key_windowBackgroundWhiteHintText || key == key_profile_title || key == key_chats_name
+                        || key == key_chats_menuItemText || key == key_chat_messageTextIn || key == key_chat_messagePanelText) return text;
+                if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2 || key == key_windowBackgroundWhiteGrayText3
+                        || key == key_windowBackgroundWhiteGrayText4 || key == key_windowBackgroundWhiteGrayText5 || key == key_windowBackgroundWhiteGrayText6
+                        || key == key_windowBackgroundWhiteGrayText7 || key == key_windowBackgroundWhiteGrayText8
+                        || key == key_actionBarDefaultSubtitle || key == key_profile_status || key == key_graySectionText
+                        || key == key_chats_message || key == key_chats_date || key == key_chat_messagePanelHint
+                        || key == key_dialogTextGray || key == key_dialogTextGray3 || key == key_dialogTextGray4 || key == key_dialogIcon) return sub;
+                if (key == key_actionBarDefault || key == key_actionBarDefaultSelector || key == key_actionBarDefaultArchived) return m3 ? bg : liq ? 0x331B1030 : bg;
+                if (key == key_actionBarDefaultIcon || key == key_actionBarDefaultSubmenuItemIcon || key == key_chats_menuItemIcon) return accent;
+                if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground
+                        || key == key_profile_actionBackground || key == key_profile_actionPressedBackground
+                        || key == key_chat_messagePanelSend || key == key_switchTrackChecked || key == key_switch2TrackChecked
+                        || key == key_checkbox || key == key_checkboxSquareBackground || key == key_radioBackgroundChecked
+                        || key == key_windowBackgroundWhiteBlueHeader || key == key_windowBackgroundWhiteBlueText || key == key_windowBackgroundWhiteBlueText2
+                        || key == key_windowBackgroundWhiteBlueText3 || key == key_windowBackgroundWhiteBlueText4 || key == key_windowBackgroundWhiteBlueIcon
+                        || key == key_dialogButton || key == key_chats_unreadCounter || key == key_chats_actionIcon) return accent;
+                if (key == key_featuredStickers_buttonText || key == key_chats_actionIcon || key == key_profile_actionIcon
+                        || key == key_checkboxCheck || key == key_checkboxSquareCheck || key == key_chats_unreadCounterText
+                        || key == key_windowBackgroundCheckText) return accentOn;
+                if (key == key_featuredStickers_addButtonPressed) return m3 ? 0xFFC4B0F5 : liq ? 0xE6FFFFFF : nth ? 0xFFB71C1C : 0xFFB71C1C;
+                if (key == key_divider || key == key_actionBarDefaultSubmenuSeparator || key == key_dialogShadowLine) return divider;
+                if (key == key_listSelector) return selector;
+                if (key == key_chat_messagePanelBackground || key == key_chat_topPanelBackground || key == key_chat_emojiPanelBackground) return m3 ? surface : liq ? 0xF21B1030 : nth ? 0xFF0A0A0A : surface;
+                if (key == key_chat_messagePanelShadow || key == key_chat_emojiPanelShadowLine) return divider;
+                if (key == key_switchTrack || key == key_switch2Track) return m3 ? 0xFF49454F : liq ? 0x44FFFFFF : nth ? 0xFF3A3A3C : 0xFF4A2A2A;
+                if (key == key_windowBackgroundWhiteInputFieldActivated || key == key_dialogInputFieldActivated) return accent;
+                if (key == key_actionBarTabActiveText || key == key_actionBarTabLine || key == key_actionBarTabSelector) return accent;
+                if (key == key_actionBarTabUnactiveText) return sub;
+                if (key == key_profile_actionIcon) return accentOn;
+                if (key == key_chats_menuBackground || key == key_chats_menuTopBackground || key == key_chats_menuTopBackgroundCats) return surface2;
+                if (key == key_chat_inBubble || key == key_chat_inBubbleSelected) return m3 ? 0xFF2B2930 : liq ? 0x33FFFFFF : nth ? 0xFF1B1B1D : 0xFF241414;
+                if (key == key_chat_outBubble || key == key_chat_outBubbleSelected) return m3 ? 0xFF4F378B : liq ? 0x55FFFFFF : nth ? 0xFF2A2A2D : 0xFF4A1A1A;
+                if (key == key_chat_outBubbleGradient1 || key == key_chat_outBubbleGradient2 || key == key_chat_outBubbleGradient3 || key == key_chat_outBubbleGradientAnimated) return m3 ? 0xFF4F378B : liq ? 0x55FFFFFF : nth ? 0xFF2A2A2D : 0xFF4A1A1A;
             }
         } catch (Throwable ignore) {}
         if (serviceBitmapShader != null && (key_chat_serviceText == key || key_chat_serviceLink == key || key_chat_serviceIcon == key

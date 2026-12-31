@@ -15266,7 +15266,14 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (openProgress > 0) {
                 canvas.save();
                 path.rewind();
-                final float r = Math.min(w, h) / 2.0f;
+                float r = Math.min(w, h) / 2.0f;
+                try {
+                    String bs = org.telegram.ui.HudgramMod.buttonShape();
+                    if ("square".equals(bs)) r = dp(8);
+                    else if ("round".equals(bs)) r = Math.min(w, h) / 2.0f;
+                    else if ("pill".equals(bs)) r = Math.min(w, h) / 2.0f;
+                    else if ("heart".equals(bs)) r = Math.min(w, h) / 2.0f;
+                } catch (Throwable ignore) {}
                 AndroidUtilities.rectTmp.set(right - w, cy - h / 2.0f, right, cy + h / 2.0f);
                 path.addRoundRect(AndroidUtilities.rectTmp, r, r, Path.Direction.CW);
 

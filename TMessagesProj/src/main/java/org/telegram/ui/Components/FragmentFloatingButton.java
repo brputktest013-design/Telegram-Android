@@ -163,10 +163,14 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
         } else {
             imageView.setColorFilter(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider), PorterDuff.Mode.SRC_IN);
             progressView.setProgressColor(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider));
-            setBackground(Theme.createSimpleSelectorCircleDrawable(dp(48),
-                Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider),
-                Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider)
-            ));
+            int c1 = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+            int c2 = Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider);
+            if ("heart".equals(org.telegram.ui.HudgramMod.buttonShape())) {
+                setBackground(org.telegram.ui.HudgramMod.heartSelector(c1, c2));
+                setPadding(0, 0, 0, AndroidUtilities.dp(4));
+            } else {
+                setBackground(Theme.createSimpleSelectorCircleDrawable(dp(48), c1, c2));
+            }
         }
     }
 
