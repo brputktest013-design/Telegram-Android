@@ -4774,6 +4774,73 @@ public class Theme {
         return createSimpleSelectorRoundRectDrawable(rad, defaultColor, pressedColor, maskColor, 0);
     }
     private static Drawable createSimpleSelectorRoundRectDrawable(float[] rad, int defaultColor, int pressedColor, int maskColor, int inset) {
+        try {
+            String style = org.telegram.ui.HudgramMod.uiStyle();
+            if (style != null && !"telegram".equals(style)) {
+                float mul = 1f;
+                int def = defaultColor;
+                int press = pressedColor;
+                int mask = maskColor;
+                int strokeColor = 0;
+                int strokeWidth = 0;
+                if ("m3".equals(style)) {
+                    mul = 1.6f;
+                    press = blendOver(press, 0x1AFFFFFF);
+                    mask = blendOver(mask, 0x1AFFFFFF);
+                } else if ("liquid".equals(style)) {
+                    mul = 1.8f;
+                    def = blendOver(def, 0x26FFFFFF);
+                    press = blendOver(press, 0x3DFFFFFF);
+                    mask = blendOver(mask, 0x3DFFFFFF);
+                    strokeColor = 0x55FFFFFF;
+                    strokeWidth = AndroidUtilities.dp(1);
+                } else if ("nothing".equals(style)) {
+                    mul = 0.7f;
+                    def = blendOver(def, 0x33000000);
+                    press = blendOver(press, 0x33D71921);
+                    mask = blendOver(mask, 0x33D71921);
+                    strokeColor = 0x44FFFFFF;
+                    strokeWidth = AndroidUtilities.dp(1);
+                } else if ("wsn".equals(style)) {
+                    mul = 1.1f;
+                    def = blendOver(def, 0x18B71C1C);
+                    press = blendOver(press, 0x44B71C1C);
+                    mask = blendOver(mask, 0x44B71C1C);
+                    strokeColor = 0x55D32F2F;
+                    strokeWidth = AndroidUtilities.dp(1);
+                }
+                if (mul != 1f) {
+                    float[] r2 = new float[rad.length];
+                    for (int i = 0; i < rad.length; i++) r2[i] = rad[i] * mul;
+                    rad = r2;
+                }
+                defaultColor = def;
+                pressedColor = press;
+                maskColor = mask;
+                ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
+                defaultDrawable.setPadding(inset, inset, inset, inset);
+                defaultDrawable.getPaint().setColor(defaultColor);
+                if (strokeWidth > 0) {
+                    ShapeDrawable strokeDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
+                    strokeDrawable.getPaint().setStyle(android.graphics.Paint.Style.STROKE);
+                    strokeDrawable.getPaint().setStrokeWidth(strokeWidth);
+                    strokeDrawable.getPaint().setColor(strokeColor);
+                    android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new Drawable[]{defaultDrawable, strokeDrawable});
+                    ld.setLayerInset(1, inset, inset, inset, inset);
+                    ShapeDrawable pressedDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
+                    pressedDrawable.getPaint().setColor(maskColor);
+                    pressedDrawable.setPadding(inset, inset, inset, inset);
+                    ShapeDrawable pressedStroke = new ShapeDrawable(new RoundRectShape(rad, null, null));
+                    pressedStroke.getPaint().setStyle(android.graphics.Paint.Style.STROKE);
+                    pressedStroke.getPaint().setStrokeWidth(strokeWidth);
+                    pressedStroke.getPaint().setColor(strokeColor);
+                    android.graphics.drawable.LayerDrawable ldp = new android.graphics.drawable.LayerDrawable(new Drawable[]{pressedDrawable, pressedStroke});
+                    ldp.setLayerInset(1, inset, inset, inset, inset);
+                    ColorStateList colorStateList = new ColorStateList(new int[][]{StateSet.WILD_CARD}, new int[]{pressedColor});
+                    return new BaseCell.RippleDrawableSafe(colorStateList, ld, ldp);
+                }
+            }
+        } catch (Throwable ignore) {}
         ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
         defaultDrawable.setPadding(inset, inset, inset, inset);
         defaultDrawable.getPaint().setColor(defaultColor);
@@ -8997,6 +9064,52 @@ public class Theme {
                 return animatingColors.valueAt(index);
             }
         }
+        try {
+            String hs = org.telegram.ui.HudgramMod.uiStyle();
+            if (hs != null && !"telegram".equals(hs)) {
+                if ("m3".equals(hs)) {
+                    if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0xFF211F26;
+                    if (key == key_windowBackgroundGray) return 0xFF141218;
+                    if (key == key_windowBackgroundWhiteBlackText) return 0xFFF3EAFF;
+                    if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2) return 0xFFCAC4D0;
+                    if (key == key_actionBarDefault || key == key_actionBarDefaultSelector) return 0xFF141218;
+                    if (key == key_actionBarDefaultTitle) return 0xFFF3EAFF;
+                    if (key == key_actionBarDefaultIcon) return 0xFFD0BCFF;
+                    if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD0BCFF;
+                    if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFD0BCFF;
+                } else if ("liquid".equals(hs)) {
+                    if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0x2FFFFFFF;
+                    if (key == key_windowBackgroundGray) return 0xFF1B1030;
+                    if (key == key_windowBackgroundWhiteBlackText) return 0xFFFFFFFF;
+                    if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2) return 0xFFE6DCF5;
+                    if (key == key_actionBarDefault || key == key_actionBarDefaultSelector) return 0x331B1030;
+                    if (key == key_actionBarDefaultTitle) return 0xFFFFFFFF;
+                    if (key == key_actionBarDefaultIcon) return 0xFFFFFFFF;
+                    if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFFFFFFF;
+                    if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFFFFFFF;
+                } else if ("nothing".equals(hs)) {
+                    if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0xFF1B1B1D;
+                    if (key == key_windowBackgroundGray) return 0xFF000000;
+                    if (key == key_windowBackgroundWhiteBlackText) return 0xFFFFFFFF;
+                    if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2) return 0xFF8E8E93;
+                    if (key == key_actionBarDefault || key == key_actionBarDefaultSelector) return 0xFF000000;
+                    if (key == key_actionBarDefaultTitle) return 0xFFFFFFFF;
+                    if (key == key_actionBarDefaultIcon) return 0xFFFFFFFF;
+                    if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD71921;
+                    if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFD71921;
+                } else if ("wsn".equals(hs)) {
+                    if (key == key_windowBackgroundWhite || key == key_windowBackgroundChecked) return 0xFF1A1010;
+                    if (key == key_windowBackgroundGray) return 0xFF120B0B;
+                    if (key == key_windowBackgroundWhiteBlackText) return 0xFFFFF1F1;
+                    if (key == key_windowBackgroundWhiteGrayText || key == key_windowBackgroundWhiteGrayText2) return 0xFFCCBABA;
+                    if (key == key_actionBarDefault || key == key_actionBarDefaultSelector) return 0xFF120B0B;
+                    if (key == key_actionBarDefaultTitle) return 0xFFFFF1F1;
+                    if (key == key_actionBarDefaultIcon) return 0xFFEF5350;
+                    if (key == key_featuredStickers_addButton || key == key_chats_actionBackground || key == key_chats_actionPressedBackground) return 0xFFD71921;
+                    if (key == key_windowBackgroundWhiteBlueHeader) return 0xFFEF5350;
+                }
+            }
+        } catch (Throwable ignore) {}
         if (serviceBitmapShader != null && (key_chat_serviceText == key || key_chat_serviceLink == key || key_chat_serviceIcon == key
                 || key_chat_stickerReplyLine == key || key_chat_stickerReplyNameText == key || key_chat_stickerReplyMessageText == key)) {
             return 0xffffffff;

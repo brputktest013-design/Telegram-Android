@@ -198,6 +198,7 @@ public class HudgramModBottomSheet extends BottomSheet {
 
     private void applyNow() {
         try { HudgramMod.applyGlobal(); } catch (Throwable ignore) {}
-        // apply only inside mod menu (no global TG UI rebuild)
+        try { if (fragment != null && fragment.getParentLayout() != null) fragment.getParentLayout().rebuildAllFragmentViews(false, false); } catch (Throwable ignore) {}
+        try { org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.didSetNewTheme); } catch (Throwable ignore) {}
     }
 }
