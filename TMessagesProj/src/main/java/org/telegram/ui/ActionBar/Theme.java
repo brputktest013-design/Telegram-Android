@@ -6565,7 +6565,10 @@ public class Theme {
         try {
             if (org.telegram.ui.HudgramMod.styleActive()) return true;
         } catch (Throwable ignore) {}
-        return currentTheme.isDark();
+        try {
+            return currentTheme != null && currentTheme.isDark();
+        } catch (Throwable ignore) {}
+        return false;
     }
 
     public static ThemeInfo getActiveTheme() {
