@@ -61,6 +61,14 @@ public class HudgramVerification {
     private static volatile long lastAttempt;
     private static boolean schedulerStarted;
     private static final java.util.concurrent.CopyOnWriteArrayList<Runnable> fetchListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    // Dedicated thread: never block Telegram's Utilities.globalQueue/DispatchQueue at startup
+    // (blocking it breaks login/DNS fallback while mirrors are being fetched).
+    private static final java.util.concurrent.ExecutorService FETCH_EXECUTOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "HudgramRolesFetch");
+                t.setDaemon(true);
+                return t;
+            });
 
     public static class Owned {
         public String type;
@@ -121,7 +129,13 @@ public class HudgramVerification {
         if (!force && now - lastFetch < TTL_MS) return;
         if (now - lastAttempt < (force ? FORCE_MIN_GAP_MS : 15000L)) return;
         lastAttempt = now;
-        Utilities.globalQueue.postRunnable(() -> fetchNow(app));
+        try {
+            FETCH_EXECUTOR.execute(() -> {
+                try {
+                    fetchNow(app);
+                } catch (Throwable ignore) {}
+            });
+        } catch (Throwable ignore) {}
     }
 
     public static void fetchNow(Context context) {
