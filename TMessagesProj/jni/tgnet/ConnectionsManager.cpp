@@ -793,65 +793,33 @@ uint8_t ConnectionsManager::getIpStratagy() {
     return ipStrategy;
 }
 
+// Pepegram: replaces every address list of a datacenter with a single local/self-hosted endpoint.
+// Official Telegram addresses are never put into the datacenter table.
+void ConnectionsManager::applyLocalDatacenterAddress(Datacenter *datacenter, const std::string &ipAddress, uint32_t port) {
+    if (datacenter == nullptr) {
+        return;
+    }
+    datacenter->addressesIpv4.clear();
+    datacenter->addressesIpv6.clear();
+    datacenter->addressesIpv4Download.clear();
+    datacenter->addressesIpv6Download.clear();
+    datacenter->addressesIpv4Temp.clear();
+    datacenter->isCdnDatacenter = false;
+    datacenter->addressesIpv4.emplace_back(ipAddress, (int32_t) port, 0, "");
+    // Temp connections (unauthenticated auth-key exchange) use the temp list while the DC has no permanent key.
+    datacenter->addressesIpv4Temp.emplace_back(ipAddress, (int32_t) port, 0, "");
+}
+
 void ConnectionsManager::initDatacenters() {
-    Datacenter *datacenter;
-    if (!testBackend) {
-        if (datacenters.find(1) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 1);
-            datacenter->addAddressAndPort("149.154.175.50", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23d:f001:0000:0000:0000:000a", 443, 1, "");
-            datacenters[1] = datacenter;
+    for (uint32_t id = 1; id <= 5; id++) {
+        if (datacenters.find(id) == datacenters.end()) {
+            datacenters[id] = new Datacenter(instanceNum, id);
         }
-
-        if (datacenters.find(2) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 2);
-            datacenter->addAddressAndPort("149.154.167.51", 443, 0, "");
-            datacenter->addAddressAndPort("95.161.76.100", 443, 0, "");
-            datacenter->addAddressAndPort("2001:67c:4e8:f002:0000:0000:0000:000a", 443, 1, "");
-            datacenters[2] = datacenter;
-        }
-
-        if (datacenters.find(3) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 3);
-            datacenter->addAddressAndPort("149.154.175.100", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23d:f003:0000:0000:0000:000a", 443, 1, "");
-            datacenters[3] = datacenter;
-        }
-
-        if (datacenters.find(4) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 4);
-            datacenter->addAddressAndPort("149.154.167.91", 443, 0, "");
-            datacenter->addAddressAndPort("2001:67c:4e8:f004:0000:0000:0000:000a", 443, 1, "");
-            datacenters[4] = datacenter;
-        }
-
-        if (datacenters.find(5) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 5);
-            datacenter->addAddressAndPort("149.154.171.5", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23f:f005:0000:0000:0000:000a", 443, 1, "");
-            datacenters[5] = datacenter;
-        }
-    } else {
-        if (datacenters.find(1) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 1);
-            datacenter->addAddressAndPort("149.154.175.40", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23d:f001:0000:0000:0000:000e", 443, 1, "");
-            datacenters[1] = datacenter;
-        }
-
-        if (datacenters.find(2) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 2);
-            datacenter->addAddressAndPort("149.154.167.40", 443, 0, "");
-            datacenter->addAddressAndPort("2001:67c:4e8:f002:0000:0000:0000:000e", 443, 1, "");
-            datacenters[2] = datacenter;
-        }
-
-        if (datacenters.find(3) == datacenters.end()) {
-            datacenter = new Datacenter(instanceNum, 3);
-            datacenter->addAddressAndPort("149.154.175.117", 443, 0, "");
-            datacenter->addAddressAndPort("2001:b28:f23d:f003:0000:0000:0000:000e", 443, 1, "");
-            datacenters[3] = datacenter;
-        }
+    }
+    // Default to the temporary local Teamgram endpoint. LocalConfig.applyToConnections() then applies the
+    // runtime configured host/port for each DC.
+    for (auto &entry : datacenters) {
+        applyLocalDatacenterAddress(entry.second, "127.0.0.1", 10443);
     }
 }
 
@@ -1438,15 +1406,13 @@ void ConnectionsManager::updateDcSettings(uint32_t dcNum, bool workaround, bool 
             if (!map.empty()) {
                 for (auto & iter : map) {
                     Datacenter *datacenter = getDatacenterWithId(iter.first);
-                    DatacenterInfo *info = iter.second.get();
                     if (datacenter == nullptr) {
                         datacenter = new Datacenter(instanceNum, iter.first);
                         datacenters[iter.first] = datacenter;
+                        applyLocalDatacenterAddress(datacenter, "127.0.0.1", 10443);
                     }
-                    datacenter->replaceAddresses(info->addressesIpv4, info->isCdn ? 8 : 0);
-                    datacenter->replaceAddresses(info->addressesIpv6, info->isCdn ? 9 : 1);
-                    datacenter->replaceAddresses(info->addressesIpv4Download, info->isCdn ? 10 : 2);
-                    datacenter->replaceAddresses(info->addressesIpv6Download, info->isCdn ? 11 : 3);
+                    // Pepegram: keep the endpoint set by LocalConfig; never replace it with addresses
+                    // advertised by help.getConfig (those may be official Telegram IPs or 127.0.0.1).
                     if (iter.first == movingToDatacenterId) {
                         movingToDatacenterId = DEFAULT_DATACENTER_ID;
                         moveToDatacenter(iter.first);
@@ -1528,11 +1494,11 @@ void ConnectionsManager::applyDatacenterAddress(uint32_t datacenterId, std::stri
     scheduleTask([&, datacenterId, ipAddress, port] {
         Datacenter *datacenter = getDatacenterWithId(datacenterId);
         if (datacenter != nullptr) {
-            std::vector<TcpAddress> addresses;
-            addresses.emplace_back(ipAddress, port, 0, "");
-            datacenter->replaceAddresses(addresses, 0);
+            applyLocalDatacenterAddress(datacenter, ipAddress, port);
             saveConfig();
+            engineApplyAddresses(datacenterId);
             updateDcSettings(datacenterId, false, false);
+            processRequestQueue();
         }
     });
 }
@@ -1608,10 +1574,8 @@ void ConnectionsManager::applyDnsConfig(NativeByteBuffer *buffer, std::string ph
                             if (LOGS_ENABLED) DEBUG_D("got address %s and port %d for dc%d with secret", ipPort->ipv4.c_str(), ipPort->port, rule->dc_id);
                         }
                     }
-                    if (!addresses.empty()) {
-                        datacenter->replaceAddresses(addresses, TcpAddressFlagTemp);
-                        updateDcSettings(rule->dc_id, true, false);
-                    }
+                    // Pepegram: ignore DNS-proposed official Telegram endpoints.
+                    (void) addresses;
                 } else {
                     if (LOGS_ENABLED) DEBUG_D("config datacenter %d not found", rule->dc_id);
                 }

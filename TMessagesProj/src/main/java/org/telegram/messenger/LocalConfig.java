@@ -1,0 +1,307 @@
+package org.telegram.messenger;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.text.TextUtils;
+import android.util.Base64;
+
+import org.json.JSONObject;
+import org.telegram.tgnet.ConnectionsManager;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Pepegram runtime configuration for pointing the client at a local / self-hosted Teamgram
+ * MTProto server. The official Telegram datacenters are never used: the native layer starts
+ * with 127.0.0.1:10443 and this class applies the configured endpoint on top of it.
+ *
+ * Stored in SharedPreferences "tg_local_config" and can be changed without rebuilding:
+ *   adb shell am broadcast -n org.telegram.messenger/.LocalConfigReceiver \
+ *       -a org.telegram.local.CONFIG --es host 10.0.2.2 --ei port 10443
+ */
+public final class LocalConfig {
+
+    public static final String PREFS = "tg_local_config";
+    public static final String DEFAULT_HOST = "127.0.0.1";
+    public static final int DEFAULT_PORT = 10443;
+    public static final String DEFAULT_OTA_URL =
+            "https://github.com/brputktest013-design/Telegram-Android/releases/download/ota-latest/ota.json";
+
+    /** Fixed confirmation code submitted automatically (Teamgram's default verifier accepts 12345). */
+    public static final String DEFAULT_AUTO_LOGIN_CODE = "12345";
+
+    /** Teamgram server RSA public key (PKCS#1) baked into the build. */
+    public static final String DEFAULT_PUBLIC_KEY =
+            "-----BEGIN RSA PUBLIC KEY-----\n" +
+            "MIIBCgKCAQEAvKLEOWTzt9Hn3/9Kdp/RdHcEhzmd8xXeLSpHIIzaXTLJDw8BhJy1\n" +
+            "jR/iqeG8Je5yrtVabqMSkA6ltIpgylH///FojMsX1BHu4EPYOXQgB0qOi6kr08iX\n" +
+            "ZIH9/iOPQOWDsL+Lt8gDG0xBy+sPe/2ZHdzKMjX6O9B4sOsxjFrk5qDoWDrioJor\n" +
+            "AJ7eFAfPpOBf2w73ohXudSrJE0lbQ8pCWNpMY8cB9i8r+WBitcvouLDAvmtnTX7a\n" +
+            "khoDzmKgpJBYliAY4qA73v7u5UIepE8QgV0jCOhxJCPubP8dg+/PlLLVKyxU5Cdi\n" +
+            "QtZj2EMy4s9xlNKzX8XezE0MHEa6bQpnFwIDAQAB\n" +
+            "-----END RSA PUBLIC KEY-----";
+
+    private static final String KEY_FILE = "local_server_keys.pem";
+
+    private LocalConfig() {
+    }
+
+    public static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    public static String getHost(Context context, int dc) {
+        SharedPreferences sp = prefs(context);
+        String value = sp.getString("dc" + dc + "_host", "");
+        if (TextUtils.isEmpty(value)) {
+            value = sp.getString("host", DEFAULT_HOST);
+        }
+        if (TextUtils.isEmpty(value)) {
+            value = DEFAULT_HOST;
+        }
+        return value.trim();
+    }
+
+    public static int getPort(Context context, int dc) {
+        SharedPreferences sp = prefs(context);
+        int value = sp.getInt("dc" + dc + "_port", -1);
+        if (value <= 0 || value > 65535) {
+            value = sp.getInt("port", DEFAULT_PORT);
+        }
+        if (value <= 0 || value > 65535) {
+            value = DEFAULT_PORT;
+        }
+        return value;
+    }
+
+    public static String getOtaUrl(Context context) {
+        String value = prefs(context).getString("ota_url", "");
+        if (TextUtils.isEmpty(value)) {
+            return DEFAULT_OTA_URL;
+        }
+        return value.trim();
+    }
+
+    /**
+     * Fixed code that the login screen submits automatically right after auth.sendCode.
+     * Defaults to 12345; an explicitly stored empty value disables auto-login.
+     */
+    public static String getAutoLoginCode(Context context) {
+        if (context == null) {
+            return "";
+        }
+        SharedPreferences sp = prefs(context);
+        if (!sp.contains("auto_code")) {
+            return DEFAULT_AUTO_LOGIN_CODE;
+        }
+        String value = sp.getString("auto_code", "");
+        if (value == null) {
+            return "";
+        }
+        value = value.trim();
+        if ("off".equalsIgnoreCase(value) || "none".equalsIgnoreCase(value) || "disabled".equalsIgnoreCase(value)) {
+            return "";
+        }
+        return value;
+    }
+
+    /**
+     * Writes the configured server public key (PEM) where tgnet looks for it:
+     * <filesDir>/local_server_keys.pem for account 0 and inside every account dir.
+     */
+    public static void ensureKeyFiles(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            String pem = prefs(context).getString("public_key", "");
+            if (TextUtils.isEmpty(pem)) {
+                pem = DEFAULT_PUBLIC_KEY;
+            }
+            if (!TextUtils.isEmpty(pem)) {
+                pem = pem.replace("\r\n", "\n").replace('\r', '\n');
+                if (!pem.endsWith("\n")) {
+                    pem += "\n";
+                }
+            }
+            File root = context.getFilesDir();
+            if (root == null) {
+                return;
+            }
+            writeOrDelete(new File(root, KEY_FILE), pem);
+            for (int account = 1; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+                File dir = new File(root, "account" + account);
+                if (!TextUtils.isEmpty(pem) || dir.exists()) {
+                    if (!dir.exists()) {
+                        dir.mkdirs();
+                    }
+                    writeOrDelete(new File(dir, KEY_FILE), pem);
+                }
+            }
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+    }
+
+    private static void writeOrDelete(File file, String pem) throws Exception {
+        if (TextUtils.isEmpty(pem)) {
+            if (file.exists()) {
+                file.delete();
+            }
+            return;
+        }
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(pem.getBytes(StandardCharsets.UTF_8));
+            out.flush();
+        }
+    }
+
+    /** Called from ConnectionsManager.init() right after native_init. */
+    public static void applyToConnections(int account, ConnectionsManager manager) {
+        Context context = ApplicationLoader.applicationContext;
+        if (context == null || manager == null) {
+            return;
+        }
+        for (int dc = 1; dc <= 5; dc++) {
+            manager.applyDatacenterAddress(dc, getHost(context, dc), getPort(context, dc));
+        }
+    }
+
+    /** Applies the current address configuration to already created ConnectionsManager instances. */
+    public static void applyToActiveConnections(Context context) {
+        if (context == null) {
+            return;
+        }
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            ConnectionsManager manager = ConnectionsManager.getExistingInstance(account);
+            if (manager == null) {
+                continue;
+            }
+            for (int dc = 1; dc <= 5; dc++) {
+                manager.applyDatacenterAddress(dc, getHost(context, dc), getPort(context, dc));
+            }
+        }
+    }
+
+    /** If a config_url is stored, refresh config.json in the background at app startup. */
+    public static void bootstrapFetch(final Context context) {
+        if (context == null) {
+            return;
+        }
+        final String url = prefs(context).getString("config_url", "");
+        if (TextUtils.isEmpty(url)) {
+            return;
+        }
+        Thread thread = new Thread(() -> fetchConfig(context, url), "LocalConfig-fetch");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    /**
+     * Fetches a JSON config from the given URL and stores it. Supported fields:
+     * host, port, dcs: {"1":{"host":"...","port":1234}, ...}, public_key (PEM) or public_key_b64,
+     * auto_login, auto_code, ota_url, ota_auto.
+     */
+    public static boolean fetchConfig(Context context, String url) {
+        if (context == null || TextUtils.isEmpty(url)) {
+            return false;
+        }
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(url).openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(10000);
+            connection.setInstanceFollowRedirects(true);
+            connection.setUseCaches(false);
+            connection.setRequestProperty("Cache-Control", "no-cache");
+            int responseCode = connection.getResponseCode();
+            if (responseCode < 200 || responseCode >= 300) {
+                throw new RuntimeException("HTTP " + responseCode);
+            }
+            StringBuilder builder = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    builder.append(line).append('\n');
+                }
+            }
+            JSONObject json = new JSONObject(builder.toString());
+            SharedPreferences.Editor editor = prefs(context).edit();
+            if (json.has("host")) {
+                editor.putString("host", json.optString("host", DEFAULT_HOST).trim());
+            }
+            if (json.has("port")) {
+                editor.putInt("port", json.optInt("port", DEFAULT_PORT));
+            }
+            for (int dc = 1; dc <= 5; dc++) {
+                editor.remove("dc" + dc + "_host");
+                editor.remove("dc" + dc + "_port");
+            }
+            JSONObject dcs = json.optJSONObject("dcs");
+            if (dcs != null) {
+                for (int dc = 1; dc <= 5; dc++) {
+                    JSONObject entry = dcs.optJSONObject(String.valueOf(dc));
+                    if (entry == null) {
+                        entry = dcs.optJSONObject("dc" + dc);
+                    }
+                    if (entry == null) {
+                        continue;
+                    }
+                    if (entry.has("host")) {
+                        editor.putString("dc" + dc + "_host", entry.optString("host", "").trim());
+                    }
+                    if (entry.has("port")) {
+                        editor.putInt("dc" + dc + "_port", entry.optInt("port", DEFAULT_PORT));
+                    }
+                }
+            }
+            if (json.has("public_key")) {
+                editor.putString("public_key", json.optString("public_key", ""));
+            }
+            if (json.has("public_key_b64")) {
+                byte[] decoded = Base64.decode(json.optString("public_key_b64", ""), Base64.DEFAULT);
+                editor.putString("public_key", new String(decoded, StandardCharsets.UTF_8));
+            }
+            if (json.has("auto_login")) {
+                editor.putString("auto_code", json.optBoolean("auto_login", true) ? DEFAULT_AUTO_LOGIN_CODE : "");
+            }
+            if (json.has("auto_code")) {
+                editor.putString("auto_code", json.optString("auto_code", "").trim());
+            }
+            if (json.has("ota_url")) {
+                editor.putString("ota_url", json.optString("ota_url", "").trim());
+            }
+            if (json.has("ota_auto")) {
+                editor.putBoolean("ota_auto", json.optBoolean("ota_auto", false));
+            }
+            editor.putLong("last_fetch_time", System.currentTimeMillis());
+            editor.putString("last_status", "fetch ok");
+            editor.apply();
+            ensureKeyFiles(context);
+            applyToActiveConnections(context);
+            return true;
+        } catch (Throwable t) {
+            FileLog.e(t);
+            try {
+                prefs(context).edit().putString("last_status", "fetch error: " + t).apply();
+            } catch (Throwable ignore) {
+            }
+            return false;
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+}

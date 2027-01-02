@@ -137,6 +137,7 @@ import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FirebasePhoneNumberVerificationHelper;
 import org.telegram.messenger.ImageLocation;
+import org.telegram.messenger.LocalConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
@@ -1786,6 +1787,111 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         fillNextCodeParams(params, res, true);
     }
 
+    /**
+     * Pepegram local-server shortcut: returns the fixed confirmation code that is submitted
+     * automatically for an ordinary auth.sentCode response. Returns null when auto-login is
+     * disabled or when the server chose a flow that needs real user interaction.
+     */
+    private String getAutoLoginCodeFor(TLGen_auth_SentCode res) {
+        if (activityMode != MODE_LOGIN || res == null) {
+            return null;
+        }
+        if (!(res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeSms
+                || res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeApp
+                || res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeCall
+                || res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeFlashCall
+                || res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeMissedCall
+                || res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeSmsWord
+                || res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeSmsPhrase)) {
+            return null;
+        }
+        Context context = getContext();
+        if (context == null) {
+            return null;
+        }
+        String code = LocalConfig.getAutoLoginCode(context);
+        return TextUtils.isEmpty(code) ? null : code;
+    }
+
+    private void startAutoLogin(Bundle params, TLGen_auth_SentCode sentCode, String code) {
+        final String phone = params.getString("phoneFormated");
+        final String hash = sentCode.phone_code_hash;
+        if (TextUtils.isEmpty(phone) || TextUtils.isEmpty(hash)) {
+            fillNextCodeParams(params, sentCode);
+            return;
+        }
+        TLMethod_auth_signIn req = new TLMethod_auth_signIn();
+        req.phone_number = phone;
+        req.phone_code = code;
+        req.phone_code_hash = hash;
+        req.auto_code_entry = false;
+        ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (error == null) {
+                if (response instanceof TLGen_auth_Authorization_authorizationSignUpRequired) {
+                    startAutoSignUp(params, sentCode, phone, hash, code);
+                } else if (response instanceof TLGen_auth_Authorization_authorization) {
+                    onAuthSuccess((TLGen_auth_Authorization_authorization) response);
+                } else {
+                    fillNextCodeParams(params, sentCode);
+                }
+            } else if (error.text != null && error.text.contains("SESSION_PASSWORD_NEEDED")) {
+                showAutoLoginPassword(params, sentCode, phone, hash, code);
+            } else if (error.text != null && (error.text.contains("SIGN_UP_REQUIRED")
+                    || error.text.contains("PHONE_NUMBER_UNOCCUPIED"))) {
+                startAutoSignUp(params, sentCode, phone, hash, code);
+            } else {
+                // Server rejected the fixed code: fall back to the normal code screen.
+                fillNextCodeParams(params, sentCode);
+            }
+        }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
+    }
+
+    private void startAutoSignUp(Bundle params, TLGen_auth_SentCode sentCode, String phone, String hash, String code) {
+        TLMethod_auth_signUp req = new TLMethod_auth_signUp();
+        req.auto_code_entry = false;
+        req.phone_number = phone;
+        req.phone_code_hash = hash;
+        String digits = PhoneFormat.stripExceptNumbers(phone);
+        String suffix = digits.length() > 4 ? digits.substring(digits.length() - 4) : digits;
+        req.first_name = "User";
+        req.last_name = TextUtils.isEmpty(suffix) ? "Pepe" : suffix;
+        final Bundle signUpParams = new Bundle();
+        signUpParams.putString("phoneFormated", phone);
+        signUpParams.putString("phoneHash", hash);
+        signUpParams.putString("code", code);
+        ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (error == null && response instanceof TLGen_auth_Authorization_authorization) {
+                onAuthSuccess((TLGen_auth_Authorization_authorization) response, true);
+            } else {
+                // Let the user finish registration manually if auto sign-up was refused.
+                fillNextCodeParams(params, sentCode);
+            }
+        }), ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagFailOnServerErrors);
+    }
+
+    private void showAutoLoginPassword(Bundle params, TLGen_auth_SentCode sentCode, String phone, String hash, String code) {
+        TLMethod_account_getPassword req2 = new TLMethod_account_getPassword();
+        ConnectionsManager.getInstance(currentAccount).sendRequest(req2, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {
+            if (error1 == null && response1 instanceof TLGen_account_Password) {
+                TLGen_account_Password password = (TLGen_account_Password) response1;
+                if (!TwoStepVerificationActivity.canHandleCurrentPassword(password, true)) {
+                    AlertsCreator.showUpdateAppAlert(getParentActivity(), getString("UpdateAppAlert", R.string.UpdateAppAlert), true);
+                    return;
+                }
+                Bundle bundle = new Bundle();
+                SerializedData data = new SerializedData(password.getObjectSize());
+                password.serializeToStream(data);
+                bundle.putString("password", Utilities.bytesToHex(data.toByteArray()));
+                bundle.putString("phoneFormated", phone);
+                bundle.putString("phoneHash", hash);
+                bundle.putString("code", code);
+                setPage(VIEW_PASSWORD, true, bundle, false);
+            } else {
+                fillNextCodeParams(params, sentCode);
+            }
+        }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
+    }
+
     private void resendCodeFromSafetyNet(Bundle params, TLGen_auth_SentCode res, String reason) {
         if (!isRequestingFirebaseSms) {
             return;
@@ -3298,7 +3404,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             onAuthSuccess((TLGen_auth_Authorization_authorization) auth);
                         }
                     } else {
-                        fillNextCodeParams(params, (TLGen_auth_SentCode) response);
+                        TLGen_auth_SentCode sentCode = (TLGen_auth_SentCode) response;
+                        String autoLoginCode = getAutoLoginCodeFor(sentCode);
+                        if (!TextUtils.isEmpty(autoLoginCode)) {
+                            startAutoLogin(params, sentCode, autoLoginCode);
+                        } else {
+                            fillNextCodeParams(params, sentCode);
+                        }
                     }
                 } else {
                     if (error.text != null) {

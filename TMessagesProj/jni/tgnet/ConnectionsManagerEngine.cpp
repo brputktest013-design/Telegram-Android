@@ -15,6 +15,8 @@
 #include <cmath>
 #include <android/log.h>
 #include <deque>
+#include <fstream>
+#include <iterator>
 #include <openssl/rand.h>
 #include <openssl/sha.h>
 #include "ConnectionsManager.h"
@@ -119,6 +121,62 @@ struct EngineSetupStorage {
         return engineString(strings.back());
     }
 };
+
+// Pepegram: custom MTProto server RSA public keys are read from <configPath>/local_server_keys.pem.
+static std::vector<std::string> loadPepegramServerKeys(const std::string &configPath) {
+    std::vector<std::string> keys;
+    if (configPath.empty()) {
+        return keys;
+    }
+    std::string path = configPath;
+    if (path[path.size() - 1] != '/') {
+        path += '/';
+    }
+    path += "local_server_keys.pem";
+    std::ifstream file(path.c_str(), std::ios::in | std::ios::binary);
+    if (!file.is_open()) {
+        return keys;
+    }
+    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    file.close();
+    size_t pos = 0;
+    while (pos < content.size()) {
+        size_t begin = content.find("-----BEGIN", pos);
+        if (begin == std::string::npos) {
+            break;
+        }
+        size_t end = content.find("-----END", begin);
+        if (end == std::string::npos) {
+            break;
+        }
+        end = content.find("-----", end + 8);
+        if (end == std::string::npos) {
+            break;
+        }
+        size_t lineEnd = content.find('\n', end);
+        size_t keyEnd = lineEnd == std::string::npos ? content.size() : lineEnd + 1;
+        std::string pem = content.substr(begin, keyEnd - begin);
+        pem.erase(std::remove(pem.begin(), pem.end(), '\r'), pem.end());
+        if (!pem.empty() && pem[pem.size() - 1] != '\n') {
+            pem += '\n';
+        }
+        if (!pem.empty()) {
+            keys.push_back(pem);
+        }
+        pos = keyEnd;
+    }
+    return keys;
+}
+
+static void appendPepegramServerKeys(EngineSetupStorage &storage, const std::vector<std::string> &customKeys, const std::string &fallbackKey) {
+    if (!customKeys.empty()) {
+        for (const auto &key : customKeys) {
+            storage.publicKeys.push_back(storage.keep(key));
+        }
+    } else {
+        storage.publicKeys.push_back(storage.keep(fallbackKey));
+    }
+}
 
 void ConnectionsManager::initEngine() {
     if (engine != nullptr) {
@@ -343,7 +401,7 @@ EngineSession *ConnectionsManager::getEngineSession(Datacenter *datacenter, uint
     if (!youngKey) {
         setup.auth_key = MTBytes{authKey->bytes, authKey->length};
     }
-    storage.publicKeys.push_back(storage.keep(testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY));
+    appendPepegramServerKeys(storage, loadPepegramServerKeys(currentConfigPath), testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY);
     setup.public_keys_pem = storage.publicKeys.data();
     setup.public_key_count = storage.publicKeys.size();
     MTTemporaryKey temporaryKey{};
@@ -465,7 +523,7 @@ void ConnectionsManager::engineMakeAuthKey(Datacenter *datacenter) {
     setup.address_count = storage.addresses.size();
     engineFillProxy(setup.proxy, proxyAddress, proxyPort, proxyUser, proxyPassword, proxySecret, storage);
     setup.generate_key = 1;
-    storage.publicKeys.push_back(storage.keep(publicKey));
+    appendPepegramServerKeys(storage, loadPepegramServerKeys(currentConfigPath), publicKey);
     setup.public_keys_pem = storage.publicKeys.data();
     setup.public_key_count = storage.publicKeys.size();
     setup.time_difference = timeDifference;
@@ -908,7 +966,7 @@ void ConnectionsManager::engineCheckProxy(ProxyCheckInfo *proxyCheckInfo) {
     engineFillProxy(setup.proxy, info->address, info->port, info->username, info->password, info->secret, storage);
     ByteArray *authKey = datacenter->authKeyPerm;
     setup.auth_key = MTBytes{authKey->bytes, authKey->length};
-    storage.publicKeys.push_back(storage.keep(testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY));
+    appendPepegramServerKeys(storage, loadPepegramServerKeys(currentConfigPath), testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY);
     setup.public_keys_pem = storage.publicKeys.data();
     setup.public_key_count = storage.publicKeys.size();
     setup.pfs_lifetime = ENGINE_TEMP_KEY_LIFETIME;
