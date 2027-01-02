@@ -150,7 +150,7 @@ public final class OtaUpdater {
         connection.setInstanceFollowRedirects(true);
         connection.setUseCaches(false);
         connection.setRequestProperty("Cache-Control", "no-cache");
-        connection.setRequestProperty("User-Agent", "Pepegram/" + getVersionName(context));
+        connection.setRequestProperty("User-Agent", "pepegram/" + getVersionName(context));
         try {
             int responseCode = connection.getResponseCode();
             if (responseCode < 200 || responseCode >= 300) {
@@ -214,7 +214,7 @@ public final class OtaUpdater {
                 connection.setReadTimeout(30000);
                 connection.setInstanceFollowRedirects(true);
                 connection.setUseCaches(false);
-                connection.setRequestProperty("User-Agent", "Pepegram/" + getVersionName(appContext));
+                connection.setRequestProperty("User-Agent", "pepegram/" + getVersionName(appContext));
                 try {
                     int responseCode = connection.getResponseCode();
                     if (responseCode < 200 || responseCode >= 300) {

@@ -197,7 +197,7 @@ public class ApplicationLoader extends Application {
         applicationInited = true;
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
 
-        // Pepegram: always point the native MTProto engine at the configured Teamgram endpoint/key.
+        // pepegram: always point the native MTProto engine at the configured Teamgram endpoint/key.
         LocalConfig.ensureKeyFiles(ApplicationLoader.applicationContext);
         LocalConfig.bootstrapFetch(ApplicationLoader.applicationContext);
 

@@ -17,7 +17,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Pepegram runtime configuration for pointing the client at a local / self-hosted Teamgram
+ * pepegram runtime configuration for pointing the client at a local / self-hosted Teamgram
  * MTProto server. The official Telegram datacenters are never used: the native layer starts
  * with 127.0.0.1:10443 and this class applies the configured endpoint on top of it.
  *
@@ -28,13 +28,13 @@ import java.nio.charset.StandardCharsets;
 public final class LocalConfig {
 
     public static final String PREFS = "tg_local_config";
-    public static final String DEFAULT_HOST = "127.0.0.1";
+    public static final String DEFAULT_HOST = "31.56.68.40"; // VPS; local Termux test: 127.0.0.1
     public static final int DEFAULT_PORT = 10443;
     public static final String DEFAULT_OTA_URL =
             "https://github.com/brputktest013-design/Telegram-Android/releases/download/ota-latest/ota.json";
 
-    /** Fixed confirmation code submitted automatically (Teamgram's default verifier accepts 12345). */
-    public static final String DEFAULT_AUTO_LOGIN_CODE = "12345";
+    /** Auto-login disabled: codes are delivered by the pepegram bot. */
+    public static final String DEFAULT_AUTO_LOGIN_CODE = "";
 
     /** Teamgram server RSA public key (PKCS#1) baked into the build. */
     public static final String DEFAULT_PUBLIC_KEY =

@@ -816,10 +816,10 @@ void ConnectionsManager::initDatacenters() {
             datacenters[id] = new Datacenter(instanceNum, id);
         }
     }
-    // Default to the temporary local Teamgram endpoint. LocalConfig.applyToConnections() then applies the
+    // Default to the Pepegram VPS endpoint. LocalConfig.applyToConnections() then applies the
     // runtime configured host/port for each DC.
     for (auto &entry : datacenters) {
-        applyLocalDatacenterAddress(entry.second, "127.0.0.1", 10443);
+        applyLocalDatacenterAddress(entry.second, "31.56.68.40", 10443);
     }
 }
 
@@ -1302,7 +1302,9 @@ inline std::string decodeSecret(std::string secret) {
     return base64UrlDecode(secret);
 }
 
+static int64_t lastUpdateDcSettingsMs = 0;
 void ConnectionsManager::updateDcSettings(uint32_t dcNum, bool workaround, bool ifLoadingTryAgain) {
+    int64_t nowMs = getCurrentTimeMonotonicMillis();
     if (workaround) {
         if (updatingDcSettingsWorkaround) {
             return;
@@ -1316,6 +1318,11 @@ void ConnectionsManager::updateDcSettings(uint32_t dcNum, bool workaround, bool 
             }
             return;
         }
+        // Pepegram: avoid tight getConfig loops (seen with local Teamgram when config has no dc_options).
+        if (!ifLoadingTryAgain && dcNum == 0 && lastUpdateDcSettingsMs != 0 && nowMs - lastUpdateDcSettingsMs < 2000) {
+            return;
+        }
+        lastUpdateDcSettingsMs = nowMs;
         updatingDcSettings = true;
         updatingDcStartTime = (int32_t) (getCurrentTimeMonotonicMillis() / 1000);
     }
@@ -1418,11 +1425,13 @@ void ConnectionsManager::updateDcSettings(uint32_t dcNum, bool workaround, bool 
                         moveToDatacenter(iter.first);
                     }
                 }
-                saveConfig();
-                scheduleTask([&] {
-                    processRequestQueue();
-                });
             }
+            // Pepegram: always persist/schedule after a valid config, even when dc_options is empty.
+            // Teamgram may return config without dc_options; skipping this used to keep requests blocked.
+            saveConfig();
+            scheduleTask([&] {
+                processRequestQueue();
+            });
             if (delegate != nullptr) {
                 delegate->onUpdateConfig(config, instanceNum);
             }

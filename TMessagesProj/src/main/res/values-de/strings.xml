@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Pepegram</string>
-    <string name="AppNameBeta">Pepegram Beta</string>
+    <string name="AppName">pepegram</string>
+    <string name="AppNameBeta">pepegram beta</string>
     <string name="LanguageName">Deutsch</string>
     <string name="English">Englisch</string>
     <string name="LanguageNameInEnglish">German</string>

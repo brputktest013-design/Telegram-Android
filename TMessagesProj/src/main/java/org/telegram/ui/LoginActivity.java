@@ -1788,7 +1788,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     /**
-     * Pepegram local-server shortcut: returns the fixed confirmation code that is submitted
+     * pepegram local-server shortcut: returns the fixed confirmation code that is submitted
      * automatically for an ordinary auth.sentCode response. Returns null when auto-login is
      * disabled or when the server chose a flow that needs real user interaction.
      */
@@ -3405,12 +3405,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }
                     } else {
                         TLGen_auth_SentCode sentCode = (TLGen_auth_SentCode) response;
-                        String autoLoginCode = getAutoLoginCodeFor(sentCode);
-                        if (!TextUtils.isEmpty(autoLoginCode)) {
-                            startAutoLogin(params, sentCode, autoLoginCode);
-                        } else {
-                            fillNextCodeParams(params, sentCode);
-                        }
+                        fillNextCodeParams(params, sentCode);
                     }
                 } else {
                     if (error.text != null) {

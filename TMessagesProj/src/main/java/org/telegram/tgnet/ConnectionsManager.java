@@ -869,7 +869,7 @@ public class ConnectionsManager extends BaseController {
     }
 
     public static void onRequestNewServerIpAndPort(final int second, final int currentAccount) {
-        // Pepegram: never resolve official Telegram DC addresses via DoH. Server endpoints come from LocalConfig.
+        // pepegram: never resolve official Telegram DC addresses via DoH. Server endpoints come from LocalConfig.
     }
 
     public static void onBytesReceived(int amount, int networkType, final int currentAccount) {
