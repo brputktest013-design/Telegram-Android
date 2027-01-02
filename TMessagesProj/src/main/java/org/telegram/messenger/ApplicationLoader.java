@@ -189,8 +189,19 @@ public class ApplicationLoader extends Application {
     }
 
     public static void postInitApplication() {
-        try { org.telegram.ui.HudgramMod.applyGlobal(); } catch (Throwable ignore) {}
-        try { org.telegram.messenger.HudgramVerification.init(applicationContext); } catch (Throwable ignore) {}
+        org.telegram.messenger.HudgramDiag.log("postInitApplication start pid=" + android.os.Process.myPid());
+        try {
+            org.telegram.ui.HudgramMod.applyGlobal();
+            org.telegram.messenger.HudgramDiag.log("applyGlobal ok uiStyle=" + org.telegram.ui.HudgramMod.uiStyle());
+        } catch (Throwable t) {
+            org.telegram.messenger.HudgramDiag.log("applyGlobal threw " + t);
+        }
+        try {
+            org.telegram.messenger.HudgramVerification.init(applicationContext);
+            org.telegram.messenger.HudgramDiag.log("HudgramVerification.init ok");
+        } catch (Throwable t) {
+            org.telegram.messenger.HudgramDiag.log("HudgramVerification.init threw " + t);
+        }
         try {
             final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
             Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
@@ -212,7 +223,13 @@ public class ApplicationLoader extends Application {
             return;
         }
         applicationInited = true;
+        try {
+            android.content.pm.PackageInfo pi = ApplicationLoader.applicationContext.getPackageManager()
+                    .getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
+            org.telegram.messenger.HudgramDiag.log("build version=" + pi.versionName + " (" + pi.versionCode + ") appId=" + BuildVars.APP_ID);
+        } catch (Throwable ignore) {}
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
+        org.telegram.messenger.HudgramDiag.log("initNativeLibs ok");
 
         try {
             LocaleController.getInstance(); //TODO improve

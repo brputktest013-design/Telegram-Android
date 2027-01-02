@@ -130,6 +130,7 @@ import org.telegram.messenger.CallReceiver;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.HudgramDiag;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.LocalConfig;
 import org.telegram.messenger.LocaleController;
@@ -539,6 +540,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     private View cachedFragmentView;
     @Override
     public View createView(Context context) {
+        HudgramDiag.log("LoginActivity.createView account=" + currentAccount + " mode=" + activityMode + " view=" + currentViewNum);
         if (cachedFragmentView != null) {
             fragmentView = cachedFragmentView;
             cachedFragmentView = null;
@@ -1465,6 +1467,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private void needShowProgress(int requestId, boolean animated) {
+        HudgramDiag.log("needShowProgress req=" + requestId + " animated=" + animated + " view=" + currentViewNum);
         if (isInCancelAccountDeletionMode() && requestId == 0) {
             if (cancelDeleteProgressDialog != null || getParentActivity() == null || getParentActivity().isFinishing()) {
                 return;
@@ -1485,6 +1488,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private void needHideProgress(boolean cancel, boolean animated) {
+        HudgramDiag.log("needHideProgress cancel=" + cancel + " animated=" + animated + " reqId=" + progressRequestId + " view=" + currentViewNum);
         if (progressRequestId != 0) {
             if (cancel) {
                 ConnectionsManager.getInstance(currentAccount).cancelRequest(progressRequestId, true);
@@ -1501,6 +1505,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     public void setPage(@ViewNumber int page, boolean animated, Bundle params, boolean back) {
+        HudgramDiag.log("setPage page=" + page + " from=" + currentViewNum + " animated=" + animated + " back=" + back);
         boolean needFloatingButton = page == VIEW_PHONE_INPUT || page == VIEW_REGISTER || page == VIEW_PASSWORD ||
                 page == VIEW_NEW_PASSWORD_STAGE_1 || page == VIEW_NEW_PASSWORD_STAGE_2 || page == VIEW_ADD_EMAIL || page == VIEW_CODE_PHRASE || page == VIEW_CODE_WORD;
         if (page == currentViewNum) {
@@ -1651,6 +1656,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     private boolean pendingSwitchingAccount;
 
     private void onAuthSuccess(TLRPC.TL_auth_authorization res, boolean afterSignup) {
+        HudgramDiag.log("onAuthSuccess user=" + (res != null && res.user != null ? res.user.id : 0));
         MessagesController.getInstance(currentAccount).cleanup();
         ConnectionsManager.getInstance(currentAccount).setUserId(res.user.id);
         UserConfig.getInstance(currentAccount).clearConfig();
@@ -1719,6 +1725,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private void resendCodeFromSafetyNet(Bundle params, TLRPC.auth_SentCode res, String reason) {
+        HudgramDiag.log("resendCodeFromSafetyNet reason=" + reason + " isRequestingFirebaseSms=" + isRequestingFirebaseSms);
         if (!isRequestingFirebaseSms) {
             return;
         }
@@ -1733,10 +1740,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             req.reason = reason;
         }
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
+            HudgramDiag.log("resendCode callback error=" + (error == null ? "null" : (error.code + " text=" + error.text))
+                    + " response=" + (response == null ? "null" : response.getClass().getSimpleName()));
             if (response != null && !(((TLRPC.auth_SentCode) response).type instanceof TLRPC.TL_auth_sentCodeTypeFirebaseSms)) {
                 AndroidUtilities.runOnUIThread(() -> fillNextCodeParams(params, (TLRPC.auth_SentCode) response));
             } else {
                 AndroidUtilities.runOnUIThread(() -> {
+                    HudgramDiag.log("resendCode failed -> showing SafetyNetErrorOccurred alert parent=" + (getParentActivity() != null) + " finishing=" + (getParentActivity() != null && getParentActivity().isFinishing()));
                     if (getParentActivity() == null || getParentActivity().isFinishing() || getContext() == null) {
                         return;
                     }
@@ -1780,6 +1790,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
     private boolean isRequestingFirebaseSms;
     private void fillNextCodeParams(Bundle params, TLRPC.auth_SentCode res, boolean animate) {
+        HudgramDiag.log("fillNextCodeParams res=" + res.getClass().getSimpleName() + " type="
+                + (res.type == null ? "null" : res.type.getClass().getSimpleName())
+                + " timeout=" + res.timeout + " nextType=" + (res.next_type == null ? "null" : res.next_type.getClass().getSimpleName()));
         if (res instanceof TLRPC.TL_auth_sentCodePaymentRequired) {
             final TLRPC.TL_auth_sentCodePaymentRequired auth = (TLRPC.TL_auth_sentCodePaymentRequired) res;
             params.putString("product", auth.store_product);
@@ -1793,6 +1806,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             return;
         }
         if (res.type instanceof TLRPC.TL_auth_sentCodeTypeFirebaseSms && !res.type.verifiedFirebase && !isRequestingFirebaseSms) {
+            HudgramDiag.log("firebase branch verifiedFirebase=" + res.type.verifiedFirebase
+                    + " isRequestingFirebaseSms=" + isRequestingFirebaseSms
+                    + " hasServices=" + PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices()
+                    + " integrity=" + (((TLRPC.TL_auth_sentCodeTypeFirebaseSms) res.type).play_integrity_nonce != null ? "playIntegrity" : "safetyNet"));
             if (PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices()) {
                 TLRPC.TL_auth_sentCodeTypeFirebaseSms r = (TLRPC.TL_auth_sentCodeTypeFirebaseSms) res.type;
                 needShowProgress(0);
@@ -1803,9 +1820,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     final String nonce = new String(Base64.encode(r.play_integrity_nonce, Base64.URL_SAFE));
                     FileLog.d("getting classic integrity with nonce = " + nonce);
                     Task<IntegrityTokenResponse> integrityTokenResponse = integrityManager.requestIntegrityToken(IntegrityTokenRequest.builder().setNonce(nonce).setCloudProjectNumber(r.play_integrity_project_id).build());
+                    HudgramDiag.log("playIntegrity request sent projectId=" + r.play_integrity_project_id);
                     integrityTokenResponse
                         .addOnSuccessListener(result -> {
                             final String token = result.token();
+                            HudgramDiag.log("playIntegrity success tokenNull=" + (token == null));
 
                             if (token == null) {
                                 FileLog.d("Resend firebase sms because integrity token = null");
@@ -1820,7 +1839,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             req.flags |= 4;
 
                             ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
+                                HudgramDiag.log("requestFirebaseSms(playIntegrity) callback error=" + (error == null ? "null" : (error.code + " text=" + error.text)) + " response=" + (response == null ? "null" : response.getClass().getSimpleName()));
                                 if (response instanceof TLRPC.TL_boolTrue) {
+                                    HudgramDiag.log("requestFirebaseSms(playIntegrity) OK -> verifiedFirebase=true");
                                     needHideProgress(false);
                                     isRequestingFirebaseSms = false;
                                     res.type.verifiedFirebase = true;
@@ -1833,6 +1854,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         })
                         .addOnFailureListener(e -> {
                             final String reason = "PLAYINTEGRITY_EXCEPTION_" + errorString(e);
+                            HudgramDiag.log("playIntegrity failure reason=" + reason);
                             FileLog.e("{"+reason+"} Resend firebase sms because integrity threw error", e);
                             resendCodeFromSafetyNet(params, res, reason);
                         });
@@ -1840,6 +1862,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     SafetyNet.getClient(ApplicationLoader.applicationContext).attest(res.type.nonce, BuildVars.SAFETYNET_KEY)
                     .addOnSuccessListener(attestationResponse -> {
                         String jws = attestationResponse.getJwsResult();
+                        HudgramDiag.log("safetyNet success jwsNull=" + (jws == null));
 
                         if (jws != null) {
                             TLRPC.TL_auth_requestFirebaseSms req = new TLRPC.TL_auth_requestFirebaseSms();
@@ -1894,9 +1917,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }
                     })
                     .addOnFailureListener(e -> {
-                        FileLog.e(e);
-
                         final String reason = "SAFETYNET_EXCEPTION_" + errorString(e);
+                        HudgramDiag.log("safetyNet failure reason=" + reason);
+                        FileLog.e(e);
                         FileLog.d("{"+reason+"} Resend firebase sms because of safetynet exception");
                         resendCodeFromSafetyNet(params, res, reason);
                     });
@@ -2896,6 +2919,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
         @Override
         public void onNextPressed(String code) {
+            HudgramDiag.log("PhoneView.onNextPressed ENTER confirmed=" + confirmedNumber + " nextPressed=" + nextPressed
+                    + " firebase=" + isRequestingFirebaseSms + " codeLen=" + (codeField == null ? -1 : codeField.length())
+                    + " phoneLen=" + (phoneField == null ? -1 : phoneField.length())
+                    + " parent=" + (getParentActivity() != null));
             if (getParentActivity() == null || nextPressed || isRequestingFirebaseSms) {
                 return;
             }
@@ -3219,7 +3246,16 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             phoneInputData.phoneNumber = "+" + codeField.getText() + " " + phoneField.getText();
             phoneInputData.country = currentCountry;
             phoneInputData.patterns = phoneFormatMap.get(codeField.getText().toString());
+            final long diagStart = System.currentTimeMillis();
+            HudgramDiag.log("PhoneView sending " + req.getClass().getSimpleName() + " phoneTail=" + (phone.length() > 4 ? phone.substring(phone.length() - 4) : phone) + " hasServices="
+                    + PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices() + " forceDisableSafetyNet=" + forceDisableSafetyNet
+                    + " safetyNetKeyEmpty=" + TextUtils.isEmpty(BuildVars.SAFETYNET_KEY) + " connState=" + ConnectionsManager.getInstance(currentAccount).getConnectionState());
             int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+                final long diagElapsed = System.currentTimeMillis() - diagStart;
+                HudgramDiag.log("sendCode callback elapsed=" + diagElapsed + "ms error="
+                        + (error == null ? "null" : ("code=" + error.code + " text=" + error.text))
+                        + " response=" + (response == null ? "null" : response.getClass().getSimpleName())
+                        + " connState=" + ConnectionsManager.getInstance(currentAccount).getConnectionState());
                 nextPressed = false;
                 if (error == null) {
                     if (response instanceof TLRPC.TL_auth_sentCodeSuccess) {
@@ -3237,6 +3273,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         fillNextCodeParams(params, (TLRPC.auth_SentCode) response);
                     }
                 } else {
+                    if (error.text == null || error.text.isEmpty() || error.code == -1000) {
+                        needShowAlert("Hudgram login diag", "code=" + error.code + "\ntext=" + error.text + "\nelapsed=" + diagElapsed + "ms");
+                    }
                     if (error.text != null) {
                         if (error.text.contains("SESSION_PASSWORD_NEEDED")) {
                             TL_account.getPassword req2 = new TL_account.getPassword();
@@ -8924,6 +8963,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.didUpdateConnectionState) {
+            HudgramDiag.log("didUpdateConnectionState account=" + currentAccount + " state=" + ConnectionsManager.getInstance(currentAccount).getConnectionState());
             updateProxyButton(true, false);
         } else if (id == NotificationCenter.newSuggestionsAvailable) {
             if (emailChangeIsSuggestion && !getMessagesController().hasSetupEmailSuggestion()) {
